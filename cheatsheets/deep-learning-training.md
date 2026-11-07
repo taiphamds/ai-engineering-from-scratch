@@ -2,7 +2,7 @@
 id: deep-learning-training
 title: Training Neural Networks
 code: TN
-subtitle: Pick the optimizer, init, normalization, regularization and schedule. Then debug the run when the loss misbehaves.
+subtitle: Chọn bộ tối ưu hóa, khởi tạo, chuẩn hóa, regularization và lịch trình. Sau đó gỡ lỗi lượt chạy khi loss hoạt động bất thường.
 hue: 270
 sources: phases/03-deep-learning-core/03-backpropagation, phases/03-deep-learning-core/04-activation-functions, phases/03-deep-learning-core/06-optimizers, phases/03-deep-learning-core/07-regularization, phases/03-deep-learning-core/08-weight-initialization, phases/03-deep-learning-core/09-learning-rate-schedules, phases/03-deep-learning-core/13-debugging-neural-networks
 source_hash: 1b7829256d417a05
@@ -35,13 +35,13 @@ edge | upd | wd | AdamW
 type: flow
 from: phases/03-deep-learning-core/06-optimizers/docs/en.md
 
-1. **zero_grad**: clear the gradients from the last batch.
-2. **Forward**: run the model on the batch.
-3. **Loss**: compare the output with the targets.
-4. **backward**: compute the gradient of every parameter.
-5. **Clip**: cap the global gradient norm. This step is optional.
-6. **step**: the optimizer updates the weights.
-7. **Schedule**: `scheduler.step()` comes after `optimizer.step()`.
+1. **zero_grad**: xóa các gradient từ batch trước.
+2. **Lan truyền xuôi**: chạy mô hình trên batch.
+3. **Loss**: so sánh đầu ra với các mục tiêu.
+4. **backward**: tính gradient của mọi tham số.
+5. **Cắt**: giới hạn chuẩn gradient toàn cục. Bước này là tùy chọn.
+6. **step**: bộ tối ưu hóa cập nhật các trọng số.
+7. **Lịch trình**: `scheduler.step()` đến sau `optimizer.step()`.
 
 ## Training loop with AdamW and cosine
 type: annotated-code
@@ -68,120 +68,120 @@ scheduler = get_cosine_schedule_with_warmup(
 type: concepts
 from: phases/03-deep-learning-core/03-backpropagation/docs/en.md, phases/03-deep-learning-core/06-optimizers/docs/en.md, phases/03-deep-learning-core/07-regularization/docs/en.md, phases/03-deep-learning-core/08-weight-initialization/docs/en.md, phases/03-deep-learning-core/09-learning-rate-schedules/docs/en.md
 
-- **Chain rule**: $\frac{dy}{dx} = f'(g(x)) \cdot g'(x)$
-- **Adam moments**: $m_t = \beta_1 m_{t-1} + (1 - \beta_1) \cdot \text{gradient}$ and $v_t = \beta_2 v_{t-1} + (1 - \beta_2) \cdot \text{gradient}^2$
-- **Bias correction**: $\hat{m} = \frac{m_t}{1 - \beta_1^t}$ and $\hat{v} = \frac{v_t}{1 - \beta_2^t}$
-- **AdamW update**: $w = w - \text{lr} \cdot \frac{\hat{m}}{\sqrt{\hat{v}} + \epsilon} - \text{lr} \cdot \lambda w$
-- **Cosine decay**: $\text{lr}(t) = \text{lr}_{\min} + 0.5 \cdot (\text{lr}_{\max} - \text{lr}_{\min}) \cdot \left(1 + \cos\left(\frac{\pi t}{T}\right)\right)$
-- **Linear warmup**: $\text{lr}(t) = \text{lr}_{\max} \cdot \frac{t}{\text{warmup\_steps}} \quad \text{for } t < \text{warmup\_steps}$
-- **Init variance**: Kaiming $\mathrm{Var}(w) = \frac{2}{\text{fan}_{\text{in}}}$, Xavier $\mathrm{Var}(w) = \frac{2}{\text{fan}_{\text{in}} + \text{fan}_{\text{out}}}$
-- **Inverted dropout**: $\text{output} = \text{activation}(z) \cdot \text{mask} / (1 - p)$ during training
+- **Quy tắc dây chuyền**: $\frac{dy}{dx} = f'(g(x)) \cdot g'(x)$
+- **Các moment Adam**: $m_t = \beta_1 m_{t-1} + (1 - \beta_1) \cdot \text{gradient}$ và $v_t = \beta_2 v_{t-1} + (1 - \beta_2) \cdot \text{gradient}^2$
+- **Hiệu chỉnh độ chệch**: $\hat{m} = \frac{m_t}{1 - \beta_1^t}$ và $\hat{v} = \frac{v_t}{1 - \beta_2^t}$
+- **Cập nhật AdamW**: $w = w - \text{lr} \cdot \frac{\hat{m}}{\sqrt{\hat{v}} + \epsilon} - \text{lr} \cdot \lambda w$
+- **Suy giảm cosine**: $\text{lr}(t) = \text{lr}_{\min} + 0.5 \cdot (\text{lr}_{\max} - \text{lr}_{\min}) \cdot \left(1 + \cos\left(\frac{\pi t}{T}\right)\right)$
+- **Warmup tuyến tính**: $\text{lr}(t) = \text{lr}_{\max} \cdot \frac{t}{\text{warmup\_steps}} \quad \text{for } t < \text{warmup\_steps}$
+- **Phương sai khởi tạo**: Kaiming $\mathrm{Var}(w) = \frac{2}{\text{fan}_{\text{in}}}$, Xavier $\mathrm{Var}(w) = \frac{2}{\text{fan}_{\text{in}} + \text{fan}_{\text{out}}}$
+- **Inverted dropout**: $\text{output} = \text{activation}(z) \cdot \text{mask} / (1 - p)$ trong quá trình huấn luyện
 
 ## Pick by situation
 type: command-table
 from: phases/03-deep-learning-core/06-optimizers/docs/en.md, phases/03-deep-learning-core/08-weight-initialization/docs/en.md
 
-| Situation | Choice |
+| Tình huống | Lựa chọn |
 |---|---|
-| Transformer or LLM | AdamW, lr=1e-4, wd=0.01-0.1 |
-| CNN or ResNet | SGD + Momentum, lr=0.1, momentum=0.9 |
+| Transformer hoặc LLM | AdamW, lr=1e-4, wd=0.01-0.1 |
+| CNN hoặc ResNet | SGD + Momentum, lr=0.1, momentum=0.9 |
 | GAN | Adam, lr=2e-4, beta1=0.5 |
 | Fine-tuning | AdamW, lr=2e-5, wd=0.01 |
-| Not sure yet | AdamW, lr=3e-4, wd=0.01 |
-| Sigmoid or tanh layers | Xavier init |
-| ReLU, GELU or Swish layers | Kaiming init |
-| Transformer residual layers | scale by 1/sqrt(2N), N layers |
+| Chưa chắc chắn | AdamW, lr=3e-4, wd=0.01 |
+| Các lớp sigmoid hoặc tanh | Khởi tạo Xavier |
+| Các lớp ReLU, GELU hoặc Swish | Khởi tạo Kaiming |
+| Các lớp residual của transformer | đổi tỷ lệ theo 1/sqrt(2N), N lớp |
 
 ## Init, norm and regularization in code
 type: task-table
 from: phases/03-deep-learning-core/08-weight-initialization/docs/en.md, phases/03-deep-learning-core/07-regularization/docs/en.md, phases/03-deep-learning-core/09-learning-rate-schedules/docs/en.md, phases/03-deep-learning-core/13-debugging-neural-networks/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Kaiming init for ReLU | `nn.init.kaiming_normal_(layer.weight, nonlinearity='relu')` |
-| Xavier init | `nn.init.xavier_uniform_(layer.weight)` |
-| BatchNorm after a Linear | `nn.BatchNorm1d(256)` |
-| LayerNorm in a transformer | `nn.LayerNorm(d_model)` |
-| Dropout in an MLP | `nn.Dropout(0.3)` |
-| Cosine decay to a floor | `CosineAnnealingLR(optimizer, T_max=1000, eta_min=1e-5)` |
-| Find the first NaN or Inf | `with torch.autograd.detect_anomaly():` |
-| Measure the gradient norm | `torch.nn.utils.clip_grad_norm_(model.parameters(), float("inf"))` |
+| Khởi tạo Kaiming cho ReLU | `nn.init.kaiming_normal_(layer.weight, nonlinearity='relu')` |
+| Khởi tạo Xavier | `nn.init.xavier_uniform_(layer.weight)` |
+| BatchNorm sau một Linear | `nn.BatchNorm1d(256)` |
+| LayerNorm trong một transformer | `nn.LayerNorm(d_model)` |
+| Dropout trong một MLP | `nn.Dropout(0.3)` |
+| Suy giảm cosine đến một ngưỡng sàn | `CosineAnnealingLR(optimizer, T_max=1000, eta_min=1e-5)` |
+| Tìm NaN hoặc Inf đầu tiên | `with torch.autograd.detect_anomaly():` |
+| Đo chuẩn gradient | `torch.nn.utils.clip_grad_norm_(model.parameters(), float("inf"))` |
 
 ## Optimizer defaults
 type: defaults
 from: phases/03-deep-learning-core/06-optimizers/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Adam lr | 0.001 | change lr first |
-| beta1 | 0.9 | almost never change |
-| beta2 | 0.999 | change second if needed |
-| epsilon | 1e-8 | almost never change |
-| AdamW weight_decay | 0.01 | not scaled by the adaptive rate |
-| SGD momentum | 0.9 | about the last 10 gradients |
-| SGD weight decay on CNNs | 1e-4 | with step or cosine schedule |
-| Gradient clip max_norm | 1.0 | clip by global norm |
+| Adam lr | 0.001 | thay đổi lr trước |
+| beta1 | 0.9 | gần như không bao giờ thay đổi |
+| beta2 | 0.999 | thay đổi thứ hai nếu cần |
+| epsilon | 1e-8 | gần như không bao giờ thay đổi |
+| AdamW weight_decay | 0.01 | không được đổi tỷ lệ theo tốc độ thích nghi |
+| SGD momentum | 0.9 | khoảng 10 gradient cuối |
+| Weight decay của SGD trên các CNN | 1e-4 | với lịch trình bậc thang hoặc cosine |
+| Cắt gradient max_norm | 1.0 | cắt theo chuẩn toàn cục |
 
 ## Regularization and schedule defaults
 type: defaults
 from: phases/03-deep-learning-core/07-regularization/docs/en.md, phases/03-deep-learning-core/09-learning-rate-schedules/docs/en.md, phases/03-deep-learning-core/13-debugging-neural-networks/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Dropout, transformers | 0.1 | LayerNorm models |
-| Dropout, MLPs | 0.5 | half the neurons off |
-| BatchNorm momentum | 0.1 | 90% old plus 10% new |
-| BatchNorm eps | 1e-5 | added to the variance |
-| Warmup share | 3-5% | of total steps |
-| Cosine floor eta_min | 1e-5 | lowest lr |
-| Step decay factor | 0.1 | at fixed epochs |
-| Log clamp eps | 1e-7 | keeps log(p) finite |
+| Dropout, các transformer | 0.1 | Các mô hình LayerNorm |
+| Dropout, các MLP | 0.5 | tắt một nửa số neuron |
+| BatchNorm momentum | 0.1 | 90% cũ cộng 10% mới |
+| BatchNorm eps | 1e-5 | được cộng vào phương sai |
+| Tỷ phần warmup | 3-5% | của tổng số bước |
+| Ngưỡng sàn cosine eta_min | 1e-5 | lr thấp nhất |
+| Hệ số suy giảm bậc thang | 0.1 | tại các epoch cố định |
+| Log clamp eps | 1e-7 | giữ log(p) hữu hạn |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/03-deep-learning-core/13-debugging-neural-networks/docs/en.md, phases/03-deep-learning-core/03-backpropagation/docs/en.md, phases/03-deep-learning-core/08-weight-initialization/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Loss stuck at -log(1/num_classes) | model predicts a uniform distribution | check data pipeline and labels |
-| Loss NaN after a few steps | learning rate too high | reduce lr by 10x |
-| Loss NaN at once | log(0) or division by zero | clamp predictions to [eps, 1-eps] |
-| Loss oscillates | no `optimizer.zero_grad()` | call it before `loss.backward()` |
-| Test accuracy varies between runs | no `model.eval()` | add `model.eval()` and `torch.no_grad()` |
-| Train acc high, test acc low | overfitting | dropout, weight decay, more data |
-| Gradients all zero | dead ReLUs or detached graph | LeakyReLU, check `.requires_grad` |
-| Early layers stop learning | sigmoid derivative is at most 0.25 | ReLU or GELU with Kaiming init |
+| Loss kẹt ở -log(1/num_classes) | mô hình dự đoán một phân phối đều | kiểm tra pipeline dữ liệu và các nhãn |
+| Loss NaN sau một vài bước | tốc độ học quá cao | giảm lr 10x |
+| Loss NaN ngay lập tức | log(0) hoặc phép chia cho không | chặn các dự đoán vào [eps, 1-eps] |
+| Loss dao động | không có `optimizer.zero_grad()` | gọi nó trước `loss.backward()` |
+| Độ chính xác kiểm thử thay đổi giữa các lượt chạy | không có `model.eval()` | thêm `model.eval()` và `torch.no_grad()` |
+| Độ chính xác huấn luyện cao, độ chính xác kiểm thử thấp | overfitting | dropout, weight decay, thêm dữ liệu |
+| Các gradient đều bằng không | các ReLU chết hoặc đồ thị bị tách rời | LeakyReLU, kiểm tra `.requires_grad` |
+| Các lớp đầu ngừng học | đạo hàm sigmoid tối đa là 0.25 | ReLU hoặc GELU với khởi tạo Kaiming |
 
 ## Glossary
 type: glossary
 from: phases/03-deep-learning-core/06-optimizers/docs/en.md, phases/03-deep-learning-core/07-regularization/docs/en.md, phases/03-deep-learning-core/09-learning-rate-schedules/docs/en.md, phases/03-deep-learning-core/13-debugging-neural-networks/docs/en.md
 
-- **SGD**: stochastic gradient descent on a mini-batch.
-- **AdamW**: Adam with decoupled weight decay.
-- **BatchNorm**: normalizes each feature across the mini-batch.
-- **LayerNorm**: normalizes each sample across its features.
-- **RMSNorm**: LayerNorm without the mean subtraction.
-- **1cycle**: lr goes up, then down, in one cycle.
-- **SGDR**: cosine annealing with warm restarts.
-- **LR range test**: raise lr during a short run and find where loss diverges.
+- **SGD**: hạ gradient ngẫu nhiên trên một mini-batch.
+- **AdamW**: Adam với weight decay tách rời.
+- **BatchNorm**: chuẩn hóa từng đặc trưng trên mini-batch.
+- **LayerNorm**: chuẩn hóa từng mẫu trên các đặc trưng của nó.
+- **RMSNorm**: LayerNorm không có phép trừ trung bình.
+- **1cycle**: lr tăng, rồi giảm, trong một chu kỳ.
+- **SGDR**: cosine annealing với các lần khởi động lại ấm.
+- **Kiểm thử khoảng LR**: tăng lr trong một lượt chạy ngắn và tìm nơi loss phân kỳ.
 
 ## Questions
 type: qa
 from: phases/03-deep-learning-core/06-optimizers/docs/en.md, phases/03-deep-learning-core/09-learning-rate-schedules/docs/en.md, phases/03-deep-learning-core/07-regularization/docs/en.md, phases/03-deep-learning-core/08-weight-initialization/docs/en.md
 
-- **Why AdamW and not Adam plus L2?** Adam scales the L2 term by its adaptive rate. AdamW shrinks every weight by the same proportion.
-- **Why warmup?** Adam moments start at zero. Large early steps follow bad statistics.
-- **Why bias correction?** At step 1 with beta1 0.9, m is 0.1 times the gradient.
-- **Why LayerNorm in transformers?** It does not depend on batch size or sequence length.
-- **Why Kaiming for ReLU?** ReLU zeros half the activations, so the variance is 2/fan_in.
+- **Tại sao AdamW mà không phải Adam cộng L2?** Adam đổi tỷ lệ số hạng L2 theo tốc độ thích nghi của nó. AdamW thu nhỏ mọi trọng số theo cùng một tỷ lệ.
+- **Tại sao warmup?** Các moment Adam bắt đầu ở không. Những bước đầu lớn đi theo các thống kê kém.
+- **Tại sao hiệu chỉnh độ chệch?** Ở bước 1 với beta1 0.9, m bằng 0.1 lần gradient.
+- **Tại sao LayerNorm trong các transformer?** Nó không phụ thuộc vào kích thước batch hoặc độ dài chuỗi.
+- **Tại sao Kaiming cho ReLU?** ReLU đặt một nửa các activation về không, nên phương sai là 2/fan_in.
 
 ## Tips
 type: tips
 from: phases/03-deep-learning-core/13-debugging-neural-networks/docs/en.md, phases/03-deep-learning-core/06-optimizers/docs/en.md
 
-- Run the overfit-one-batch test first. Loss must go to nearly zero.
-- Try 3 learning rates 10x apart before you blame anything else.
-- If you tune one hyperparameter, tune the learning rate.
-- Print tensor shapes after every operation while you debug.
-- Check that gradient sizes are similar across layers.
-- Use `.to(device)` on the model and the data.
+- Chạy kiểm thử overfit một batch trước. Loss phải về gần không.
+- Thử 3 tốc độ học cách nhau 10x trước khi bạn đổ lỗi cho bất cứ điều gì khác.
+- Nếu bạn tinh chỉnh một siêu tham số, hãy tinh chỉnh tốc độ học.
+- In kích thước tensor sau mỗi thao tác trong khi bạn gỡ lỗi.
+- Kiểm tra rằng độ lớn gradient tương tự nhau giữa các lớp.
+- Dùng `.to(device)` trên mô hình và dữ liệu.
