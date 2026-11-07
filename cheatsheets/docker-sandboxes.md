@@ -2,7 +2,7 @@
 id: docker-sandboxes
 title: Docker Sandboxes for Agents
 code: DS
-subtitle: Run an agent in a microVM, control its network and keys, get its commits back. sbx 0.47.0, docker-agent 1.149.0.
+subtitle: Chạy một agent trong một microVM, kiểm soát mạng và các khóa của nó, lấy lại các commit của nó. sbx 0.47.0, docker-agent 1.149.0.
 hue: 210
 sources: manuals/docker-sandboxes-101
 source_hash: 27c0ba82cd494898
@@ -34,41 +34,41 @@ edge | vm | ws | mount
 type: flow
 from: manuals/docker-sandboxes-101/sections/2-1-sbx-run-create-stop-and-rm.md, manuals/docker-sandboxes-101/sections/3-3-sbx-policy-init-allow-deny-and-check-network.md, manuals/docker-sandboxes-101/sections/3-4-sbx-policy-log-and-the-proxy.md, manuals/docker-sandboxes-101/sections/3-5-sbx-secret-set-import-and-set-custom.md
 
-1. **sbx create**: sandboxd pulls the template and boots the microVM.
-2. **Agent**: sends the request to the forward proxy on the host.
-3. **Authorizer**: a matching deny wins. No matching allow is an implicit deny.
-4. **Blocked**: the proxy answers 403 inside TLS with "Approval required".
-5. **Allowed**: the proxy tunnels the host as `forward-bypass`.
-6. **Bound secret**: the proxy swaps the sentinel for the stored value.
-7. **policy log**: one row per host with proxy type and rule.
+1. **sbx create**: sandboxd kéo template và khởi động microVM.
+2. **Agent**: gửi yêu cầu đến forward proxy trên máy chủ.
+3. **Bộ cấp quyền**: một deny khớp thắng. Không có allow khớp là một deny ngầm định.
+4. **Bị chặn**: proxy trả lời 403 bên trong TLS với "Approval required".
+5. **Được phép**: proxy tạo đường hầm đến host dưới dạng `forward-bypass`.
+6. **Bí mật đã ràng buộc**: proxy thay sentinel bằng giá trị được lưu.
+7. **policy log**: một hàng mỗi host với kiểu proxy và quy tắc.
 
 ## Sandbox lifecycle
 type: task-table
 from: manuals/docker-sandboxes-101/capture/out/04-create.txt, manuals/docker-sandboxes-101/capture/out/07-template-save.txt, manuals/docker-sandboxes-101/capture/out/06-cp.txt, manuals/docker-sandboxes-101/capture/out/05-ports.txt, manuals/docker-sandboxes-101/capture/out/04-stop.txt, manuals/docker-sandboxes-101/capture/out/04-prune.txt, manuals/docker-sandboxes-101/capture/out/04-ls.txt, manuals/docker-sandboxes-101/sections/2-1-sbx-run-create-stop-and-rm.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Create on a repository | `sbx create shell <path> --name <name>` |
-| Attach again | `sbx run --name <name>` |
-| Run a command as root | `sbx exec -u root <name> sh -c '<cmd>'` |
-| Copy a file in | `sbx cp <host-file> <name>:/tmp/in.txt` |
-| Publish a port | `sbx ports <name> --publish 18081:8080` |
-| Stop and keep state | `sbx stop <name>` |
-| Remove stopped sandboxes | `sbx prune --force` |
+| Tạo trên một kho mã | `sbx create shell <path> --name <name>` |
+| Gắn lại | `sbx run --name <name>` |
+| Chạy một lệnh với quyền root | `sbx exec -u root <name> sh -c '<cmd>'` |
+| Sao chép một tệp vào | `sbx cp <host-file> <name>:/tmp/in.txt` |
+| Công bố một cổng | `sbx ports <name> --publish 18081:8080` |
+| Dừng và giữ trạng thái | `sbx stop <name>` |
+| Loại bỏ các sandbox đã dừng | `sbx prune --force` |
 
 ## Secrets, MCP and health
 type: task-table
 from: manuals/docker-sandboxes-101/capture/out/10-set-custom.txt, manuals/docker-sandboxes-101/capture/out/10-import-dry-run.txt, manuals/docker-sandboxes-101/capture/out/11-mcp-add.txt, manuals/docker-sandboxes-101/capture/out/11-load.txt, manuals/docker-sandboxes-101/capture/out/02-daemon-status.txt, manuals/docker-sandboxes-101/capture/out/02-diagnose.txt, manuals/docker-sandboxes-101/capture/out/07-template-save.txt, manuals/docker-sandboxes-101/capture/out/27-sandbox-run.txt
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Bind a secret to hosts | `sbx secret set-custom --host <host> --env <VAR> --value <value>` |
-| Find keys in host env | `sbx secret import --dry-run` |
-| Register an MCP server | `sbx mcp add <name> --url <url>` |
-| Attach it to a sandbox | `sbx mcp load <name> --sandbox <sandbox>` |
-| Run the 13 checks | `sbx diagnose` |
-| Save a template | `sbx template save <name> <tag> --output <file>.tar` |
-| Run an agent file in a sandbox | `docker-agent run --sandbox --exec <agent-file> '<prompt>'` |
+| Ràng buộc một bí mật với các host | `sbx secret set-custom --host <host> --env <VAR> --value <value>` |
+| Tìm các khóa trong môi trường máy chủ | `sbx secret import --dry-run` |
+| Đăng ký một máy chủ MCP | `sbx mcp add <name> --url <url>` |
+| Gắn nó vào một sandbox | `sbx mcp load <name> --sandbox <sandbox>` |
+| Chạy 13 phép kiểm tra | `sbx diagnose` |
+| Lưu một template | `sbx template save <name> <tag> --output <file>.tar` |
+| Chạy một tệp agent trong một sandbox | `docker-agent run --sandbox --exec <agent-file> '<prompt>'` |
 
 ## Clone mode round trip
 type: annotated-code
@@ -105,70 +105,70 @@ sbx policy check network example.com \
 type: command-table
 from: manuals/docker-sandboxes-101/capture/out/04-env.txt, manuals/docker-sandboxes-101/capture/out/10-env-sentinel.txt, manuals/docker-sandboxes-101/capture/out/09-policy-log.txt, manuals/docker-sandboxes-101/sections/3-4-sbx-policy-log-and-the-proxy.md, manuals/docker-sandboxes-101/sections/3-3-sbx-policy-init-allow-deny-and-check-network.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `HTTPS_PROXY=http://gateway.docker.internal:3128` | Forward proxy for HTTP and HTTPS |
-| `ANTHROPIC_API_KEY=proxy-managed` | Sentinel. The real key stays on the host |
-| `M101_RECV_KEY=sbx-cs-<rand>` | Custom secret placeholder |
-| `SSH_AUTH_SOCK=/run/ssh-agent.sock` | Host SSH agent, forwarded by default |
-| `forward-bypass` | Log proxy type. Tunnel, no inspection |
-| `transparent` | Log proxy type. Other TCP, no injection |
-| `"deny_kind": "explicit"` | A rule denied it. `implicit` means no allow |
+| `HTTPS_PROXY=http://gateway.docker.internal:3128` | Forward proxy cho HTTP và HTTPS |
+| `ANTHROPIC_API_KEY=proxy-managed` | Sentinel. Khóa thật ở lại trên máy chủ |
+| `M101_RECV_KEY=sbx-cs-<rand>` | Giá trị giữ chỗ bí mật tùy chỉnh |
+| `SSH_AUTH_SOCK=/run/ssh-agent.sock` | SSH agent của máy chủ, được chuyển tiếp theo mặc định |
+| `forward-bypass` | Kiểu proxy trong nhật ký. Đường hầm, không kiểm tra |
+| `transparent` | Kiểu proxy trong nhật ký. TCP khác, không chèn |
+| `"deny_kind": "explicit"` | Một quy tắc đã từ chối nó. `implicit` nghĩa là không có allow |
 
 ## Defaults
 type: defaults
 from: manuals/docker-sandboxes-101/sections/r-1-sbx-commands.md, manuals/docker-sandboxes-101/sections/r-3-settings-keys-environment-variables-and-paths.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `--name` | `<agent>-<workdir>` | Set it, so two agents stay apart |
-| `-m, --memory` | 50% of host memory | Clamped from 512 MiB to 32 GiB |
-| `--pull` | `always` | Also `missing` or `never` |
-| `--skills` | `readonly` | Also `off` or `readwrite` |
-| `secret set --refresh` | `55m` | Refresh for a dynamic source |
-| `ssh.agentForwardingEnabled` | `true` | Turn off for agents you do not trust |
-| `sandbox.disk.dockerVolume` | `10g` | Size of `/var/lib/docker` |
-| `kit.allowedSources` | `["docker.io/"]` | Allowed remote kit sources |
+| `--name` | `<agent>-<workdir>` | Đặt nó, để hai agent tách biệt |
+| `-m, --memory` | 50% bộ nhớ máy chủ | Bị chặn từ 512 MiB đến 32 GiB |
+| `--pull` | `always` | Cũng có `missing` hoặc `never` |
+| `--skills` | `readonly` | Cũng có `off` hoặc `readwrite` |
+| `secret set --refresh` | `55m` | Làm mới cho một nguồn động |
+| `ssh.agentForwardingEnabled` | `true` | Tắt cho các agent bạn không tin cậy |
+| `sandbox.disk.dockerVolume` | `10g` | Kích thước của `/var/lib/docker` |
+| `kit.allowedSources` | `["docker.io/"]` | Các nguồn kit từ xa được phép |
 
 ## Key concepts
 type: concepts
 from: manuals/docker-sandboxes-101/sections/r-8-glossary-and-index-of-figures.md, manuals/docker-sandboxes-101/sections/3-3-sbx-policy-init-allow-deny-and-check-network.md
 
-- **Sandbox**: a microVM with its own kernel and a private Docker Engine.
-- **Clone mode**: `--clone`. The agent works on a private clone. Commits return through a remote.
-- **Preset**: `allow-all`, `balanced` or `deny-all`, set once with `sbx policy init`.
-- **Policy scope**: `global` for all sandboxes, or one sandbox with `--sandbox`.
-- **Deny wins**: a deny rule takes precedence over an allow for the same host.
-- **Sentinel**: the placeholder the agent sees in place of a secret.
+- **Sandbox**: một microVM với kernel riêng và một Docker Engine riêng tư.
+- **Chế độ clone**: `--clone`. Agent làm việc trên một bản clone riêng tư. Các commit trở về thông qua một remote.
+- **Cấu hình sẵn**: `allow-all`, `balanced` hoặc `deny-all`, được đặt một lần bằng `sbx policy init`.
+- **Phạm vi chính sách**: `global` cho mọi sandbox, hoặc một sandbox với `--sandbox`.
+- **Deny thắng**: một quy tắc deny được ưu tiên hơn một allow cho cùng host.
+- **Sentinel**: giá trị giữ chỗ mà agent thấy thay cho một bí mật.
 
 ## Troubleshooting
 type: troubleshooting
 from: manuals/docker-sandboxes-101/capture/out/09-blocked.txt, manuals/docker-sandboxes-101/capture/out/05-ports-curl.txt, manuals/docker-sandboxes-101/capture/out/06-cp.txt, manuals/docker-sandboxes-101/capture/out/09-deny-conflict.txt, manuals/docker-sandboxes-101/capture/out/09-rm-allow.txt, manuals/docker-sandboxes-101/capture/out/07-template-save.txt, manuals/docker-sandboxes-101/sections/2-2-sbx-exec-cp-and-ports.md, manuals/docker-sandboxes-101/sections/3-5-sbx-secret-set-import-and-set-custom.md, manuals/docker-sandboxes-101/sections/3-2-clone-and-run-sandbox-source.md, manuals/docker-sandboxes-101/sections/2-4-sandboxd-diagnose-and-reset.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| `Approval required for example.com:443.` | No allow rule matches | `sbx policy allow network --sandbox <name> <host>` |
-| curl to `::1` fails with exit 7 | Port published as `tcp4` | Publish `8080/tcp` for both families |
-| `copying between sandboxes is not supported` | `cp` needs a host side | Copy through the host |
-| Deny `conflicts with existing allow rule` | Allow and deny in one scope | `sbx policy rm network --id <uuid>` first |
-| No API key from `~/.zshrc` | Host environment not read since v0.35.0 | `sbx secret set` or `sbx secret import` |
-| `ensure daemon: daemon exited unexpectedly` | sandboxd problem | `sbx daemon status --json`, read `daemon.log` |
+| `Approval required for example.com:443.` | Không có quy tắc allow khớp | `sbx policy allow network --sandbox <name> <host>` |
+| curl đến `::1` thất bại với mã thoát 7 | Cổng được công bố dưới dạng `tcp4` | Công bố `8080/tcp` cho cả hai họ |
+| `copying between sandboxes is not supported` | `cp` cần một phía máy chủ | Sao chép qua máy chủ |
+| Deny `conflicts with existing allow rule` | Allow và deny trong một phạm vi | `sbx policy rm network --id <uuid>` trước |
+| Không có khóa API từ `~/.zshrc` | Môi trường máy chủ không được đọc kể từ v0.35.0 | `sbx secret set` hoặc `sbx secret import` |
+| `ensure daemon: daemon exited unexpectedly` | vấn đề sandboxd | `sbx daemon status --json`, đọc `daemon.log` |
 
 ## Q&A
 type: qa
 from: manuals/docker-sandboxes-101/sections/1-1-sbx-and-docker-agent.md, manuals/docker-sandboxes-101/sections/2-1-sbx-run-create-stop-and-rm.md, manuals/docker-sandboxes-101/sections/3-4-sbx-policy-log-and-the-proxy.md, manuals/docker-sandboxes-101/sections/3-5-sbx-secret-set-import-and-set-custom.md, manuals/docker-sandboxes-101/sections/3-2-clone-and-run-sandbox-source.md
 
-- **Do I need Docker Desktop?** No. You need `sbx login`. Containers of the agent never show in host `docker ps`.
-- **stop or rm?** `sbx stop` keeps state. `sbx rm` deletes the sandbox, its state and scoped secrets.
-- **Does a host allow block a gist upload?** No. A host allow passes any method, path and body.
-- **Does the agent see my key?** No. It sees `proxy-managed`. The proxy adds the key after the VM.
+- **Tôi có cần Docker Desktop không?** Không. Bạn cần `sbx login`. Các container của agent không bao giờ hiện trong `docker ps` của máy chủ.
+- **stop hay rm?** `sbx stop` giữ trạng thái. `sbx rm` xóa sandbox, trạng thái và các bí mật theo phạm vi của nó.
+- **Một allow host có chặn tải lên gist không?** Không. Một allow host cho qua bất kỳ phương thức, đường dẫn và nội dung nào.
+- **Agent có thấy khóa của tôi không?** Không. Nó thấy `proxy-managed`. Proxy thêm khóa sau VM.
 
 ## Tips
 type: tips
 from: manuals/docker-sandboxes-101/sections/2-1-sbx-run-create-stop-and-rm.md, manuals/docker-sandboxes-101/sections/3-3-sbx-policy-init-allow-deny-and-check-network.md, manuals/docker-sandboxes-101/sections/3-5-sbx-secret-set-import-and-set-custom.md, manuals/docker-sandboxes-101/sections/2-4-sandboxd-diagnose-and-reset.md, manuals/docker-sandboxes-101/sections/2-2-sbx-exec-cp-and-ports.md
 
-- Set memory, ports, skills and static MCP servers at creation. A re-attach ignores them.
-- Run `sbx prune --dry-run` before a prune.
-- Add narrow rules with `--sandbox`. Keep global rules for hosts every agent needs.
-- Store keys with `sbx secret set`, never with `-e KEY`.
-- Bind a custom secret to exact hosts. The proxy replaces the placeholder anywhere.
+- Đặt bộ nhớ, cổng, skill và các máy chủ MCP tĩnh khi tạo. Một lần gắn lại bỏ qua chúng.
+- Chạy `sbx prune --dry-run` trước khi prune.
+- Thêm các quy tắc hẹp bằng `--sandbox`. Giữ các quy tắc toàn cục cho các host mà mọi agent cần.
+- Lưu các khóa bằng `sbx secret set`, không bao giờ bằng `-e KEY`.
+- Ràng buộc một bí mật tùy chỉnh với các host chính xác. Proxy thay giá trị giữ chỗ ở bất cứ đâu.

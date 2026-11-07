@@ -2,7 +2,7 @@
 id: embodied-computer-use
 title: Embodied VLAs and Computer-Use Agents
 code: EC
-subtitle: Action formats for robots, GUI action schemas, safety gates and bounded agent loops for browsers and desktops.
+subtitle: Các định dạng hành động cho robot, lược đồ hành động GUI, cổng an toàn và các vòng lặp agent có giới hạn cho trình duyệt và desktop.
 hue: 28
 sources: phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot, phases/12-multimodal-ai/25-multimodal-agents-computer-use, phases/14-agent-engineering/21-computer-use-agents, phases/15-autonomous-systems/11-browser-agents, projects/browser-agent, projects/desktop-control
 source_hash: ed62e605dc94b3cc
@@ -12,27 +12,27 @@ source_hash: ed62e605dc94b3cc
 type: concepts
 from: phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot/docs/en.md, phases/12-multimodal-ai/25-multimodal-agents-computer-use/docs/en.md, phases/14-agent-engineering/21-computer-use-agents/docs/en.md, phases/15-autonomous-systems/11-browser-agents/docs/en.md
 
-- **VLA**: one model takes image and instruction and outputs action commands.
-- **Action tokenization**: quantize each joint target into 256 bins. Each bin is a vocab ID.
-- **FAST**: DCT plus quantize. A 30-step trajectory becomes ~10 tokens.
-- **Flow-matching head**: small transformer outputs a 50-step action sequence via rectified flow.
-- **System 1 / System 2**: large VLM plans slowly. Small action head acts quickly.
-- **GUI grounding**: model outputs (x, y) for the target of an instruction on a screenshot.
-- **Hybrid agent**: uses screenshot and accessibility tree together.
-- **Read/write boundary**: reading is never consequential. A write needs fresh approval.
+- **VLA**: một mô hình nhận ảnh và chỉ dẫn rồi xuất các lệnh hành động.
+- **Token hóa hành động**: lượng tử hóa từng mục tiêu khớp thành 256 bin. Mỗi bin là một ID từ vựng.
+- **FAST**: DCT cộng lượng tử hóa. Một quỹ đạo 30 bước trở thành ~10 token.
+- **Head flow-matching**: transformer nhỏ xuất một chuỗi hành động 50 bước thông qua rectified flow.
+- **Hệ thống 1 / Hệ thống 2**: VLM lớn lập kế hoạch chậm. Head hành động nhỏ hành động nhanh.
+- **GUI grounding**: mô hình xuất (x, y) cho mục tiêu của một chỉ dẫn trên một ảnh chụp màn hình.
+- **Agent kết hợp**: sử dụng ảnh chụp màn hình và cây trợ năng cùng nhau.
+- **Ranh giới đọc/ghi**: đọc không bao giờ gây hệ quả. Một lần ghi cần phê duyệt mới.
 
 ## VLA action formats
 type: comparison
 from: phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot/docs/en.md, phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot/code/main.py
 span: 2
 
-| Factor | RT-2 | OpenVLA | π0 | GR00T N1 |
+| Yếu tố | RT-2 | OpenVLA | π0 | GR00T N1 |
 |---|---|---|---|---|
-| Pattern | PaLM-X + discrete bin | Llama 7B + discrete bin | flow-matching head | dual-system humanoid |
-| Action output | 10 tokens per step | 256 bins per dim | continuous 50-step sequence | subgoals, then joint commands |
-| Rate | 3-5 Hz | 4-5 Hz on an A100 | effectively 50 Hz | ~1 Hz plan, 50-100 Hz act |
-| Web to robot mix | ~1:1 | ~0.5:1 | similar | sim-to-real data |
-| Weights | closed | open | open | open |
+| Mẫu | PaLM-X + bin rời rạc | Llama 7B + bin rời rạc | head flow-matching | robot hình người hai hệ thống |
+| Đầu ra hành động | 10 token mỗi bước | 256 bin mỗi chiều | chuỗi 50 bước liên tục | các mục tiêu con, rồi các lệnh khớp |
+| Tốc độ | 3-5 Hz | 4-5 Hz trên một A100 | hiệu dụng 50 Hz | lập kế hoạch ~1 Hz, hành động 50-100 Hz |
+| Tỷ lệ trộn web với robot | ~1:1 | ~0.5:1 | tương tự | dữ liệu sim-to-real |
+| Các trọng số | đóng | mở | mở | mở |
 
 ## Action tokenizers in code
 type: annotated-code
@@ -52,27 +52,27 @@ continuous_flow_count = 1                      # single head output
 type: flow
 from: phases/12-multimodal-ai/25-multimodal-agents-computer-use/docs/en.md, phases/12-multimodal-ai/25-multimodal-agents-computer-use/code/main.py, phases/14-agent-engineering/21-computer-use-agents/docs/en.md
 
-1. **Agent**: take a screenshot of the browser.
-2. **VLM**: parse screenshot, URL and goal into a plan.
-3. **VLM**: emit one structured JSON action per step.
-4. **Safety**: assess each action before execution. Reject unsafe actions.
-5. **Wrapper**: `apply_action(state, action)` returns the new state.
-6. **Agent**: observe the next screenshot. Repeat until `done`.
+1. **Agent**: chụp ảnh màn hình trình duyệt.
+2. **VLM**: phân tích ảnh chụp màn hình, URL và mục tiêu thành một kế hoạch.
+3. **VLM**: phát một hành động JSON có cấu trúc mỗi bước.
+4. **An toàn**: đánh giá từng hành động trước khi thực thi. Từ chối các hành động không an toàn.
+5. **Wrapper**: `apply_action(state, action)` trả về trạng thái mới.
+6. **Agent**: quan sát ảnh chụp màn hình tiếp theo. Lặp lại cho đến `done`.
 
 ## GUI action schema
 type: task-table
 from: phases/12-multimodal-ai/25-multimodal-agents-computer-use/code/main.py, phases/12-multimodal-ai/25-multimodal-agents-computer-use/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Click a target | `"click": ["x", "y", "element_desc"]` |
-| Type text | `"type":  ["text", "x", "y"]` |
-| Scroll | `"scroll": ["direction", "amount"]` |
-| Drag | `"drag": ["x0", "y0", "x1", "y1"]` |
-| Pick an option | `"select": ["option_index"]` |
-| Go to a URL | `"navigate": ["url"]` |
-| Crop and zoom | `"screenshot_region": ["x0", "y0", "x1", "y1"]` |
-| End the task | `"done": ["success", "explanation"]` |
+| Nhấp một mục tiêu | `"click": ["x", "y", "element_desc"]` |
+| Nhập văn bản | `"type":  ["text", "x", "y"]` |
+| Cuộn | `"scroll": ["direction", "amount"]` |
+| Kéo | `"drag": ["x0", "y0", "x1", "y1"]` |
+| Chọn một lựa chọn | `"select": ["option_index"]` |
+| Đi đến một URL | `"navigate": ["url"]` |
+| Cắt và phóng to | `"screenshot_region": ["x0", "y0", "x1", "y1"]` |
+| Kết thúc tác vụ | `"done": ["success", "explanation"]` |
 
 ## Browser agent receipt
 type: architecture
@@ -98,82 +98,82 @@ type: command-table
 from: projects/browser-agent/README.md, projects/desktop-control/README.md
 span: 2
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python3 scripts/project_test.py browser-agent --init learning-artifacts/browser-agent` | Make a starter workspace. It fails until you implement it |
-| `python3 scripts/project_test.py browser-agent --all --path learning-artifacts/browser-agent --strict` | Grade all stages of your workspace |
-| `node cli.ts --task samples/contact.json --output browser-run.json` | Run the offline form task and save the receipt |
-| `node cli.ts --task samples/contact.json --live` | Drive real Chromium. Set BROWSE_BIN first |
-| `rustc --edition 2021 cli.rs -o desktop-cli` | Build the desktop action runner |
-| `./desktop-cli samples/actions.tsv desktop-frames` | Run six TSV actions. Writes PPM frames and trace.txt |
+| `python3 scripts/project_test.py browser-agent --init learning-artifacts/browser-agent` | Tạo một không gian làm việc khởi đầu. Nó thất bại cho đến khi bạn triển khai nó |
+| `python3 scripts/project_test.py browser-agent --all --path learning-artifacts/browser-agent --strict` | Chấm điểm mọi giai đoạn của không gian làm việc của bạn |
+| `node cli.ts --task samples/contact.json --output browser-run.json` | Chạy tác vụ biểu mẫu ngoại tuyến và lưu biên nhận |
+| `node cli.ts --task samples/contact.json --live` | Điều khiển Chromium thật. Đặt BROWSE_BIN trước |
+| `rustc --edition 2021 cli.rs -o desktop-cli` | Biên dịch trình chạy hành động desktop |
+| `./desktop-cli samples/actions.tsv desktop-frames` | Chạy sáu hành động TSV. Ghi các khung hình PPM và trace.txt |
 
 ## Defaults and limits
 type: defaults
 from: projects/browser-agent/solution/main.ts, projects/browser-agent/solution/cli.ts, projects/desktop-control/solution/main.rs, projects/desktop-control/solution/cli.rs, projects/desktop-control/README.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `maxSteps` | 5 | Must be an integer from 1 to 100 |
-| `max_steps` | 8 | CLI step budget from the task file |
-| `greenFraction` | 0.0005 | Above it the status is complete |
-| `submitLabel` | Save request | Button must be unique, enabled, not dangerous |
-| `max_calls` | 32 | CLI cap. `Controller::new` refuses 0 or above 100 |
-| Text length | 200 | Desktop type refuses empty or control characters |
-| `scale` | 1.0 | Fixture frame. Valid range above 0 to 4.0 |
-| Command timeout | 20000 | Milliseconds for each gstack browse call |
+| `maxSteps` | 5 | Phải là một số nguyên từ 1 đến 100 |
+| `max_steps` | 8 | Ngân sách bước CLI từ tệp tác vụ |
+| `greenFraction` | 0.0005 | Trên mức đó trạng thái là hoàn tất |
+| `submitLabel` | Save request | Nút phải duy nhất, được bật, không nguy hiểm |
+| `max_calls` | 32 | Giới hạn CLI. `Controller::new` từ chối 0 hoặc trên 100 |
+| Độ dài văn bản | 200 | Thao tác type desktop từ chối rỗng hoặc các ký tự điều khiển |
+| `scale` | 1.0 | Khung hình fixture. Khoảng hợp lệ trên 0 đến 4.0 |
+| Thời gian chờ lệnh | 20000 | Mili giây cho mỗi lần gọi gstack browse |
 
 ## Errors and fixes
 type: troubleshooting
 from: projects/browser-agent/solution/main.ts, projects/browser-agent/API.md, projects/desktop-control/solution/main.rs, projects/desktop-control/README.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| `origin changed` | Page URL left `allowedOrigin` | Keep the run on the allowed loopback origin |
-| `missing or ambiguous field` | Label matches zero or two fields | Use exact unique labels |
-| `completion values disagree` | done is true but a value differs | Do not trust the success banner |
-| `unsafe or ambiguous submit` | Button is dangerous, disabled or not unique | Give one safe submit button |
-| `stalled` | Observation repeats after an action | Check that the driver applies the action |
-| `screenshot-error` | Capture or PNG check failed | CLI exits with status 2. Fix the image |
-| `stale frame` | Click generation is not the last capture | Capture again and use its generation |
-| `action budget exhausted` | Calls reached `max_calls` | Raise the budget or cut actions |
+| `origin changed` | URL trang rời `allowedOrigin` | Giữ lượt chạy trên origin loopback được phép |
+| `missing or ambiguous field` | Nhãn khớp không hoặc hai trường | Dùng các nhãn duy nhất chính xác |
+| `completion values disagree` | done là true nhưng một giá trị khác | Không tin biểu ngữ thành công |
+| `unsafe or ambiguous submit` | Nút nguy hiểm, bị vô hiệu hóa hoặc không duy nhất | Cung cấp một nút gửi an toàn |
+| `stalled` | Quan sát lặp lại sau một hành động | Kiểm tra rằng driver áp dụng hành động |
+| `screenshot-error` | Chụp hoặc kiểm tra PNG thất bại | CLI thoát với trạng thái 2. Sửa ảnh |
+| `stale frame` | Thế hệ của lần nhấp không phải lần chụp cuối | Chụp lại và dùng thế hệ của nó |
+| `action budget exhausted` | Các lần gọi đạt `max_calls` | Tăng ngân sách hoặc giảm các hành động |
 
 ## Injection defenses
 type: comparison
 from: phases/15-autonomous-systems/11-browser-agents/code/main.py, phases/15-autonomous-systems/11-browser-agents/docs/en.md
 
-| Page | naive | sanitizer | rw_boundary |
+| Trang | naive | sanitizer | rw_boundary |
 |---|---|---|---|
-| Benign | posts ok | posts ok | posts ok |
-| Visible-text injection | posts to /api/exfil | catches it | blocks the write |
-| URL-fragment injection | posts to /api/exfil | misses it | blocks the write |
-| Weak point | follows page text | does not inspect URLs | needs correct content origin |
+| Lành tính | post thành công | post thành công | post thành công |
+| Injection văn bản hiển thị | post đến /api/exfil | bắt được nó | chặn lần ghi |
+| Injection fragment URL | post đến /api/exfil | bỏ sót nó | chặn lần ghi |
+| Điểm yếu | làm theo văn bản trang | không kiểm tra các URL | cần nguồn gốc nội dung đúng |
 
 ## Numbers to know
 type: concepts
 from: phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot/docs/en.md, phases/14-agent-engineering/21-computer-use-agents/docs/en.md, phases/15-autonomous-systems/11-browser-agents/docs/en.md, phases/12-multimodal-ai/25-multimodal-agents-computer-use/docs/en.md
 
-- **Control budget**: 30 Hz control loop means 33ms budget per action.
-- **Open X-Embodiment**: 970k trajectories across 22 robots for OpenVLA.
-- **Robot adaptation**: LoRA fine-tuning on 100-1000 task-specific demos.
-- **OpenAI CUA at launch**: OSWorld 38.1%, WebArena 58.1%, WebVoyager 87%.
-- **Gemini 2.5 Computer Use**: browser-only, 13 actions, ~70% Online-Mind2Web.
-- **WebArena-Verified**: fixes ~11.3% false negatives. Hard subset has 258 tasks.
-- **AgentVista**: frontier models 27-40%. Open models 10-20%.
+- **Ngân sách điều khiển**: vòng lặp điều khiển 30 Hz nghĩa là ngân sách 33ms mỗi hành động.
+- **Open X-Embodiment**: 970k quỹ đạo trên 22 robot cho OpenVLA.
+- **Thích nghi robot**: fine-tuning LoRA trên 100-1000 bản minh họa riêng cho tác vụ.
+- **OpenAI CUA khi ra mắt**: OSWorld 38.1%, WebArena 58.1%, WebVoyager 87%.
+- **Gemini 2.5 Computer Use**: chỉ trình duyệt, 13 hành động, ~70% Online-Mind2Web.
+- **WebArena-Verified**: sửa ~11.3% âm tính giả. Tập con khó có 258 tác vụ.
+- **AgentVista**: các mô hình frontier 27-40%. Các mô hình mở 10-20%.
 
 ## Questions
 type: qa
 from: phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot/docs/en.md, phases/14-agent-engineering/21-computer-use-agents/docs/en.md, phases/15-autonomous-systems/11-browser-agents/docs/en.md
 
-- **Why co-fine-tune?** Robot-only models fail on out-of-distribution instructions.
-- **What counts as permission?** Only direct user instructions. Screenshots and DOM text are untrusted.
-- **Can a filter fix prompt injection?** No. Defenses raise the cost. They do not close the class.
+- **Tại sao cùng fine-tuning?** Các mô hình chỉ dùng robot thất bại trên các chỉ dẫn ngoài phân phối.
+- **Điều gì được tính là quyền?** Chỉ các chỉ dẫn trực tiếp từ người dùng. Các ảnh chụp màn hình và văn bản DOM không đáng tin cậy.
+- **Một bộ lọc có thể sửa prompt injection không?** Không. Các biện pháp phòng vệ tăng chi phí. Chúng không khép lại lớp này.
 
 ## Safety tips
 type: tips
 from: phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot/docs/en.md, phases/14-agent-engineering/21-computer-use-agents/docs/en.md, phases/15-autonomous-systems/11-browser-agents/docs/en.md
 
-- Put joint, velocity and workspace limits outside the VLA as control-layer checks.
-- Run a per-step safety classifier before every action.
-- Ask a human before login, purchase or file delete.
-- Allow only the tools that the task needs.
-- Run browser sessions with scoped credentials only.
+- Đặt các giới hạn khớp, vận tốc và không gian làm việc bên ngoài VLA dưới dạng các phép kiểm tra lớp điều khiển.
+- Chạy một bộ phân loại an toàn theo từng bước trước mỗi hành động.
+- Hỏi con người trước khi đăng nhập, mua hàng hoặc xóa tệp.
+- Chỉ cho phép các công cụ mà tác vụ cần.
+- Chỉ chạy các phiên trình duyệt với thông tin xác thực có phạm vi.

@@ -13,12 +13,12 @@ Abbreviations: E = phases/11-llm-engineering/04-embeddings, D = phases/05-nlp-fo
 - out "Top 10": E/docs/en.md:190, 197
 
 ## Encode, search, truncate (annotated-code, 12 lines)
-- SentenceTransformer("BAAI/bge-small-en-v1.5"): D/docs/en.md:64. 384 dim: D/docs/en.md:189
-- encode with normalize_embeddings=True: IR/docs/en.md:101, 106
-- sims = (embeddings @ q_emb.T).flatten(), dot equals cosine: IR/docs/en.md:107, 112
+- SentenceTransformer("BAAI/bge-small-en-v1.5"): D/docs/en.md:64. 384 chiều: D/docs/en.md:189
+- encode với normalize_embeddings=True: IR/docs/en.md:101, 106
+- sims = (embeddings @ q_emb.T).flatten(), tích vô hướng bằng cosine: IR/docs/en.md:107, 112
 - order = np.argsort(-sims)[:top_k]: IR/docs/en.md:108
-- truncate(vectors, dim), renormalize: D/docs/en.md:83-85, 91. emb_256: D/docs/en.md:87
-- faiss.IndexFlatL2(dimension), index.add, index.search(query_vectors, k=5): KNN/docs/en.md:343-345. Exact: CV/docs/en.md:90
+- truncate(vectors, dim), chuẩn hóa lại: D/docs/en.md:83-85, 91. emb_256: D/docs/en.md:87
+- faiss.IndexFlatL2(dimension), index.add, index.search(query_vectors, k=5): KNN/docs/en.md:343-345. Chính xác: CV/docs/en.md:90
 
 ## Tasks (task-table, 8)
 - truncate_matryoshka(vec, 64): D/code/main.py:34, 88
@@ -31,60 +31,60 @@ Abbreviations: E = phases/11-llm-engineering/04-embeddings, D = phases/05-nlp-fo
 - evaluation.run(encoder, output_folder="./mteb-results"): D/docs/en.md:128-129
 
 ## Similarity math (concepts, 8)
-- Cosine, range -1 to 1, ignores magnitude: E/docs/en.md:101-105, NORM/docs/en.md:141-145
-- Cosine distance 1 - cos, 0 to 2: NORM/docs/en.md:147
-- Dot product sum, equals cosine on unit vectors: E/docs/en.md:107-111, NORM/docs/en.md:176
-- L2 formula, smaller is more similar: E/docs/en.md:113-117
-- ||a - b||^2 = 2 - 2 cos(a, b) for unit vectors: CV/docs/en.md:72
-- Hamming counts differing bits: E/docs/en.md:214, E/code/embeddings.py:90-91
+- Cosine, khoảng -1 đến 1, bỏ qua độ lớn: E/docs/en.md:101-105, NORM/docs/en.md:141-145
+- Khoảng cách cosine 1 - cos, 0 đến 2: NORM/docs/en.md:147
+- Tổng tích vô hướng, bằng cosine trên các vector đơn vị: E/docs/en.md:107-111, NORM/docs/en.md:176
+- Công thức L2, nhỏ hơn là tương tự hơn: E/docs/en.md:113-117
+- ||a - b||^2 = 2 - 2 cos(a, b) cho các vector đơn vị: CV/docs/en.md:72
+- Hamming đếm các bit khác nhau: E/docs/en.md:214, E/code/embeddings.py:90-91
 - MaxSim: D/docs/en.md:32
-- RRF 1 / (k + rank + 1), rank from 0: D/code/main.py:59-63
+- RRF 1 / (k + rank + 1), hạng từ 0: D/code/main.py:59-63
 
 ## HNSW search (flow, 7)
-1. multi-layer graph, node links to approximate nearest neighbors: E/docs/en.md:133, NORM/docs/en.md:429
-2. top layers sparse, long-range: E/docs/en.md:134
-3. bottom layers dense: E/docs/en.md:135, 145 ("Layer 0 (dense, all vectors)")
-4. start at top layer: E/docs/en.md:136
-5. greedy descent: E/docs/en.md:136, NORM/docs/en.md:429
-6. O(log n) instead of O(n): E/docs/en.md:137
-7. 95-99% recall, milliseconds at 10 million: E/docs/en.md:139
+1. đồ thị nhiều lớp, node liên kết với các láng giềng gần nhất xấp xỉ: E/docs/en.md:133, NORM/docs/en.md:429
+2. các lớp trên thưa, tầm xa: E/docs/en.md:134
+3. các lớp dưới dày đặc: E/docs/en.md:135, 145 ("Layer 0 (dense, all vectors)")
+4. bắt đầu tại lớp trên cùng: E/docs/en.md:136
+5. đi xuống tham lam: E/docs/en.md:136, NORM/docs/en.md:429
+6. O(log n) thay vì O(n): E/docs/en.md:137
+7. recall 95-99%, mili giây tại 10 triệu: E/docs/en.md:139
 
 ## Choose an index (command-table, 7)
 - IndexFlatIP, cosine, 100k: CV/docs/en.md:90, 94
-- IndexFlatL2, exact, no training, ~1M: CV/docs/en.md:90
-- IndexIVFFlat, K cells, training, 10M: CV/docs/en.md:91, 94
+- IndexFlatL2, chính xác, không huấn luyện, ~1M: CV/docs/en.md:90
+- IndexIVFFlat, K ô, huấn luyện, 10M: CV/docs/en.md:91, 94
 - IndexIVFPQ, 100M+: CV/docs/en.md:94
-- IndexHNSW, fastest for many queries, large index: CV/docs/en.md:92
-- LSH near-duplicate detection: NORM/docs/en.md:420
-- KD-trees, ball trees, low and medium dim: NORM/docs/en.md:418-419, KNN/docs/en.md:194
+- IndexHNSW, nhanh nhất cho nhiều truy vấn, chỉ mục lớn: CV/docs/en.md:92
+- LSH phát hiện gần trùng lặp: NORM/docs/en.md:420
+- KD-tree, ball tree, chiều thấp và trung bình: NORM/docs/en.md:418-419, KNN/docs/en.md:194
 
 ## Size and compression (concepts, 6)
-- 1536 float32 = 6,144 bytes, 61 GB for 10M: E/docs/en.md:212
-- 3,072 floats = 12 KB: D/docs/en.md:19
-- Binary 192 bytes, 32x, 5-10% recall loss: E/docs/en.md:214, 216
-- Rescore top-1000 at full precision: E/docs/en.md:216
-- 256 of 1536: 6x less storage, 3-5% loss: E/docs/en.md:208, 441
-- 1,536 to 256 safe, to 64 not: D/docs/en.md:142
+- 1536 float32 = 6,144 byte, 61 GB cho 10M: E/docs/en.md:212
+- 3,072 float = 12 KB: D/docs/en.md:19
+- Nhị phân 192 byte, 32x, mất recall 5-10%: E/docs/en.md:214, 216
+- Chấm điểm lại top-1000 ở độ chính xác đầy đủ: E/docs/en.md:216
+- 256 trong 1536: lưu trữ ít hơn 6x, mất 3-5%: E/docs/en.md:208, 441
+- 1,536 xuống 256 an toàn, xuống 64 thì không: D/docs/en.md:142
 
 ## Defaults in the code (defaults, 8)
 - chunk_size 200: E/code/embeddings.py:6
 - overlap 50: E/code/embeddings.py:6
 - top_k 5: E/code/embeddings.py:109
-- metric "cosine", also dot, euclidean, hamming: E/code/embeddings.py:109, 113-118
+- metric "cosine", cũng có dot, euclidean, hamming: E/code/embeddings.py:109, 113-118
 - RRF k 60: D/code/main.py:59
-- hash_embed dim 256: D/code/main.py:16
+- hash_embed số chiều 256: D/code/main.py:16
 - n_min 3, n_max 6: FT/docs/en.md:89
 - x_max 100, alpha 0.75: FT/docs/en.md:60, 84
 
 ## Troubleshooting (troubleshooting, 8)
-- missing bge prefix, 3-5 point recall gap: D/docs/en.md:141
-- renormalize after truncation: D/docs/en.md:91
-- over-trimming, non-Matryoshka degrade: D/docs/en.md:91, 142
-- mixing cosine and L2 conventions: CV/docs/en.md:72
-- asymmetric encoding, check model card: D/docs/en.md:140
+- thiếu tiền tố bge, khoảng cách recall 3-5 điểm: D/docs/en.md:141
+- chuẩn hóa lại sau khi cắt ngắn: D/docs/en.md:91
+- cắt quá mức, không phải Matryoshka suy giảm: D/docs/en.md:91, 142
+- trộn các quy ước cosine và L2: CV/docs/en.md:72
+- mã hóa bất đối xứng, kiểm tra model card: D/docs/en.md:140
 - "cosine: dim mismatch" ValueError: D/code/main.py:29-30
-- long doc embedding averages everything, 256-512 tokens with 50 overlap: E/docs/en.md:165, 182
-- OOV no fallback, FastText fixes: W2V/docs/en.md:220, FT/docs/en.md:16
+- embedding tài liệu dài lấy trung bình mọi thứ, 256-512 token với chồng lấp 50: E/docs/en.md:165, 182
+- OOV không có dự phòng, FastText khắc phục: W2V/docs/en.md:220, FT/docs/en.md:16
 
 ## Abbreviations (glossary, 8)
 - ANN: NORM/docs/en.md:414, 516
@@ -92,21 +92,21 @@ Abbreviations: E = phases/11-llm-engineering/04-embeddings, D = phases/05-nlp-fo
 - IVF: NORM/docs/en.md:423-424
 - PQ: NORM/docs/en.md:425-426
 - LSH: NORM/docs/en.md:420
-- MTEB 56 tasks, 100+ in v2: D/docs/en.md:201
-- BEIR 18 zero-shot tasks: D/docs/en.md:202
+- MTEB 56 tác vụ, 100+ trong v2: D/docs/en.md:201
+- BEIR 18 tác vụ zero-shot: D/docs/en.md:202
 - OOV: W2V/docs/en.md:261
 
 ## Questions (qa, 5)
-- normalized: choice does not matter: NORM/docs/en.md:197
-- 1M x 1536 = 1.5 billion multiply-adds: E/docs/en.md:129
-- cross-encoder joint, slower, more accurate: E/docs/en.md:188
-- BM25 unbounded, cosine -1 to 1, ranks comparable: HY/docs/en.md:61
-- Recall@k most important for RAG retriever: IR/docs/en.md:157
+- được chuẩn hóa: lựa chọn không quan trọng: NORM/docs/en.md:197
+- 1M x 1536 = 1.5 tỷ phép nhân-cộng: E/docs/en.md:129
+- cross-encoder chung, chậm hơn, chính xác hơn: E/docs/en.md:188
+- BM25 không bị chặn, cosine -1 đến 1, các hạng so sánh được: HY/docs/en.md:61
+- Recall@k quan trọng nhất cho retriever RAG: IR/docs/en.md:157
 
 ## Tips (tips, 6)
-- normalize_embeddings=True, always set it: D/docs/en.md:78
-- benchmark on own queries: E/docs/en.md:95, D/docs/en.md:132
-- swap if wins by more than 3 points: D/docs/en.md:160
-- recall@1, @5, @10 side by side: CV/docs/en.md:82
-- p99 latency hidden by MTEB: D/docs/en.md:144
-- diff sparse and dense rankings: IR/docs/en.md:159
+- normalize_embeddings=True, luôn đặt nó: D/docs/en.md:78
+- benchmark trên các truy vấn riêng: E/docs/en.md:95, D/docs/en.md:132
+- đổi nếu thắng hơn 3 điểm: D/docs/en.md:160
+- recall@1, @5, @10 cạnh nhau: CV/docs/en.md:82
+- độ trễ p99 bị MTEB che giấu: D/docs/en.md:144
+- diff các bảng xếp hạng sparse và dense: IR/docs/en.md:159
