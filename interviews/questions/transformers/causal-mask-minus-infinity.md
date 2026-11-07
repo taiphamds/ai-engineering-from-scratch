@@ -20,7 +20,7 @@ Một decoder không được đọc các token đứng sau vị trí hiện t�
 
 ## Short answer
 
-Đặt trọng số về không sau softmax để lại các hàng không còn có tổng bằng một, và các token phía sau đã định hình phép chuẩn hóa. Mask cộng âm vô cực vào các điểm số trước softmax, nên hàm mũ cho giá trị không chính xác tại đó và mỗi hàng là một phân phối chỉ trên quá khứ. Tam giác không phải một bản vá cho attention: trung bình trượt nhân quả là một ma trận tam giác dưới được chuẩn hóa theo hàng, và mask là cùng mẫu giá trị không đó được viết trong miền đầu vào của softmax.
+Đặt trọng số về không sau softmax để lại các hàng không còn có tổng bằng một, và các token phía sau đã định hình phép chuẩn hóa. Mask cộng âm vô cực vào các điểm số trước softmax, nên hàm mũ cho giá trị đúng bằng không tại đó và mỗi hàng là một phân phối chỉ trên quá khứ. Tam giác không phải một bản vá cho attention: trung bình trượt nhân quả là một ma trận tam giác dưới được chuẩn hóa theo hàng, và mask là cùng mẫu giá trị không đó được viết trong miền đầu vào của softmax.
 
 ## Full answer
 
@@ -36,7 +36,7 @@ out = A @ X
 
 Các giá trị không phía trên đường chéo chính là tính nhân quả. Không có gì bị che; tương lai chưa bao giờ có trong tổng.
 
-Bây giờ thay các giá trị một bằng điểm số S được học. Các hàng không còn có tổng bằng một, nên chuẩn hóa từng hàng bằng softmax. Softmax không bao giờ xuất ra giá trị không chính xác, nên các phần tử tương lai phải đi vào dưới dạng âm vô cực, vì `exp(-inf) = 0`:
+Bây giờ thay các giá trị một bằng điểm số S được học. Các hàng không còn có tổng bằng một, nên chuẩn hóa từng hàng bằng softmax. Softmax không bao giờ xuất ra giá trị đúng bằng không, nên các phần tử tương lai phải đi vào dưới dạng âm vô cực, vì `exp(-inf) = 0`:
 
 ```python
 S = S + np.triu(np.full((n, n), -np.inf), k=1)
