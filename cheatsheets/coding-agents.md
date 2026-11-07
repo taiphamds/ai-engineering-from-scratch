@@ -2,7 +2,7 @@
 id: coding-agents
 title: Coding Agents: Landscape and Capstones
 code: CL
-subtitle: Pick a scaffold, set the budgets and gates, run the capstone agents and the three coding-agent projects.
+subtitle: Chọn giàn khung, đặt ngân sách và cổng, chạy agent capstone và ba dự án agent lập trình.
 hue: 25
 sources: phases/15-autonomous-systems/09-coding-agent-landscape, phases/19-capstone-projects/01-terminal-native-coding-agent, phases/19-capstone-projects/09-code-migration-agent, phases/19-capstone-projects/16-github-issue-to-pr-agent, phases/19-capstone-projects/29-end-to-end-coding-task-demo, projects/tiny-coding-agent, projects/rust-agent-shell, projects/pr-review-reporter
 source_hash: 409e63299e9dca9c
@@ -12,51 +12,51 @@ source_hash: 409e63299e9dca9c
 type: comparison
 from: phases/15-autonomous-systems/09-coding-agent-landscape/docs/en.md, phases/15-autonomous-systems/09-coding-agent-landscape/code/main.py
 
-| Factor | JSON tool calls | CodeAct |
+| Yếu tố | Lời gọi công cụ JSON | CodeAct |
 |---|---|---|
-| One action is | One structured JSON payload | A whole Python program |
-| Audit | Easy, one action per turn | Harder, wide blast radius |
-| Composition | Limited | Loops, chains tools, catches errors |
-| Safety | Validator on every call | Needs a hardened sandbox |
-| Toy blast radius | 1 file per action | Every failing file at once |
-| Dominant in | Managed services | Open platforms |
+| Một hành động là | Một payload JSON có cấu trúc | Toàn bộ chương trình Python |
+| Kiểm toán | Dễ, một hành động mỗi lượt | Khó hơn, bán kính ảnh hưởng rộng |
+| Kết hợp | Hạn chế | Lặp, nối công cụ, bắt lỗi |
+| An toàn | Bộ xác thực trên mọi lời gọi | Cần sandbox được gia cố |
+| Bán kính ảnh hưởng đồ chơi | 1 file mỗi hành động | Mọi file thất bại cùng lúc |
+| Chi phối trong | Dịch vụ được quản lý | Nền tảng mở |
 
 ## Three capstone agents
 type: comparison
 span: 2
 from: phases/19-capstone-projects/01-terminal-native-coding-agent/docs/en.md, phases/19-capstone-projects/16-github-issue-to-pr-agent/docs/en.md, phases/19-capstone-projects/09-code-migration-agent/docs/en.md
 
-| Factor | Terminal agent (01) | Issue-to-PR (16) | Migration (09) |
+| Yếu tố | Agent terminal (01) | Issue-to-PR (16) | Di chuyển (09) |
 |---|---|---|---|
-| Trigger | `agent run <repo> "<task>"` | Issue label `@agent fix this` | `migrate <repo> --target java17` |
-| Sandbox | E2B or Daytona, git worktree | Daytona or E2B per task | Daytona per branch |
-| Turn cap | 50 turns | 30 agent turns | 20 agent turns |
-| Cost cap | $5 per task | $20 per PR, 5 PRs per repo per day | $8 per repo |
-| Other cap | 200k context | 30 min wall-clock | 30 min per repo |
-| Gate before PR | Tests pass | Full CI in sandbox, coverage delta | Tests pass, coverage not down 2% |
-| On failure | `Stop` hook writes a trace bundle | CI red: halt, no PR | Failure class plus repro |
+| Kích hoạt | `agent run <repo> "<task>"` | Nhãn issue `@agent fix this` | `migrate <repo> --target java17` |
+| Sandbox | E2B hoặc Daytona, git worktree | Daytona hoặc E2B mỗi tác vụ | Daytona mỗi nhánh |
+| Giới hạn lượt | 50 lượt | 30 lượt agent | 20 lượt agent |
+| Giới hạn chi phí | $5 mỗi tác vụ | $20 mỗi PR, 5 PR mỗi repo mỗi ngày | $8 mỗi repo |
+| Giới hạn khác | Ngữ cảnh 200k | 30 phút thời gian thực | 30 phút mỗi repo |
+| Cổng trước PR | Kiểm thử đạt | CI đầy đủ trong sandbox, delta coverage | Kiểm thử đạt, coverage không giảm 2% |
+| Khi thất bại | Hook `Stop` ghi bundle trace | CI đỏ: dừng, không PR | Lớp thất bại cộng cách tái hiện |
 
 ## Use X when
 type: concepts
 from: phases/15-autonomous-systems/09-coding-agent-landscape/docs/en.md, phases/19-capstone-projects/01-terminal-native-coding-agent/docs/en.md, phases/19-capstone-projects/16-github-issue-to-pr-agent/docs/en.md, phases/19-capstone-projects/09-code-migration-agent/docs/en.md
 
-- **Use JSON tool calls when**: each action needs an explicit validator and an easy audit.
-- **Use CodeAct when**: one action must chain tools over many files. Harden the sandbox first.
-- **Use a terminal agent when**: the work is CLI in, pull request out, with a live plan.
-- **Use issue-to-PR when**: the UX is a GitHub label. No interactive loop, no terminal.
-- **Use a migration agent when**: the test suite is the ground truth across many repos.
-- **Use deterministic recipes first**: they catch 70 to 80% of mechanical migration fixes.
+- **Dùng lời gọi công cụ JSON khi**: mỗi hành động cần bộ xác thực tường minh và kiểm toán dễ.
+- **Dùng CodeAct khi**: một hành động phải nối công cụ trên nhiều file. Gia cố sandbox trước.
+- **Dùng agent terminal khi**: công việc là CLI vào, pull request ra, với kế hoạch sống.
+- **Dùng issue-to-PR khi**: UX là nhãn GitHub. Không vòng lặp tương tác, không terminal.
+- **Dùng agent di chuyển khi**: bộ kiểm thử là sự thật nền qua nhiều repo.
+- **Dùng công thức xác định trước**: chúng bắt 70 đến 80% cách sửa di chuyển cơ học.
 
 ## Numbers to know
 type: concepts
 from: phases/15-autonomous-systems/09-coding-agent-landscape/docs/en.md, phases/19-capstone-projects/01-terminal-native-coding-agent/docs/en.md
 
-- **SWE-bench Verified**: 4% to 80.9% in under three years. 500 human-curated tasks.
-- **Scaffold delta**: Claude Sonnet 4.5 got 43.2% on SWE-agent v1 and 59.8% on Cline.
-- **Easy tail**: 161 of 500 Verified tasks need only a 1 or 2 line change.
-- **SWE-bench Pro**: 10+ line changes. Frontier systems score 23 to 59%.
-- **Verifier loop**: a 10+ point delta on SWE-bench.
-- **Live-SWE-agent**: 79.2% on SWE-bench Verified with Opus 4.5.
+- **SWE-bench Verified**: 4% lên 80.9% trong dưới ba năm. 500 tác vụ được con người tuyển chọn.
+- **Delta giàn khung**: Claude Sonnet 4.5 đạt 43.2% trên SWE-agent v1 và 59.8% trên Cline.
+- **Đuôi dễ**: 161 trong 500 tác vụ Verified chỉ cần thay đổi 1 hoặc 2 dòng.
+- **SWE-bench Pro**: thay đổi 10+ dòng. Hệ thống tiên phong đạt 23 đến 59%.
+- **Vòng lặp bộ xác minh**: delta 10+ điểm trên SWE-bench.
+- **Live-SWE-agent**: 79.2% trên SWE-bench Verified với Opus 4.5.
 
 ## Terminal agent harness (01)
 type: architecture
@@ -87,15 +87,15 @@ type: task-table
 span: 2
 from: phases/15-autonomous-systems/09-coding-agent-landscape/docs/en.md, phases/19-capstone-projects/01-terminal-native-coding-agent/code, phases/19-capstone-projects/09-code-migration-agent/code/main.py, phases/19-capstone-projects/16-github-issue-to-pr-agent/code/main.py, phases/19-capstone-projects/29-end-to-end-coding-task-demo/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Compare the toy scaffolds (L09) | `code/main.py` |
-| Plan, act, observe loop (01) | `python main.py` |
-| TS harness demo plus offline eval | `npm start` |
-| Simulate 50 migrations (09) | `python main.py` |
-| Dispatch 20 issues over 3 repos (16) | `python main.py` |
-| Fix the fizz fixture (29) | `python3 code/main.py` |
-| Test the end-to-end demo | `python3 -m pytest code/tests/ -v` |
+| So sánh giàn khung đồ chơi (L09) | `code/main.py` |
+| Vòng lặp lập kế hoạch, hành động, quan sát (01) | `python main.py` |
+| Demo harness TS cộng eval ngoại tuyến | `npm start` |
+| Mô phỏng 50 lần di chuyển (09) | `python main.py` |
+| Điều phối 20 issue trên 3 repo (16) | `python main.py` |
+| Sửa fixture fizz (29) | `python3 code/main.py` |
+| Kiểm thử demo đầu cuối | `python3 -m pytest code/tests/ -v` |
 
 ## The three projects
 type: comparison
@@ -103,15 +103,15 @@ span: 2
 col: 1
 from: projects/tiny-coding-agent, projects/rust-agent-shell, projects/pr-review-reporter
 
-| Factor | tiny-coding-agent | rust-agent-shell | pr-review-reporter |
+| Yếu tố | tiny-coding-agent | rust-agent-shell | pr-review-reporter |
 |---|---|---|---|
-| Builds | Bounded repair loop with exact patches | Rust stdin/stdout action loop | Anchored patch review report |
-| Language | Python 3.10+ | Rust plus a Python adapter | TypeScript on Node 22.18+, Python |
-| Input | Workspace plus `proposals.json` | Workspace plus `requests.jsonl` | Unified diff, stdin or `--repo` |
-| Output | `repair-trace.json` | JSONL events per request id | `review.json`, `review.html`, SARIF |
-| Budget | `--max-steps` default 6 | `--limit` default 50 | Diff at most one megabyte |
-| Safety | Path containment, one test command | No OS shell, 16 KiB reads | HTML escaping, exact quote gate |
-| End states | `completed`, `failed`, `budget_exhausted` | `ok`, `error`, `rejected` | Accepted or rejected findings |
+| Xây dựng | Vòng lặp sửa có giới hạn với bản vá chính xác | Vòng lặp hành động stdin/stdout Rust | Báo cáo đánh giá bản vá có neo |
+| Ngôn ngữ | Python 3.10+ | Rust cộng adapter Python | TypeScript trên Node 22.18+, Python |
+| Đầu vào | Workspace cộng `proposals.json` | Workspace cộng `requests.jsonl` | Unified diff, stdin hoặc `--repo` |
+| Đầu ra | `repair-trace.json` | Sự kiện JSONL mỗi id yêu cầu | `review.json`, `review.html`, SARIF |
+| Ngân sách | `--max-steps` mặc định 6 | `--limit` mặc định 50 | Diff tối đa một megabyte |
+| An toàn | Giới hạn trong đường dẫn, một lệnh kiểm thử | Không shell hệ điều hành, đọc 16 KiB | Escape HTML, cổng trích dẫn chính xác |
+| Trạng thái cuối | `completed`, `failed`, `budget_exhausted` | `ok`, `error`, `rejected` | Phát hiện được chấp nhận hoặc từ chối |
 
 ## Project commands
 type: command-table
@@ -119,30 +119,30 @@ span: 2
 col: 3
 from: projects/tiny-coding-agent/README.md, projects/rust-agent-shell/README.md, projects/pr-review-reporter/README.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `project_test.py <project> --init learning-artifacts/<project>` | Creates a learner workspace |
-| `project_test.py <project> --stage 1 --path <workspace>` | Grades one stage |
-| `project_test.py <project> --all --solution --strict` | Checks the reference |
-| `cli.py <workspace> <proposals> --copy-to <dir> --out <trace>` | Repairs a disposable copy |
-| `client.py <workspace> <requests> --limit 8 --out <file>` | Rust shell through the adapter |
-| `node cli.ts --diff samples/change.diff --sarif review.sarif` | Writes JSON, HTML and SARIF |
-| `--repo /path --base REF --head REF` | Read-only Git diff mode |
-| `--candidates recorded-findings.json` | Validates another reviewer's findings |
+| `project_test.py <project> --init learning-artifacts/<project>` | Tạo workspace người học |
+| `project_test.py <project> --stage 1 --path <workspace>` | Chấm một giai đoạn |
+| `project_test.py <project> --all --solution --strict` | Kiểm tra tham chiếu |
+| `cli.py <workspace> <proposals> --copy-to <dir> --out <trace>` | Sửa bản sao dùng rồi bỏ |
+| `client.py <workspace> <requests> --limit 8 --out <file>` | Shell Rust qua adapter |
+| `node cli.ts --diff samples/change.diff --sarif review.sarif` | Ghi JSON, HTML và SARIF |
+| `--repo /path --base REF --head REF` | Chế độ Git diff chỉ đọc |
+| `--candidates recorded-findings.json` | Xác thực phát hiện của người đánh giá khác |
 
 ## Budgets in the code
 type: defaults
 col: 1
 from: phases/19-capstone-projects/01-terminal-native-coding-agent/code/main.py, phases/19-capstone-projects/09-code-migration-agent/code/main.py, phases/19-capstone-projects/29-end-to-end-coding-task-demo/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `max_turns` | 50 | Capstone 01 `Budget` |
-| `max_tokens` | 200_000 | Capstone 01 context ceiling |
-| `max_dollars` | 5.00 | Capstone 01, per task |
-| `TRUNCATE_BYTES` | 4096 | Tool output cap in 01 |
-| `BUDGET_TURNS` | 20 | Migration, with `BUDGET_USD` 8.0 |
-| `step_budget` | 12 | L29 `AgentRun` |
+| `max_turns` | 50 | `Budget` Capstone 01 |
+| `max_tokens` | 200_000 | Trần ngữ cảnh Capstone 01 |
+| `max_dollars` | 5.00 | Capstone 01, mỗi tác vụ |
+| `TRUNCATE_BYTES` | 4096 | Giới hạn đầu ra công cụ trong 01 |
+| `BUDGET_TURNS` | 20 | Di chuyển, với `BUDGET_USD` 8.0 |
+| `step_budget` | 12 | `AgentRun` L29 |
 
 ## Gate chain and sandbox (29)
 type: annotated-code
@@ -165,16 +165,16 @@ type: troubleshooting
 col: 3
 from: phases/15-autonomous-systems/09-coding-agent-landscape/docs/en.md, phases/19-capstone-projects/01-terminal-native-coding-agent/docs/en.md, phases/19-capstone-projects/01-terminal-native-coding-agent/code/main.py, phases/19-capstone-projects/09-code-migration-agent/docs/en.md, phases/19-capstone-projects/16-github-issue-to-pr-agent/docs/en.md, phases/19-capstone-projects/16-github-issue-to-pr-agent/code/main.py, projects/tiny-coding-agent/solution/main.py, projects/rust-agent-shell/solution/main.rs
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| Loop crashes on 8MB of ripgrep matches | Untruncated tool output | Cap each call at 4k tokens |
-| `rm -rf` reaches the sandbox | No `PreToolUse` guard | `destructive_guard` sets `blocked` |
-| High Verified score, weak real results | Easy tail, 161 of 500 tasks | Score a Pro-like subset of your backlog |
-| `budget_exhausted` | 30 min, $8 or 20 turns used | File the repo with the current diff |
-| `coverage_regression` | Coverage dropped more than 2% | File under the class, no PR |
-| `policy_denied` | `can("force_push")` returns False | Branch protection, app not in bypass list |
-| `patch must match exactly once` | Old text missing or not unique | Use one unique exact old string |
-| `path escapes root` | Path leaves the canonical root | Pass a relative path inside the root |
+| Vòng lặp crash trên 8MB kết quả khớp ripgrep | Đầu ra công cụ không cắt | Giới hạn mỗi lời gọi ở 4k token |
+| `rm -rf` đến sandbox | Không bảo vệ `PreToolUse` | `destructive_guard` đặt `blocked` |
+| Điểm Verified cao, kết quả thực yếu | Đuôi dễ, 161 trong 500 tác vụ | Chấm tập con giống Pro của backlog |
+| `budget_exhausted` | Đã dùng 30 phút, $8 hoặc 20 lượt | Lưu hồ sơ repo với diff hiện tại |
+| `coverage_regression` | Coverage giảm hơn 2% | Lưu dưới lớp đó, không PR |
+| `policy_denied` | `can("force_push")` trả về False | Bảo vệ nhánh, app không trong danh sách bypass |
+| `patch must match exactly once` | Văn bản cũ thiếu hoặc không duy nhất | Dùng một chuỗi cũ chính xác duy nhất |
+| `path escapes root` | Đường dẫn rời gốc chuẩn tắc | Truyền đường dẫn tương đối trong gốc |
 
 ## Q&A
 type: qa
@@ -182,6 +182,6 @@ span: 2
 col: 3
 from: phases/15-autonomous-systems/09-coding-agent-landscape/docs/en.md, phases/15-autonomous-systems/09-coding-agent-landscape/code/main.py, phases/19-capstone-projects/16-github-issue-to-pr-agent/code/main.py
 
-- **Which coding agent is best?** Wrong question. Measure reliability on your own task distribution.
-- **Why does the toy CodeAct take fewer turns?** One snippet rewrites every failing file at once.
-- **Why no `assert` for a safety gate?** `python -O` strips asserts.
+- **Agent lập trình nào tốt nhất?** Câu hỏi sai. Đo độ tin cậy trên phân phối tác vụ riêng của bạn.
+- **Tại sao CodeAct đồ chơi cần ít lượt hơn?** Một đoạn mã viết lại mọi file thất bại cùng lúc.
+- **Tại sao không `assert` cho cổng an toàn?** `python -O` loại assert.

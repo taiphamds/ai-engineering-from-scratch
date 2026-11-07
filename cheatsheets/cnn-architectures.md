@@ -2,7 +2,7 @@
 id: cnn-architectures
 title: CNN Architectures and Transfer Learning
 code: CA
-subtitle: Size convolutions, build LeNet to ResNet, train a classifier and fine-tune a pretrained backbone. PyTorch and NumPy.
+subtitle: Tính kích thước tích chập, xây LeNet đến ResNet, huấn luyện bộ phân loại và fine-tune backbone pretrained. PyTorch và NumPy.
 hue: 15
 sources: phases/04-computer-vision/02-convolutions-from-scratch, phases/04-computer-vision/03-cnns-lenet-to-resnet, phases/04-computer-vision/04-image-classification, phases/04-computer-vision/05-transfer-learning
 source_hash: d153dcbc9565a455
@@ -12,27 +12,27 @@ source_hash: d153dcbc9565a455
 type: concepts
 from: phases/04-computer-vision/02-convolutions-from-scratch/docs/en.md, phases/04-computer-vision/03-cnns-lenet-to-resnet/docs/en.md, phases/04-computer-vision/04-image-classification/docs/en.md, phases/04-computer-vision/05-transfer-learning/docs/en.md
 
-- **Output size**: $H_{out} = \lfloor (H - K + 2P) / S \rfloor + 1$
-- **Same padding**: $P = (K - 1) / 2$ for odd $K$ and $S = 1$.
-- **Conv parameters**: `C_out * C_in * K * K + C_out`. The last term is the biases.
-- **Receptive field**: $1 + L (K - 1)$ for $L$ stacked convs at stride 1.
-- **Two 3x3 or one 5x5**: same 5x5 view. $18C^2$ against $25C^2$ parameters.
-- **Residual block**: $y = F(x) + x$. The block learns identity with $F(x) = 0$.
-- **Cross-entropy**: $-z_y + \log \sum_j \exp(z_j)$ on raw logits.
-- **Layer-wise LR decay**: $\mathrm{lr}_k = \mathrm{base} \cdot \mathrm{decay}^{L - k}$
+- **Kích thước đầu ra**: $H_{out} = \lfloor (H - K + 2P) / S \rfloor + 1$
+- **Same padding**: $P = (K - 1) / 2$ cho $K$ lẻ và $S = 1$.
+- **Tham số conv**: `C_out * C_in * K * K + C_out`. Số hạng cuối là bias.
+- **Trường tiếp nhận**: $1 + L (K - 1)$ cho $L$ conv xếp chồng ở stride 1.
+- **Hai 3x3 hoặc một 5x5**: cùng góc nhìn 5x5. $18C^2$ so với $25C^2$ tham số.
+- **Khối residual**: $y = F(x) + x$. Khối học ánh xạ đồng nhất với $F(x) = 0$.
+- **Cross-entropy**: $-z_y + \log \sum_j \exp(z_j)$ trên logits thô.
+- **Suy giảm LR theo lớp**: $\mathrm{lr}_k = \mathrm{base} \cdot \mathrm{decay}^{L - k}$
 
 ## Four families
 type: concepts
 from: phases/04-computer-vision/03-cnns-lenet-to-resnet/docs/en.md
 
-- **LeNet-5 (1998)**: conv, avg pool, dense, tanh. 60,000 parameters.
-- **AlexNet (2012)**: ReLU, dropout, 5 conv and 3 dense layers. 60M parameters.
-- **VGG (2014)**: only 3x3 convs, 16 or 19 layers. 138M parameters.
-- **Inception (2014)**: 1x1, 3x3, 5x5 and pool in parallel, then concatenate.
-- **ResNet (2015)**: identity skip connections. 100+ layers train.
-- **BasicBlock**: two 3x3 convs with a skip. ResNet-18 and ResNet-34.
-- **Bottleneck**: 1x1 down, 3x3, 1x1 up. ResNet-50, -101, -152.
-- **ResNet-18 or VGG-16**: 11.7M or 138M parameters. Top-1 69.8% or 71.6%.
+- **LeNet-5 (1998)**: conv, avg pool, dense, tanh. 60,000 tham số.
+- **AlexNet (2012)**: ReLU, dropout, 5 lớp conv và 3 lớp dense. 60M tham số.
+- **VGG (2014)**: chỉ conv 3x3, 16 hoặc 19 lớp. 138M tham số.
+- **Inception (2014)**: 1x1, 3x3, 5x5 và pool song song, rồi nối.
+- **ResNet (2015)**: kết nối skip đồng nhất. 100+ lớp huấn luyện được.
+- **BasicBlock**: hai conv 3x3 với skip. ResNet-18 và ResNet-34.
+- **Bottleneck**: 1x1 giảm, 3x3, 1x1 tăng. ResNet-50, -101, -152.
+- **ResNet-18 hoặc VGG-16**: 11.7M hoặc 138M tham số. Top-1 69.8% hoặc 71.6%.
 
 ## TinyResNet for 32x32 input
 type: architecture
@@ -80,29 +80,29 @@ return F.relu(out)
 type: task-table
 from: phases/04-computer-vision/02-convolutions-from-scratch/code/main.py, phases/04-computer-vision/04-image-classification/code/main.py, phases/04-computer-vision/05-transfer-learning/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Output size of one conv | `output_size(h_in, k, p, s)` |
-| Receptive field of a stack | `receptive_field(layers)` |
-| Conv as one matmul | `conv2d_im2col(x, w, b, padding=1)` |
-| Apply a hand kernel | `apply_kernel(x[0], KERNELS["sobel_x"])` |
-| Mix a batch | `mixup_batch(x, y, num_classes, alpha=0.2)` |
-| Loss on soft labels | `soft_cross_entropy(logits, soft_targets)` |
-| Frozen backbone, new head | `make_feature_extractor(num_classes=10)` |
-| Keep BN running stats | `freeze_bn_stats(model)` |
+| Kích thước đầu ra của một conv | `output_size(h_in, k, p, s)` |
+| Trường tiếp nhận của chồng | `receptive_field(layers)` |
+| Conv dưới dạng một matmul | `conv2d_im2col(x, w, b, padding=1)` |
+| Áp dụng kernel thủ công | `apply_kernel(x[0], KERNELS["sobel_x"])` |
+| Trộn batch | `mixup_batch(x, y, num_classes, alpha=0.2)` |
+| Loss trên nhãn mềm | `soft_cross_entropy(logits, soft_targets)` |
+| Backbone đóng băng, head mới | `make_feature_extractor(num_classes=10)` |
+| Giữ thống kê lũy tiến BN | `freeze_bn_stats(model)` |
 
 ## One training epoch
 type: flow
 from: phases/04-computer-vision/04-image-classification/docs/en.md
 
-1. **Augment**: `random_hflip()` and `random_crop(pad=4)` with reflect pad. Train set only.
-2. **Normalise**: `standardize(mean, std)` with the mean and std of your train set.
-3. **DataLoader**: `shuffle=True` for train. `shuffle=False` for val.
-4. **Model**: `model.train()` first. The model gives raw logits (N, C).
-5. **Loss**: `soft_cross_entropy` with mixup, else `cross_entropy` with `label_smoothing=0.1`.
-6. **Step**: `optimizer.zero_grad()`, `loss.backward()`, `optimizer.step()`.
-7. **Metrics**: add `loss.item()`, so no graph stays alive.
-8. **Epoch end**: `scheduler.step()`. Then `model.eval()` and evaluate under `torch.no_grad`.
+1. **Tăng cường**: `random_hflip()` và `random_crop(pad=4)` với reflect pad. Chỉ tập huấn luyện.
+2. **Chuẩn hóa**: `standardize(mean, std)` với trung bình và std của tập huấn luyện của bạn.
+3. **DataLoader**: `shuffle=True` cho train. `shuffle=False` cho val.
+4. **Mô hình**: `model.train()` trước. Mô hình cho logits thô (N, C).
+5. **Loss**: `soft_cross_entropy` với mixup, nếu không `cross_entropy` với `label_smoothing=0.1`.
+6. **Bước**: `optimizer.zero_grad()`, `loss.backward()`, `optimizer.step()`.
+7. **Chỉ số**: cộng `loss.item()`, để không đồ thị nào còn sống.
+8. **Cuối epoch**: `scheduler.step()`. Rồi `model.eval()` và đánh giá dưới `torch.no_grad`.
 
 ## Fine-tune with discriminative LR
 type: annotated-code
@@ -128,56 +128,56 @@ unfreeze(epoch)                                   # layer4 first, then layer3
 type: concepts
 from: phases/04-computer-vision/05-transfer-learning/docs/en.md
 
-- **< 1k images, close to ImageNet**: freeze the backbone. Train the head only.
-- **1k-10k, close**: freeze the first 2-3 stages. Fine-tune the rest.
-- **10k-100k, any domain**: fine-tune end-to-end with discriminative LR.
-- **100k+, far domain**: fine-tune everything. Consider training from scratch.
-- **BN, >= 5k examples**: keep BN in train mode. It updates its running statistics.
-- **BN, small dataset**: freeze BN in eval mode. Keep the ImageNet statistics.
-- **Tiny batch per GPU**: replace BN with GroupNorm.
-- **Head to replace**: `backbone.fc` (ResNet), `backbone.classifier[1]` (EfficientNet, MobileNet).
+- **< 1k ảnh, gần ImageNet**: đóng băng backbone. Chỉ huấn luyện head.
+- **1k-10k, gần**: đóng băng 2-3 giai đoạn đầu. Fine-tune phần còn lại.
+- **10k-100k, mọi lĩnh vực**: fine-tune end-to-end với LR phân biệt.
+- **100k+, lĩnh vực xa**: fine-tune mọi thứ. Cân nhắc huấn luyện từ đầu.
+- **BN, >= 5k ví dụ**: giữ BN ở chế độ train. Nó cập nhật thống kê lũy tiến.
+- **BN, tập dữ liệu nhỏ**: đóng băng BN ở chế độ eval. Giữ thống kê ImageNet.
+- **Batch rất nhỏ mỗi GPU**: thay BN bằng GroupNorm.
+- **Head cần thay**: `backbone.fc` (ResNet), `backbone.classifier[1]` (EfficientNet, MobileNet).
 
 ## Training defaults
 type: defaults
 span: 1
 from: phases/04-computer-vision/04-image-classification/docs/en.md, phases/04-computer-vision/05-transfer-learning/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| SGD `lr` | 0.1 | TinyResNet from scratch, cosine over 10 epochs |
-| `momentum` | 0.9 | With `nesterov=True` |
-| `weight_decay` | 5e-4 | Fine-tune uses 1e-4 |
-| `label_smoothing` | 0.1 | Target 1-eps for the true class |
-| Mixup `alpha` | 0.2 | lambda from Beta(a, a) |
-| `base_lr` | 1e-3 | The fc group. Earlier stages get less |
-| `decay` | 0.3 | conv1 gets about 0.00243 times `base_lr` |
-| `batch_size` | 128 | Val loader uses 256 |
+| SGD `lr` | 0.1 | TinyResNet từ đầu, cosine qua 10 epoch |
+| `momentum` | 0.9 | Với `nesterov=True` |
+| `weight_decay` | 5e-4 | Fine-tune dùng 1e-4 |
+| `label_smoothing` | 0.1 | Mục tiêu 1-eps cho lớp đúng |
+| `alpha` Mixup | 0.2 | lambda từ Beta(a, a) |
+| `base_lr` | 1e-3 | Nhóm fc. Giai đoạn trước nhận ít hơn |
+| `decay` | 0.3 | conv1 nhận khoảng 0.00243 lần `base_lr` |
+| `batch_size` | 128 | Val loader dùng 256 |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/04-computer-vision/03-cnns-lenet-to-resnet/docs/en.md, phases/04-computer-vision/04-image-classification/docs/en.md, phases/04-computer-vision/05-transfer-learning/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| Wrong gradient, flat curve | Softmax before the loss | Pass raw logits to `CrossEntropyLoss` |
-| Looks like an unstable LR | Gradients accumulate | Call `optimizer.zero_grad()` each step |
-| About 1% accuracy lost | ImageNet mean and std on CIFAR-10 | Compute stats on your train set |
-| A "6" becomes a "9" | Augment changes the label | Use smaller rotation ranges |
-| Fine-tuned below pretrained-only | LR or BN bug | Use discriminative LR, check BN mode |
-| 5-15% accuracy lost silently | BN stats from another distribution | Freeze BN stats or use GroupNorm |
-| All images get one class | LR destroys pretrained features | Lower the backbone LR |
-| Deep plain net trains worse | Degradation past ~20 layers | Add residual connections |
+| Gradient sai, đường cong phẳng | Softmax trước loss | Truyền logits thô vào `CrossEntropyLoss` |
+| Trông như LR không ổn định | Gradient tích lũy | Gọi `optimizer.zero_grad()` mỗi bước |
+| Mất khoảng 1% độ chính xác | Trung bình và std ImageNet trên CIFAR-10 | Tính thống kê trên tập huấn luyện |
+| Một "6" thành "9" | Tăng cường thay đổi nhãn | Dùng khoảng quay nhỏ hơn |
+| Fine-tune thấp hơn chỉ pretrained | Lỗi LR hoặc BN | Dùng LR phân biệt, kiểm tra chế độ BN |
+| Mất 5-15% độ chính xác âm thầm | Thống kê BN từ phân phối khác | Đóng băng thống kê BN hoặc dùng GroupNorm |
+| Mọi ảnh nhận một lớp | LR phá hủy đặc trưng pretrained | Hạ LR backbone |
+| Mạng thuần sâu huấn luyện kém hơn | Suy giảm sau ~20 lớp | Thêm kết nối residual |
 
 ## Questions
 type: qa
 from: phases/04-computer-vision/02-convolutions-from-scratch/docs/en.md, phases/04-computer-vision/03-cnns-lenet-to-resnet/docs/en.md, phases/04-computer-vision/04-image-classification/docs/en.md, phases/04-computer-vision/05-transfer-learning/docs/en.md
 
-- **Why 3x3 kernels?** It is the smallest odd kernel with a centre.
-- **How to downsample without a pool?** Use a conv with `stride=2`. It halves H and W.
-- **Why does mixup raise train loss?** The targets are soft. Test accuracy goes up.
-- **Which two numbers for a transfer run?** Pretrained-only is the floor. Fine-tuned is the ceiling.
-- **Why a smaller LR for early layers?** They hold generic edge and texture features.
-- **When to rebuild the optimizer?** Each time the set of trainable parameters changes.
+- **Tại sao kernel 3x3?** Nó là kernel lẻ nhỏ nhất có tâm.
+- **Làm sao giảm mẫu không có pool?** Dùng conv với `stride=2`. Nó giảm H và W một nửa.
+- **Tại sao mixup tăng training loss?** Mục tiêu mềm. Độ chính xác kiểm thử tăng.
+- **Hai con số nào cho lượt transfer?** Chỉ pretrained là sàn. Fine-tune là trần.
+- **Tại sao LR nhỏ hơn cho lớp đầu?** Chúng chứa đặc trưng biên và kết cấu tổng quát.
+- **Khi nào xây lại optimizer?** Mỗi khi tập tham số huấn luyện được thay đổi.
 
 ## Conv layer shapes
 type: annotated-code

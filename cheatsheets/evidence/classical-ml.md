@@ -8,97 +8,97 @@ Abbreviations: 02 = phases/02-ml-fundamentals/02-linear-regression, 03 = phases/
 - LogisticRegression(class_weight="balanced"): 17/D:480, 492
 - RandomForestClassifier(n_estimators=100, random_state=42): 04/D:429
 - SVC(kernel="rbf", C=1.0, gamma="scale"): 05/D:334
-- LinearSVC(C=1.0, max_iter=10000) for large datasets: 05/D:344-350
+- LinearSVC(C=1.0, max_iter=10000) cho tập dữ liệu lớn: 05/D:344-350
 - KNeighborsClassifier(n_neighbors=5, metric="euclidean"): 06/D:330
 - KMeans(n_clusters=3, random_state=42).fit(data): 07/D:466
-- DBSCAN(eps=1.5, min_samples=5).fit(data), noise points: 07/D:467, 76
+- DBSCAN(eps=1.5, min_samples=5).fit(data), điểm nhiễu: 07/D:467, 76
 
 ## Metrics (command-table, 6)
-- Accuracy formula, misleading when imbalanced: 09/D:103
-- Precision, false positives costly: 09/D:104
-- Recall, false negatives costly: 09/D:105
-- F1 harmonic mean: 09/D:106
-- AUC-ROC 0.5 random, 1.0 perfect, threshold independent: 09/D:107
-- R-squared, negative when worse than mean: 09/D:114
+- Công thức độ chính xác, gây hiểu lầm khi mất cân bằng: 09/D:103
+- Precision, dương tính giả tốn kém: 09/D:104
+- Recall, âm tính giả tốn kém: 09/D:105
+- F1 trung bình điều hòa: 09/D:106
+- AUC-ROC 0.5 ngẫu nhiên, 1.0 hoàn hảo, không phụ thuộc ngưỡng: 09/D:107
+- R bình phương, âm khi kém hơn trung bình: 09/D:114
 
 ## Key formulas (concepts, 8)
 - MSE: 02/D:52-54
-- Normal equation, O(n^3) in features: 02/D:101-105
-- Ridge cost: 02/D:150-152
+- Phương trình chuẩn, O(n^3) theo đặc trưng: 02/D:101-105
+- Chi phí Ridge: 02/D:150-152
 - Log loss, p = sigma(wx + b): 03/D:79-81, 102
-- Gini, 0 = pure: 04/D:51-53, 458
-- Soft margin hinge form: 05/D:113-115
-- RBF kernel: 05/D:180-185
-- Bias, variance, noise split: 10/D:59-61
+- Gini, 0 = thuần: 04/D:51-53, 458
+- Dạng hinge biên mềm: 05/D:113-115
+- Kernel RBF: 05/D:180-185
+- Phân tách bias, phương sai, nhiễu: 10/D:59-61
 
 ## Leak-free preprocessing (annotated-code, 13 lines)
-- leaky X_scaled = scaler.fit_transform(X): 13/D:56, comment 13/D:63
+- rò rỉ X_scaled = scaler.fit_transform(X): 13/D:56, chú thích 13/D:63
 - X_train_scaled, X_test_scaled: 13/D:69-70
 - Pipeline scaler + LogisticRegression: 13/D:84-87
-- pipe.fit, pipe.predict and what each step calls: 13/D:89-100
-- cross_val_score(full_pipe, df, y, cv=5, scoring="accuracy"): 13/code/pipeline.py:550. Per fold fit: 13/D:44, 315
+- pipe.fit, pipe.predict và mỗi bước gọi gì: 13/D:89-100
+- cross_val_score(full_pipe, df, y, cv=5, scoring="accuracy"): 13/code/pipeline.py:550. Fit mỗi fold: 13/D:44, 315
 
 ## ColumnTransformer pipeline (architecture, 7 nodes)
-- raw DataFrame with numeric and categorical columns: 13/code/pipeline.py:520-527
-- numeric columns age, income, score: 13/code/pipeline.py:541
-- categorical columns city, plan: 13/code/pipeline.py:542
-- SimpleImputer median, then StandardScaler: 13/D:113-116
-- SimpleImputer most_frequent, then OneHotEncoder: 13/D:118-121
-- ColumnTransformer joins both: 13/D:105-106, 123-126, 345
-- Model GradientBoostingClassifier, predict: 13/D:128-131, 13/code/pipeline.py:545-548
+- DataFrame thô với cột số và phân loại: 13/code/pipeline.py:520-527
+- các cột số age, income, score: 13/code/pipeline.py:541
+- các cột phân loại city, plan: 13/code/pipeline.py:542
+- SimpleImputer median, rồi StandardScaler: 13/D:113-116
+- SimpleImputer most_frequent, rồi OneHotEncoder: 13/D:118-121
+- ColumnTransformer nối cả hai: 13/D:105-106, 123-126, 345
+- Mô hình GradientBoostingClassifier, predict: 13/D:128-131, 13/code/pipeline.py:545-548
 
 ## Validate without leakage (flow, 7)
-1. test set touched exactly once: 09/D:47
-2. K folds, stratified: 09/D:84-90
-3. scaler fit_transform on training data: 13/D:94
-4. model fit on scaled data: 13/D:95
-5. scaler transform on held out data, then predict: 13/D:98-99
-6. average K scores: 09/D:86
-7. report on test set: 09/D:47, 49
+1. tập kiểm thử được chạm đúng một lần: 09/D:47
+2. K fold, phân tầng: 09/D:84-90
+3. scaler fit_transform trên dữ liệu huấn luyện: 13/D:94
+4. mô hình fit trên dữ liệu đã scale: 13/D:95
+5. scaler transform trên dữ liệu giữ riêng, rồi dự đoán: 13/D:98-99
+6. trung bình K điểm: 09/D:86
+7. báo cáo trên tập kiểm thử: 09/D:47, 49
 
 ## Tune hyperparameters (annotated-code, 12 lines)
-- param_dist with loguniform, randint: 12/D:496-503
-- RandomizedSearchCV args n_iter=100, cv=5, scoring, random_state=42, n_jobs=-1: 12/D:505-513
-- n_jobs=-1 all CPU cores, loguniform for rates, randint for integers: 12/D:518
+- param_dist với loguniform, randint: 12/D:496-503
+- Đối số RandomizedSearchCV n_iter=100, cv=5, scoring, random_state=42, n_jobs=-1: 12/D:505-513
+- n_jobs=-1 tất cả lõi CPU, loguniform cho tốc độ, randint cho số nguyên: 12/D:518
 - search.fit, best_params_, -best_score_: 12/D:514-516
 
 ## Starting values (defaults, 8)
-- threshold 0.5, lower for imbalance: 17/D:159
-- K = 5 or 10: 09/D:88
+- ngưỡng 0.5, hạ cho mất cân bằng: 17/D:159
+- K = 5 hoặc 10: 09/D:88
 - sqrt(n_features), n_features / 3: 11/D:70
-- 100 trees: 04/D:429 (n_estimators=100)
-- learning_rate 0.1, typical 0.01 to 0.3: 11/D:265, 137
+- 100 cây: 04/D:429 (n_estimators=100)
+- learning_rate 0.1, điển hình 0.01 đến 0.3: 11/D:265, 137
 - max_depth 3: 11/D:265
 - Naive Bayes alpha 1.0 Laplace: 14/D:171
-- out of bag 36.8%, free validation: 11/D:66
+- ngoài túi 36.8%, validation không tốn thêm: 11/D:66
 
 ## Troubleshooting (8)
-- high train and test error, bias: 10/D:158
-- low train, high test, variance: 10/D:159
-- test error rising, early stopping: 10/D:161
-- fit on full data, Pipeline with cross_val_score: 13/D:254
-- new category crash, handle_unknown="ignore": 13/D:133, 256
-- 99% accuracy with zero positives: 17/D:33-38. Fixes class weights and threshold: 17/D:139-160
-- unscaled features for SVM: 05/D:341. KNN needs scaling: 06/D:371
-- best value at search edge: 12/D:527
+- sai số huấn luyện và kiểm thử cao, bias: 10/D:158
+- huấn luyện thấp, kiểm thử cao, phương sai: 10/D:159
+- sai số kiểm thử tăng, dừng sớm: 10/D:161
+- fit trên toàn bộ dữ liệu, Pipeline với cross_val_score: 13/D:254
+- crash loại mới, handle_unknown="ignore": 13/D:133, 256
+- độ chính xác 99% với không dương tính: 17/D:33-38. Cách sửa trọng số lớp và ngưỡng: 17/D:139-160
+- đặc trưng chưa scale cho SVM: 05/D:341. KNN cần scale: 06/D:371
+- giá trị tốt nhất ở biên tìm kiếm: 12/D:527
 
 ## Questions (qa, 5)
-- MSE non-convex with sigmoid, log loss convex: 03/D:77, 89
-- SVM margin depends on norm of w: 05/D:341
-- L1 pushes weights to zero: 10/D:101
-- more data does not fix high bias: 09/D:120, 10/D:233
-- class weights equal oversampling in expectation: 17/D:155
+- MSE không lồi với sigmoid, log loss lồi: 03/D:77, 89
+- biên SVM phụ thuộc norm của w: 05/D:341
+- L1 đẩy trọng số về không: 10/D:101
+- thêm dữ liệu không sửa bias cao: 09/D:120, 10/D:233
+- trọng số lớp bằng oversampling về kỳ vọng: 17/D:155
 
 ## Tips (6)
-- sweep learning rate first: 12/D:227
-- log scale for learning rate and regularization: 12/D:229
-- n_estimators high with early stopping: 12/D:231
-- nested cross-validation for final estimate: 12/D:525
-- was_this_missing indicator before imputing: 08/D:87
-- threshold from validation set: 17/D:163
+- quét learning rate trước: 12/D:227
+- thang log cho learning rate và regularization: 12/D:229
+- n_estimators cao với dừng sớm: 12/D:231
+- cross-validation lồng nhau cho ước lượng cuối: 12/D:525
+- chỉ báo was_this_missing trước điền khuyết: 08/D:87
+- ngưỡng từ tập validation: 17/D:163
 
 ## Abbreviations (glossary, 4)
 - AUC-ROC: 09/D:107
-- SMOTE k-NN interpolation of minority samples: 17/D:522
-- GMM, soft assignments, EM: 07/D:98-102, 493
-- RFE, train rank prune repeat: 18/D:526
+- SMOTE nội suy k-NN của mẫu thiểu số: 17/D:522
+- GMM, gán mềm, EM: 07/D:98-102, 493
+- RFE, huấn luyện xếp hạng cắt tỉa lặp lại: 18/D:526
