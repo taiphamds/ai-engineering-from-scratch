@@ -51,6 +51,28 @@ function localAssets() {
 
 function createServer(assets = localAssets()) {
   let interviews;
+  let cheatsheets;
+  let cheatsheetVersion;
+  function cheatsheetRoutes() {
+    const dir = path.join(root, 'cheatsheets');
+    const version = fs.readdirSync(dir).filter(name => /\.(?:md|yaml)$/.test(name)).sort().map(name => {
+      const stat = fs.statSync(path.join(dir, name));
+      return `${name}:${stat.mtimeMs}:${stat.size}`;
+    }).join('|');
+    if (cheatsheets && version === cheatsheetVersion) return cheatsheets;
+    const built = require('../site/build-cheatsheets').buildCheatsheets({root});
+    const routes = new Map();
+    for (const page of built.pages) {
+      const resource = {body:page.html.replace('<html lang="en"', '<html lang="vi"'), type:'text/html; charset=utf-8'};
+      routes.set(page.href, resource);
+      routes.set('/cheatsheets/' + page.file, resource);
+    }
+    routes.set('/cheatsheets/search.json', {body:built.search, type:'application/json; charset=utf-8'});
+    routes.set('/cheatsheet-map.json', {body:JSON.stringify(built.map), type:'application/json; charset=utf-8'});
+    cheatsheets = routes;
+    cheatsheetVersion = version;
+    return routes;
+  }
   function interviewRoutes() {
     if (interviews) return interviews;
     const built = require('../site/build-interviews').buildInterviews({root, localPreview:true});
@@ -84,6 +106,12 @@ function createServer(assets = localAssets()) {
       let pathname = decodeURIComponent(url.pathname);
       if (pathname === '/') { res.writeHead(302,{Location:'/site/index.html#contents'}); return res.end(); }
       if (pathname.split('/').some(part => part.startsWith('.') || part.includes('\\') || part.includes('\0'))) return send(403,'Forbidden');
+      const cheatsheetPath = pathname.replace(/^\/site(?=\/cheatsheets(?:\/|$)|\/cheatsheet-map\.json$)/, '').replace(/\/$/, '');
+      if (/^\/(?:cheatsheets(?:\/|$)|cheatsheet-map\.json$)/.test(cheatsheetPath)) {
+        const resource = cheatsheetRoutes().get(cheatsheetPath);
+        if (resource) return send(200,resource.body,resource.type);
+        if (!/^\/cheatsheets\/(?:evidence\/)?[a-zA-Z0-9-]+\.md$/.test(pathname)) return send(404,'Not found');
+      }
       const interviewPath = pathname.replace(/^\/site(?=\/interviews(?:\/|$))/, '').replace(/\/$/, '');
       if (/^\/(?:interviews(?:\/|$)|interviews\.json$|api\/interviews\.json$|agent-pages\/interviews\/)/.test(interviewPath)) {
         const resource = interviewRoutes().get(interviewPath);
@@ -97,7 +125,7 @@ function createServer(assets = localAssets()) {
         const page = '/site' + pathname + (pathname.endsWith('.html') ? '' : '.html');
         if (fs.existsSync(path.join(root, page))) pathname = page;
       }
-      if (!/^\/(site|phases|glossary|docs|certifications|learning-paths|manuals|interviews)\//.test(pathname) && !/^\/(README|ROADMAP)\.md$/.test(pathname)) return send(404,'Not found');
+      if (!/^\/(site|phases|glossary|docs|certifications|learning-paths|manuals|interviews|cheatsheets)\//.test(pathname) && !/^\/(README|ROADMAP)\.md$/.test(pathname)) return send(404,'Not found');
       if (assets.has(pathname)) return send(200,assets.get(pathname),'text/javascript; charset=utf-8');
       if (/^\/site\/(lesson|certification)$/.test(pathname)) pathname += '.html';
       let file = path.resolve(root, '.' + pathname);

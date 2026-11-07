@@ -133,6 +133,74 @@ test('local interview routes render translated questions with folded answers and
   }
 });
 
+test('local cheatsheets render checkout content with search, page aliases and assets', async t => {
+  const server = createServer(assets);
+  await new Promise((resolve, reject) => {server.once('error', reject);server.listen(0, '127.0.0.1', resolve);});
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const request = (resource, options) => fetch(base + resource, options);
+  for (const resource of ['/cheatsheets', '/cheatsheets/', '/cheatsheets/index.html', '/site/cheatsheets']) {
+    const response = await request(resource);
+    assert.equal(response.status, 200, resource);
+    assert.match(response.headers.get('content-type'), /^text\/html/);
+    assert.match(await response.text(), /class="cs-page cs-index"/);
+  }
+  const response = await request('/cheatsheets/git-shell-linux');
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<html lang="vi"/);
+  assert.match(html, /Đặt danh tính của bạn/);
+  assert.match(html, /git config --global user.name/);
+  assert.equal(await (await request('/site/cheatsheets/git-shell-linux.html')).text(), html);
+  const head = await request('/cheatsheets/git-shell-linux', {method:'HEAD'});
+  assert.equal(head.status, 200);
+  assert.equal(Number(head.headers.get('content-length')), Buffer.byteLength(html));
+  assert.equal(await head.text(), '');
+  for (const asset of Array.from(html.matchAll(/(?:src|href)="(\/[^"#?]+\.(?:js|css))(?:\?[^" ]*)?"/g), match => match[1])) {
+    const resource = await request(asset);
+    assert.equal(resource.status, 200, asset);
+    assert.match(resource.headers.get('content-type'), /(?:javascript|css)/, asset);
+  }
+  const searchResponse = await request('/cheatsheets/search.json');
+  assert.match(searchResponse.headers.get('content-type'), /^application\/json/);
+  const search = await searchResponse.json();
+  assert.equal(search.length, require('../site/build-cheatsheets').loadTopics().length);
+  assert.ok(search.find(topic => topic.i === 'git-shell-linux').r.some(row => row[0] === 'Đặt danh tính của bạn'));
+  const map = await (await request('/cheatsheet-map.json')).json();
+  assert.ok(Object.keys(map.lessons).length > 0);
+  for (const topic of search) assert.equal((await request('/cheatsheets/' + topic.i)).status, 200, topic.i);
+  const sourcePath = '/cheatsheets/git-shell-linux.md';
+  assert.deepEqual(Buffer.from(await (await request(sourcePath)).arrayBuffer()), fs.readFileSync(path.join(root, sourcePath)));
+  for (const resource of ['/cheatsheets/missing', '/cheatsheets/missing.html', '/cheatsheets/%2egit/config']) {
+    assert.ok([403,404].includes((await request(resource)).status), resource);
+  }
+});
+
+test('local cheatsheets refresh after a source changes without writing generated pages', async t => {
+  let revision = 0;
+  let builds = 0;
+  const source = path.join(root, 'cheatsheets/git-shell-linux.md');
+  const originalStat = fs.statSync;
+  t.mock.method(fs, 'statSync', (file, ...args) => {
+    const stat = originalStat(file, ...args);
+    if (file !== source) return stat;
+    const changed = Object.create(stat);
+    Object.defineProperty(changed, 'mtimeMs', {value:stat.mtimeMs + revision});
+    return changed;
+  });
+  t.mock.method(require('../site/build-cheatsheets'), 'buildCheatsheets', () => ({
+    pages:[{href:'/cheatsheets', file:'index.html', html:'build ' + (++builds)}], search:'[]', map:{},
+  }));
+  const server = createServer(assets);
+  await new Promise((resolve, reject) => {server.once('error', reject);server.listen(0, '127.0.0.1', resolve);});
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const url = 'http://127.0.0.1:' + server.address().port + '/cheatsheets';
+  assert.equal(await (await fetch(url)).text(), 'build 1');
+  assert.equal(await (await fetch(url)).text(), 'build 1');
+  revision++;
+  assert.equal(await (await fetch(url)).text(), 'build 2');
+});
+
 test('local preview keeps structural errors fatal and the production builder strict', t => {
   const bankLib = require('./interviews/validate');
   const {buildInterviews} = require('../site/build-interviews');
