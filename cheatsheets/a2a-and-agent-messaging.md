@@ -2,7 +2,7 @@
 id: a2a-and-agent-messaging
 title: A2A and Agent Communication Protocols
 code: A2
-subtitle: MCP, A2A, ACP, ANP and FIPA-ACL side by side. Agent Cards, tasks, wire names and failures. A2A 1.0.1.
+subtitle: MCP, A2A, ACP, ANP và FIPA-ACL đặt cạnh nhau. Agent Card, tác vụ, tên trên đường truyền và lỗi. A2A 1.0.1.
 hue: 165
 sources: phases/13-tools-and-protocols/19-a2a-protocol, phases/16-multi-agent-and-swarms/02-fipa-acl-heritage, phases/16-multi-agent-and-swarms/03-communication-protocols, phases/16-multi-agent-and-swarms/12-a2a-protocol
 source_hash: 67d717f0e4fbfde7
@@ -13,28 +13,28 @@ type: comparison
 span: 2
 from: phases/16-multi-agent-and-swarms/03-communication-protocols/docs/en.md
 
-| Factor | MCP | A2A | ACP | ANP |
+| Yếu tố | MCP | A2A | ACP | ANP |
 |---|---|---|---|---|
-| Primary use | Agent to Tool | Agent to Agent | Agent to Agent | Agent to Agent |
-| Spec format | JSON-RPC | JSON-RPC / REST / gRPC | OpenAPI 3.1 (REST) | JSON-RPC |
-| Discovery | Tool listing | `/.well-known/agent-card.json` | `GET /agents`, `/.well-known/agent.yml` | `/.well-known/agent-descriptions` |
-| Identity | Implicit (local) | Security schemes (OAuth, mTLS) | Server-level | W3C DID (`did:wba`) with E2EE |
-| Audit trail | N/A | Basic (task history) | TrajectoryMetadata | Not formally specified |
-| Streaming | N/A | SSE | SSE | Transport-agnostic |
-| Unique feature | Tool schemas | Agent Cards + Skills | Trajectory audit trail | Meta-protocol negotiation |
-| Status | Stable | Stable (v1.0) | Merging into A2A | Active development |
+| Công dụng chính | Agent đến công cụ | Agent đến agent | Agent đến agent | Agent đến agent |
+| Định dạng đặc tả | JSON-RPC | JSON-RPC / REST / gRPC | OpenAPI 3.1 (REST) | JSON-RPC |
+| Khám phá | Liệt kê công cụ | `/.well-known/agent-card.json` | `GET /agents`, `/.well-known/agent.yml` | `/.well-known/agent-descriptions` |
+| Danh tính | Ngầm định (cục bộ) | Các cơ chế bảo mật (OAuth, mTLS) | Cấp máy chủ | W3C DID (`did:wba`) với E2EE |
+| Dấu vết kiểm toán | N/A | Cơ bản (lịch sử tác vụ) | TrajectoryMetadata | Chưa được đặc tả chính thức |
+| Streaming | N/A | SSE | SSE | Không phụ thuộc transport |
+| Tính năng riêng | Schema công cụ | Agent Card + Skill | Dấu vết kiểm toán quỹ đạo | Thương lượng siêu giao thức |
+| Trạng thái | Ổn định | Ổn định (v1.0) | Đang gộp vào A2A | Đang phát triển tích cực |
 
 ## Use X when
 type: concepts
 from: phases/16-multi-agent-and-swarms/03-communication-protocols/docs/en.md, phases/13-tools-and-protocols/19-a2a-protocol/docs/en.md, phases/16-multi-agent-and-swarms/12-a2a-protocol/docs/en.md
 
-- **MCP**: you want to invoke a specific tool. Agent to tool.
-- **A2A**: you want to delegate a whole task to another agent.
-- **A2A + ACP patterns**: you need audit trails for compliance.
-- **ANP + A2A**: agents are outside your org and share no infrastructure.
-- **A2A + message broker**: external agents on shared infrastructure.
-- **Direct RPC**: latency-sensitive micro-calls. A2A's lifecycle is async.
-- **No protocol**: agents do not need to talk to each other.
+- **MCP**: bạn muốn gọi một công cụ cụ thể. Agent đến công cụ.
+- **A2A**: bạn muốn giao toàn bộ tác vụ cho một agent khác.
+- **Các mẫu A2A + ACP**: bạn cần dấu vết kiểm toán để tuân thủ.
+- **ANP + A2A**: các agent ở ngoài tổ chức của bạn và không chia sẻ hạ tầng.
+- **A2A + message broker**: các agent bên ngoài trên hạ tầng dùng chung.
+- **RPC trực tiếp**: các lời gọi nhỏ nhạy cảm về độ trễ. Vòng đời của A2A là bất đồng bộ.
+- **Không giao thức**: các agent không cần nói chuyện với nhau.
 
 ## A2A call over HTTP+JSON
 type: architecture
@@ -56,29 +56,29 @@ edge | store | poll | task
 type: flow
 from: phases/13-tools-and-protocols/19-a2a-protocol/docs/en.md, phases/13-tools-and-protocols/19-a2a-protocol/code/main.py, phases/16-multi-agent-and-swarms/03-communication-protocols/docs/en.md
 
-1. **Client**: sends `SendMessage` with no `taskId`. The server creates the Task.
-2. **Server**: sets `TASK_STATE_SUBMITTED`, then `TASK_STATE_WORKING`.
-3. **Server**: data is missing. It sets `TASK_STATE_INPUT_REQUIRED` with a `ROLE_AGENT` message.
-4. **Client**: sends a new message with the same `taskId` and a `data` part.
-5. **Server**: goes back to `TASK_STATE_WORKING` and adds an Artifact.
-6. **Server**: sets `TASK_STATE_COMPLETED`. Terminal states are immutable.
-7. **Client**: a follow-up creates a new task within the same `contextId`.
+1. **Client**: gửi `SendMessage` không có `taskId`. Máy chủ tạo Task.
+2. **Máy chủ**: đặt `TASK_STATE_SUBMITTED`, rồi `TASK_STATE_WORKING`.
+3. **Máy chủ**: dữ liệu bị thiếu. Nó đặt `TASK_STATE_INPUT_REQUIRED` với thông điệp `ROLE_AGENT`.
+4. **Client**: gửi thông điệp mới với cùng `taskId` và một phần `data`.
+5. **Máy chủ**: quay lại `TASK_STATE_WORKING` và thêm Artifact.
+6. **Máy chủ**: đặt `TASK_STATE_COMPLETED`. Các trạng thái kết thúc là bất biến.
+7. **Client**: một yêu cầu tiếp nối tạo tác vụ mới trong cùng `contextId`.
 
 ## A2A tasks on the wire
 type: task-table
 span: 2
 from: phases/13-tools-and-protocols/19-a2a-protocol/docs/en.md, phases/16-multi-agent-and-swarms/12-a2a-protocol/docs/en.md, phases/16-multi-agent-and-swarms/12-a2a-protocol/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Discover an agent | `GET /.well-known/agent-card.json` |
-| Send and wait (JSON-RPC) | `"method": "SendMessage"` |
-| Send, return at once (HTTP+JSON) | `POST /message:send` with `configuration.returnImmediately` |
-| Poll a task | `GetTask` or `GET /tasks/{id}` |
-| Stream a task over SSE | `SendStreamingMessage` or `POST /message:stream` |
-| Reattach to a running task | `SubscribeToTask` or `/tasks/{id}:subscribe` |
-| Cancel or list tasks | `CancelTask`, `ListTasks` |
-| Run the demo server and client | `python3 code/main.py` |
+| Khám phá agent | `GET /.well-known/agent-card.json` |
+| Gửi và chờ (JSON-RPC) | `"method": "SendMessage"` |
+| Gửi, trả về ngay (HTTP+JSON) | `POST /message:send` với `configuration.returnImmediately` |
+| Thăm dò tác vụ | `GetTask` hoặc `GET /tasks/{id}` |
+| Stream tác vụ qua SSE | `SendStreamingMessage` hoặc `POST /message:stream` |
+| Gắn lại vào tác vụ đang chạy | `SubscribeToTask` hoặc `/tasks/{id}:subscribe` |
+| Hủy hoặc liệt kê tác vụ | `CancelTask`, `ListTasks` |
+| Chạy máy chủ và client demo | `python3 code/main.py` |
 
 ## Agent Card and Message shape
 type: annotated-code
@@ -104,62 +104,62 @@ from: phases/13-tools-and-protocols/19-a2a-protocol/docs/en.md
 type: defaults
 from: phases/13-tools-and-protocols/19-a2a-protocol/docs/en.md, phases/16-multi-agent-and-swarms/12-a2a-protocol/docs/en.md, phases/16-multi-agent-and-swarms/12-a2a-protocol/code/main.py, phases/16-multi-agent-and-swarms/03-communication-protocols/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `A2A_VERSION` | "1.0" | Send `A2A-Version: 1.0` on every request |
-| No `A2A-Version` header | 0.3 | The server reads the request as version 0.3 |
-| `returnImmediately` | False | `SendMessage` blocks until terminal or interrupted |
-| `A2A_MEDIA_TYPE` | "application/a2a+json" | Content type of the HTTP+JSON binding |
-| `PORT` | 8765 | Lesson 16.12 demo server |
-| ANP negotiation | max 10 rounds | Then timeout |
+| `A2A_VERSION` | "1.0" | Gửi `A2A-Version: 1.0` trên mọi yêu cầu |
+| Không có header `A2A-Version` | 0.3 | Máy chủ đọc yêu cầu dưới dạng phiên bản 0.3 |
+| `returnImmediately` | False | `SendMessage` chặn cho đến khi kết thúc hoặc bị gián đoạn |
+| `A2A_MEDIA_TYPE` | "application/a2a+json" | Kiểu nội dung của binding HTTP+JSON |
+| `PORT` | 8765 | Máy chủ demo của bài học 16.12 |
+| Thương lượng ANP | tối đa 10 vòng | Sau đó hết thời gian chờ |
 
 ## FIPA-ACL heritage
 type: comparison
 from: phases/16-multi-agent-and-swarms/02-fipa-acl-heritage/docs/en.md
 
-| Modern spec | FIPA analog | Keeps | Drops |
+| Đặc tả hiện đại | Tương ứng FIPA | Giữ | Bỏ |
 |---|---|---|---|
-| MCP `tools/call` | `request` | intent, correlation id | semantics, ontology |
-| MCP `resources/read` | `query-ref` | intent, correlation id | formal semantics |
-| A2A Task lifecycle | contract-net + request-when | async lifecycle | completeness guarantees |
-| A2A streaming events | subscribe/notify | async push | typed-predicate subscription |
-| NLIP | natural-language content | LLM-native | schema |
+| MCP `tools/call` | `request` | ý định, id tương quan | ngữ nghĩa, ontology |
+| MCP `resources/read` | `query-ref` | ý định, id tương quan | ngữ nghĩa hình thức |
+| Vòng đời Task A2A | contract-net + request-when | vòng đời bất đồng bộ | bảo đảm tính đầy đủ |
+| Các sự kiện streaming A2A | subscribe/notify | push bất đồng bộ | đăng ký vị từ có kiểu |
+| NLIP | nội dung ngôn ngữ tự nhiên | LLM-native | schema |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/13-tools-and-protocols/19-a2a-protocol/code/main.py, phases/16-multi-agent-and-swarms/12-a2a-protocol/code/main.py, phases/16-multi-agent-and-swarms/03-communication-protocols/docs/en.md, phases/16-multi-agent-and-swarms/02-fipa-acl-heritage/docs/en.md, phases/16-multi-agent-and-swarms/12-a2a-protocol/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| JSON-RPC error `-32009` | Missing or wrong `A2A-Version` | Send `A2A-Version: 1.0` |
-| JSON-RPC error `-32601` | Unknown method name | Use PascalCase names such as `SendMessage` |
-| HTTP 400 `VERSION_NOT_SUPPORTED` | HTTP+JSON call without the header | Add the header to every request |
-| HTTP 404 `TASK_NOT_FOUND` | Unknown task id on `GET /tasks/{id}` | Use the id from the `task` reply |
-| Updates after completion lost | Task is immutable once terminal | Check terminal state before you yield |
-| Garbage after a card update | Schema drift between versions | Version skills and output schemas |
-| Same word, wrong action | Semantic drift without ontology | JSON Schema on `content`, typed artifacts |
-| 50 agents hit `GET /agents` | Discovery thundering herd | Cache Agent Cards with TTL |
+| Lỗi JSON-RPC `-32009` | Thiếu hoặc sai `A2A-Version` | Gửi `A2A-Version: 1.0` |
+| Lỗi JSON-RPC `-32601` | Tên phương thức không xác định | Dùng tên PascalCase như `SendMessage` |
+| HTTP 400 `VERSION_NOT_SUPPORTED` | Lời gọi HTTP+JSON không có header | Thêm header vào mọi yêu cầu |
+| HTTP 404 `TASK_NOT_FOUND` | Id tác vụ không xác định trên `GET /tasks/{id}` | Dùng id từ phản hồi `task` |
+| Cập nhật sau hoàn thành bị mất | Tác vụ bất biến khi đã kết thúc | Kiểm tra trạng thái kết thúc trước khi yield |
+| Dữ liệu rác sau cập nhật card | Schema lệch giữa các phiên bản | Đặt phiên bản cho skill và schema đầu ra |
+| Cùng từ, sai hành động | Lệch ngữ nghĩa khi không có ontology | JSON Schema trên `content`, artifact có kiểu |
+| 50 agent gọi `GET /agents` | Dồn dập khám phá đồng thời | Cache Agent Card với TTL |
 
 ## Abbreviations
 type: glossary
 from: phases/16-multi-agent-and-swarms/03-communication-protocols/docs/en.md, phases/16-multi-agent-and-swarms/02-fipa-acl-heritage/docs/en.md, phases/16-multi-agent-and-swarms/12-a2a-protocol/docs/en.md
 
-- **A2A**: Agent2Agent. Peer protocol with Agent Cards and tasks.
-- **ACP**: Agent Communication Protocol. REST runs with TrajectoryMetadata.
-- **ANP**: Agent Network Protocol. `did:wba` identity and HPKE E2EE.
-- **DID**: Decentralized Identifier. W3C identity on the agent's own domain.
-- **NLIP**: Ecma Natural Language Interaction Protocol. Natural-language content type.
-- **FIPA**: Foundation for Intelligent Physical Agents. Standardized ACL in 2000.
-- **ACL**: Agent Communication Language. Performative plus content plus metadata.
-- **KQML**: Knowledge Query and Manipulation Language (1993). FIPA's predecessor.
+- **A2A**: Agent2Agent. Giao thức ngang hàng với Agent Card và tác vụ.
+- **ACP**: Agent Communication Protocol. Các lượt chạy REST với TrajectoryMetadata.
+- **ANP**: Agent Network Protocol. Danh tính `did:wba` và HPKE E2EE.
+- **DID**: Decentralized Identifier. Danh tính W3C trên miền riêng của agent.
+- **NLIP**: Ecma Natural Language Interaction Protocol. Kiểu nội dung ngôn ngữ tự nhiên.
+- **FIPA**: Foundation for Intelligent Physical Agents. Chuẩn hóa ACL năm 2000.
+- **ACL**: Agent Communication Language. Performative cộng nội dung cộng metadata.
+- **KQML**: Knowledge Query and Manipulation Language (1993). Tiền thân của FIPA.
 
 ## Questions
 type: qa
 from: phases/13-tools-and-protocols/19-a2a-protocol/docs/en.md, phases/16-multi-agent-and-swarms/12-a2a-protocol/docs/en.md, phases/16-multi-agent-and-swarms/03-communication-protocols/docs/en.md, phases/16-multi-agent-and-swarms/02-fipa-acl-heritage/docs/en.md
 
-- **What does the caller see in A2A?** Task state and artifacts. The called agent's internals stay opaque.
-- **How do I stop duplicate tasks on retry?** Deduplicate on the client's `messageId`.
-- **How is an Agent Card signed?** A JWS in `signatures` over the RFC 8785 canonical JSON, without `signatures`.
-- **What does ACP add?** Each part can carry `tool_name`, `tool_input` and `tool_output` metadata.
-- **DID fetch fails. Open or closed?** Fail closed with the principle of least trust.
-- **Which FIPA protocols are worth porting?** Contract Net, Subscribe/Notify and Request-When.
+- **Bên gọi thấy gì trong A2A?** Trạng thái tác vụ và artifact. Nội bộ của agent được gọi vẫn không thể nhìn thấy.
+- **Làm sao ngăn tác vụ trùng khi thử lại?** Khử trùng lặp theo `messageId` của client.
+- **Agent Card được ký thế nào?** JWS trong `signatures` trên JSON chuẩn tắc RFC 8785, không có `signatures`.
+- **ACP thêm gì?** Mỗi phần có thể mang metadata `tool_name`, `tool_input` và `tool_output`.
+- **Tải DID thất bại. Mở hay đóng?** Đóng khi lỗi theo nguyên tắc tin cậy tối thiểu.
+- **Những giao thức FIPA nào đáng chuyển sang?** Contract Net, Subscribe/Notify và Request-When.

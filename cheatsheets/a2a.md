@@ -2,7 +2,7 @@
 id: a2a
 title: A2A Protocol
 code: AP
-subtitle: Cards, messages, tasks, states, the three bindings, errors and the 0.3 layer of A2A 1.0.1. Facts from the manual.
+subtitle: Card, thông điệp, tác vụ, trạng thái, ba binding, lỗi và lớp 0.3 của A2A 1.0.1. Dữ kiện từ tài liệu hướng dẫn.
 hue: 200
 sources: manuals/a2a-101
 source_hash: ad21d385000c4e28
@@ -30,68 +30,68 @@ edge | handler | store | task
 type: task-table
 from: manuals/a2a-101/sections/2-2-discovery-and-supported-interfaces.md, manuals/a2a-101/sections/4-1-send-message.md, manuals/a2a-101/sections/5-1-json-rpc.md, manuals/a2a-101/sections/5-4-version-and-extension-headers.md, manuals/a2a-101/capture/out/01-agent-cards.http
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Read the agent card | `GET /.well-known/agent-card.json HTTP/1.1` |
-| Send one message | `"method": "SendMessage"` posted to `/a2a/jsonrpc` |
-| Send the version | `A2A-Version: 1.0` |
-| Send and return at once | `"returnImmediately": true` in `configuration` |
-| Open a stream | `"method": "SendStreamingMessage"` |
+| Đọc agent card | `GET /.well-known/agent-card.json HTTP/1.1` |
+| Gửi một thông điệp | `"method": "SendMessage"` được POST đến `/a2a/jsonrpc` |
+| Gửi phiên bản | `A2A-Version: 1.0` |
+| Gửi và trả về ngay | `"returnImmediately": true` trong `configuration` |
+| Mở stream | `"method": "SendStreamingMessage"` |
 
 ## Commands over HTTP+JSON
 type: command-table
 from: manuals/a2a-101/sections/5-2-http-json.md, manuals/a2a-101/sections/4-4-cancel-task-and-terminal-states.md, manuals/a2a-101/capture/out/16-rest-binding.http
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `POST /a2a/rest/message:send` | Sends a message. The reply is a task or a message. |
-| `POST /a2a/rest/tasks/<task id>:cancel` | Asks the server to stop a task that is not terminal. |
-| `GET /.well-known/agent-card.json` | Reads the agent card from the well-known path. |
-| `POST /a2a/rest/tasks/<task id>:cancel` | Returns a task error when the task is already terminal. |
+| `POST /a2a/rest/message:send` | Gửi thông điệp. Phản hồi là tác vụ hoặc thông điệp. |
+| `POST /a2a/rest/tasks/<task id>:cancel` | Yêu cầu máy chủ dừng tác vụ chưa kết thúc. |
+| `GET /.well-known/agent-card.json` | Đọc agent card từ đường dẫn well-known. |
+| `POST /a2a/rest/tasks/<task id>:cancel` | Trả về lỗi tác vụ khi tác vụ đã kết thúc. |
 
 ## Settings and defaults
 type: defaults
 from: manuals/a2a-101/sections/4-1-send-message.md, manuals/a2a-101/sections/4-3-get-task-and-list-tasks.md, manuals/a2a-101/sections/2-1-agentcard-fields.md, manuals/a2a-101/sections/5-4-version-and-extension-headers.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `returnImmediately` | false | A send waits for a terminal or interrupted state |
-| `historyLength` | unset | The server decides how much history to return. `0` returns no history. |
-| `pageSize` | 50 | The maximum in `ListTasks` is 100 |
-| `includeArtifacts` | false | Artifacts are left out of list results |
-| `A2A-Version` | 1.0 | Required on every request, with no patch number |
+| `returnImmediately` | false | Một lần gửi chờ trạng thái kết thúc hoặc bị gián đoạn |
+| `historyLength` | chưa đặt | Máy chủ quyết định trả về bao nhiêu lịch sử. `0` không trả về lịch sử. |
+| `pageSize` | 50 | Giá trị tối đa trong `ListTasks` là 100 |
+| `includeArtifacts` | false | Artifact bị bỏ khỏi kết quả liệt kê |
+| `A2A-Version` | 1.0 | Bắt buộc trên mọi yêu cầu, không có số bản vá |
 
 ## Compare the bindings
 type: comparison
 from: manuals/a2a-101/sections/5-1-json-rpc.md, manuals/a2a-101/sections/5-2-http-json.md, manuals/a2a-101/sections/5-3-grpc.md, manuals/a2a-101/sections/5-5-errors.md, manuals/a2a-101/sections/5-4-version-and-extension-headers.md
 
-| Factor | JSON-RPC | HTTP+JSON | gRPC |
+| Yếu tố | JSON-RPC | HTTP+JSON | gRPC |
 |---|---|---|---|
-| Operation named by | `method`, such as `SendMessage` | route, such as `POST /message:send` | rpc `SendMessage` in `A2AService` |
-| Where it is sent | one URL, `/a2a/jsonrpc` in the kit | one route per operation | `lf.a2a.v1.A2AService` over HTTP/2 with TLS |
-| Stream frame | a `data:` line with a full JSON-RPC response | a `data:` line with the `StreamResponse` alone | a server-streaming rpc of `StreamResponse` |
-| `TaskNotFoundError` | `-32001` with HTTP 200 | HTTP 404 | `NOT_FOUND` |
-| Version header | `A2A-Version` header | `A2A-Version` header | `a2a-version` metadata key |
+| Thao tác được đặt tên bằng | `method`, như `SendMessage` | route, như `POST /message:send` | rpc `SendMessage` trong `A2AService` |
+| Nơi được gửi đến | một URL, `/a2a/jsonrpc` trong bộ kit | một route mỗi thao tác | `lf.a2a.v1.A2AService` qua HTTP/2 với TLS |
+| Khung stream | một dòng `data:` với phản hồi JSON-RPC đầy đủ | một dòng `data:` chỉ với `StreamResponse` | một rpc streaming từ máy chủ của `StreamResponse` |
+| `TaskNotFoundError` | `-32001` với HTTP 200 | HTTP 404 | `NOT_FOUND` |
+| Header phiên bản | header `A2A-Version` | header `A2A-Version` | khóa metadata `a2a-version` |
 
 ## Task states
 type: concepts
 from: manuals/a2a-101/sections/3-4-task-and-task-state.md, manuals/a2a-101/sections/4-2-input-required-and-auth-required.md, manuals/a2a-101/sections/4-4-cancel-task-and-terminal-states.md
 
-- **Active**: `TASK_STATE_SUBMITTED` and `TASK_STATE_WORKING`. The agent is still working.
-- **Interrupted**: `TASK_STATE_INPUT_REQUIRED` and `TASK_STATE_AUTH_REQUIRED`. The task waits for you.
-- **Terminal**: `TASK_STATE_COMPLETED`, `TASK_STATE_FAILED`, `TASK_STATE_CANCELED`, `TASK_STATE_REJECTED`. The task never changes again.
-- **TASK_STATE_UNSPECIFIED**: never sent by the kit. Treat it as an error.
+- **Hoạt động**: `TASK_STATE_SUBMITTED` và `TASK_STATE_WORKING`. Agent vẫn đang làm việc.
+- **Bị gián đoạn**: `TASK_STATE_INPUT_REQUIRED` và `TASK_STATE_AUTH_REQUIRED`. Tác vụ chờ bạn.
+- **Kết thúc**: `TASK_STATE_COMPLETED`, `TASK_STATE_FAILED`, `TASK_STATE_CANCELED`, `TASK_STATE_REJECTED`. Tác vụ không bao giờ thay đổi nữa.
+- **TASK_STATE_UNSPECIFIED**: không bao giờ được bộ kit gửi. Xem nó là lỗi.
 
 ## One task, step by step
 type: flow
 from: manuals/a2a-101/sections/1-1-what-a2a-standardizes.md, manuals/a2a-101/sections/3-1-message.md, manuals/a2a-101/sections/4-1-send-message.md, manuals/a2a-101/sections/4-2-input-required-and-auth-required.md, manuals/a2a-101/sections/4-3-get-task-and-list-tasks.md
 
-1. **Client**: sends a blocking `SendMessage` with a new `messageId` and no `taskId`.
-2. **Server**: creates the task and mints its `taskId` and `contextId`.
-3. **Agent**: stops at `TASK_STATE_INPUT_REQUIRED`, and the call returns the task with its question.
-4. **Client**: answers with a second `SendMessage` with the same `taskId` and `contextId`.
-5. **Server**: returns the same task in `TASK_STATE_COMPLETED`, with its artifact.
-6. **Client**: calls `GetTask` with the `taskId` to read the stored task again.
+1. **Client**: gửi `SendMessage` chặn với `messageId` mới và không có `taskId`.
+2. **Máy chủ**: tạo tác vụ và sinh `taskId` cùng `contextId` của nó.
+3. **Agent**: dừng ở `TASK_STATE_INPUT_REQUIRED`, và lời gọi trả về tác vụ cùng câu hỏi của nó.
+4. **Client**: trả lời bằng `SendMessage` thứ hai với cùng `taskId` và `contextId`.
+5. **Máy chủ**: trả về cùng tác vụ ở `TASK_STATE_COMPLETED`, với artifact của nó.
+6. **Client**: gọi `GetTask` với `taskId` để đọc lại tác vụ được lưu.
 
 ## JSON-RPC request
 type: annotated-code
@@ -118,28 +118,28 @@ curl -s http://localhost:41242/a2a/jsonrpc \  # one URL for every operation
 type: troubleshooting
 from: manuals/a2a-101/sections/5-4-version-and-extension-headers.md, manuals/a2a-101/sections/5-5-errors.md, manuals/a2a-101/sections/4-4-cancel-task-and-terminal-states.md, manuals/a2a-101/sections/7-4-from-0-3-to-1-0.md, manuals/a2a-101/sections/3-5-context-id.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| `-32009` on every call | No `A2A-Version` header | Send `A2A-Version: 1.0` |
-| `-32601` with `message/send` | A 0.3 method name | Send `SendMessage` |
-| `-32004` on a finished task | The task is terminal | Start a task with `referenceTaskIds` in the same context |
-| `-32003` on a push config call | The card has no `pushNotifications` flag | Read the card before the call |
-| `-32602` with a `BadRequest` detail | `message.messageId` is missing | Mint a `messageId` for every message |
-| `-32001` or HTTP 404 | The id is unknown, purged, or hidden | Check the id, then stop |
+| `-32009` trên mọi lời gọi | Không có header `A2A-Version` | Gửi `A2A-Version: 1.0` |
+| `-32601` với `message/send` | Tên phương thức 0.3 | Gửi `SendMessage` |
+| `-32004` trên tác vụ đã xong | Tác vụ đã kết thúc | Bắt đầu tác vụ với `referenceTaskIds` trong cùng ngữ cảnh |
+| `-32003` trên lời gọi cấu hình push | Card không có cờ `pushNotifications` | Đọc card trước lời gọi |
+| `-32602` với chi tiết `BadRequest` | Thiếu `message.messageId` | Sinh `messageId` cho mọi thông điệp |
+| `-32001` hoặc HTTP 404 | Id không xác định, đã bị xóa, hoặc bị ẩn | Kiểm tra id, rồi dừng |
 
 ## Questions and answers
 type: qa
 from: manuals/a2a-101/sections/4-1-send-message.md, manuals/a2a-101/sections/3-1-message.md, manuals/a2a-101/sections/3-3-artifact-and-chunks.md, manuals/a2a-101/sections/6-1-security-schemes-and-in-task-authorization.md
 
-- **Why does a send wait?** The default `returnImmediately` is false. The call holds until a terminal or interrupted state.
-- **Where is the result?** In `artifacts`. A message should not carry a task's output.
-- **Why answer `TaskNotFoundError` for another caller's task?** The spec forbids revealing that a resource exists.
+- **Tại sao một lần gửi chờ?** `returnImmediately` mặc định là false. Lời gọi giữ cho đến trạng thái kết thúc hoặc bị gián đoạn.
+- **Kết quả ở đâu?** Trong `artifacts`. Thông điệp không nên mang đầu ra của tác vụ.
+- **Tại sao trả lời `TaskNotFoundError` cho tác vụ của bên gọi khác?** Đặc tả cấm tiết lộ rằng tài nguyên tồn tại.
 
 ## Tips
 type: tips
 from: manuals/a2a-101/sections/3-1-message.md, manuals/a2a-101/sections/3-2-part.md, manuals/a2a-101/sections/4-3-get-task-and-list-tasks.md, manuals/a2a-101/sections/2-2-discovery-and-supported-interfaces.md
 
-- Mint a new `messageId` for each new message. Reuse it only to retry.
-- Send `ROLE_USER` from the client and `ROLE_AGENT` from the server.
-- Send `historyLength` 0 for a status check.
-- Read the card and check its capability flags before an optional call.
+- Sinh `messageId` mới cho mỗi thông điệp mới. Chỉ dùng lại nó để thử lại.
+- Gửi `ROLE_USER` từ client và `ROLE_AGENT` từ máy chủ.
+- Gửi `historyLength` 0 để kiểm tra trạng thái.
+- Đọc card và kiểm tra các cờ khả năng của nó trước lời gọi tùy chọn.

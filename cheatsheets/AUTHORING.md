@@ -1,8 +1,8 @@
 # Writing a cheat sheet
 
-A cheat sheet is a reference that you use while you work. It is not a summary of a lesson. One file holds one topic. The build turns the file into a poster: one landscape page, two at most.
+Tờ tra cứu là tài liệu tham khảo bạn dùng trong khi làm việc. Nó không phải bản tóm tắt bài học. Một file chứa một chủ đề. Bản build biến file thành poster: một trang ngang, tối đa hai trang.
 
-Each topic is one file, `cheatsheets/<id>.md`. The id is lower case with hyphens.
+Mỗi chủ đề là một file, `cheatsheets/<id>.md`. Id viết thường với dấu gạch nối.
 
 ## File shape
 
@@ -25,36 +25,36 @@ from: manuals/sglang-101/sections/2-1-sglang-serve-and-the-three-processes.md
     ```
 ```
 
-The front matter has five required keys. `id`, `title` and `subtitle` are text. The subtitle has a limit of 120 characters, so that it fits on one line. `hue` is a number from 0 to 359. It sets the colour of the poster. `sources` lists the lessons, manuals and projects that the topic covers. Lesson pages link to the sheet from these paths. The optional key `code` sets the two letters on the tile. The default is the initials of the title. Each topic needs a different code. The key `source_hash` records the source files that the sheet was written from. The scripts set `code` and `source_hash` for you.
+Front matter có năm khóa bắt buộc. `id`, `title` và `subtitle` là văn bản. Phụ đề có giới hạn 120 ký tự để vừa một dòng. `hue` là số từ 0 đến 359. Nó đặt màu poster. `sources` liệt kê các bài học, tài liệu hướng dẫn và dự án mà chủ đề bao phủ. Các trang bài học liên kết đến tờ tra cứu từ các đường dẫn này. Khóa tùy chọn `code` đặt hai chữ cái trên ô. Mặc định là các chữ cái đầu của tiêu đề. Mỗi chủ đề cần mã khác nhau. Khóa `source_hash` ghi lại các file nguồn mà tờ tra cứu được viết từ đó. Các script đặt `code` và `source_hash` cho bạn.
 
-Each block starts with a `## ` heading. The heading is the label on the coloured bar. Lines of `key: value` follow the heading. A blank line ends them. The body comes after the blank line.
+Mỗi khối bắt đầu bằng tiêu đề `## `. Tiêu đề là nhãn trên thanh màu. Các dòng `key: value` theo sau tiêu đề. Một dòng trống kết thúc chúng. Phần thân đến sau dòng trống.
 
-| Key | Required | Meaning |
+| Khóa | Bắt buộc | Ý nghĩa |
 |---|---|---|
-| `type` | yes | one of the block types below |
-| `from` | yes | comma-separated repository paths that hold the facts of this block |
-| `lang` | for code | the language of an `annotated-code` block |
-| `col` | no | the poster column, 1 to 4. Without it, the build puts the blocks in order and balances the columns |
-| `span` | no | how many columns the block uses, 1 to 4. Annotated code, architecture, defaults and troubleshooting use 2 by default. The others use 1 |
+| `type` | có | một trong các loại khối bên dưới |
+| `from` | có | các đường dẫn repository phân tách bằng dấu phẩy chứa các dữ kiện của khối này |
+| `lang` | cho mã | ngôn ngữ của khối `annotated-code` |
+| `col` | không | cột poster, 1 đến 4. Không có nó, bản build đặt các khối theo thứ tự và cân bằng các cột |
+| `span` | không | số cột khối sử dụng, 1 đến 4. Mã có chú thích, kiến trúc, mặc định và khắc phục sự cố mặc định dùng 2. Các loại khác dùng 1 |
 
 ## Block types
 
-| Type | Colour | Body |
+| Loại | Màu | Phần thân |
 |---|---|---|
-| `concepts` | violet | bullets: `- **Name**: one line` |
-| `glossary` | violet | bullets: `- **ABBR**: what it stands for and one line` |
-| `task-table` | blue | table: `\| Task \| Code \|`. Put the code cell in backticks |
-| `command-table` | blue | table: `\| Command \| What it does \|` |
-| `annotated-code` | ink | one fenced code block with a language tag, such as `bash` or `python`. Put a comment after two or more spaces. The build aligns the comments in a column, and Copy copies the code without the comments |
-| `flow` | teal | numbered list: `1. **Actor**: what happens`. The build draws numbered steps |
-| `architecture` | teal | a fenced `arch` block with `node` and `edge` lines, see below |
-| `defaults` | amber | table: `\| Setting \| Default \| Note \|` |
-| `comparison` | slate | table with 3 to 5 columns: `\| Factor \| Option A \| Option B \|`. The first column names what you compare. Each other column is one option |
-| `troubleshooting` | red | table: `\| Symptom \| Cause \| Fix \|` |
-| `qa` | green | bullets: `- **Question?** Answer.` |
-| `tips` | green | bullets |
+| `concepts` | tím | gạch đầu dòng: `- **Name**: one line` |
+| `glossary` | tím | gạch đầu dòng: `- **ABBR**: what it stands for and one line` |
+| `task-table` | xanh dương | bảng: `\| Task \| Code \|`. Đặt ô mã trong dấu backtick |
+| `command-table` | xanh dương | bảng: `\| Command \| What it does \|` |
+| `annotated-code` | mực | một code block có hàng rào với thẻ ngôn ngữ, như `bash` hoặc `python`. Đặt chú thích sau hai dấu cách trở lên. Bản build căn các chú thích thành một cột, và Copy sao chép mã không có chú thích |
+| `flow` | xanh mòng két | danh sách đánh số: `1. **Actor**: what happens`. Bản build vẽ các bước đánh số |
+| `architecture` | xanh mòng két | khối `arch` có hàng rào với các dòng `node` và `edge`, xem bên dưới |
+| `defaults` | hổ phách | bảng: `\| Setting \| Default \| Note \|` |
+| `comparison` | xám đá | bảng có 3 đến 5 cột: `\| Factor \| Option A \| Option B \|`. Cột đầu tiên nêu tên thứ bạn so sánh. Mỗi cột khác là một lựa chọn |
+| `troubleshooting` | đỏ | bảng: `\| Symptom \| Cause \| Fix \|` |
+| `qa` | xanh lá | gạch đầu dòng: `- **Question?** Answer.` |
+| `tips` | xanh lá | gạch đầu dòng |
 
-Mark a value that the reader replaces with angle brackets: `<model>`, `<port>`. The build colours them.
+Đánh dấu giá trị người đọc thay thế bằng dấu ngoặc nhọn góc: `<model>`, `<port>`. Bản build tô màu chúng.
 
 ### Architecture blocks
 
@@ -64,30 +64,30 @@ node | sched | 2,1 | Scheduler | batches and KV pool
 edge | api | sched | ZMQ
 ```
 
-A node line is `node | <id> | <column>,<row> | <label> | <second line> | <kind>`. Columns and rows start at 1. The second line can be empty. The kind is optional. It draws a small mark in the corner of the box: `client`, `process`, `store`, `queue`, `gpu` or `model`. An edge line is `edge | <from id> | <to id> | <label>`. The label can be empty.
+Một dòng node là `node | <id> | <column>,<row> | <label> | <second line> | <kind>`. Các cột và hàng bắt đầu ở 1. Dòng thứ hai có thể trống. Loại là tùy chọn. Nó vẽ một dấu nhỏ ở góc hộp: `client`, `process`, `store`, `queue`, `gpu` hoặc `model`. Một dòng edge là `edge | <from id> | <to id> | <label>`. Nhãn có thể trống.
 
 ## Facts
 
-Every fact must come from a file in the `from` list of its block: a lesson, a lesson's code, a manual section or a manual capture. Do not write a command, flag, API name, default or number that is not in those files. `node site/build-cheatsheets.js --check` enforces part of this rule. Each flag (`--name`), each name with an underscore, a dot or a call, and each default value must appear in at least one `from` file of its block.
+Mọi dữ kiện phải đến từ một file trong danh sách `from` của khối: bài học, mã của bài học, mục tài liệu hướng dẫn hoặc bản ghi của tài liệu hướng dẫn. Không viết lệnh, cờ, tên API, mặc định hoặc con số không có trong các file đó. `node site/build-cheatsheets.js --check` thực thi một phần quy tắc này. Mỗi cờ (`--name`), mỗi tên có dấu gạch dưới, dấu chấm hoặc lời gọi, và mỗi giá trị mặc định phải xuất hiện trong ít nhất một file `from` của khối.
 
 ## Evidence files
 
-Each sheet has an evidence file, `cheatsheets/evidence/<id>.md`. It starts with `# Evidence: cheatsheets/<id>.md` and has one `##` section for each block. Each bullet names a fact and the `path:line` or `path:line-line` that holds it, for example `phases/01-x/01-y/docs/en.md:12, 40-42`. To shorten paths, give one line at the top such as `Abbreviations: L01 = phases/01-x/01-y, d = docs/en.md.` and write `L01/d:12`. Use one `KEY = path` pair for each key, not a list or a range of keys. `node site/build-cheatsheets.js --check` resolves every reference. It fails when a path does not exist, is not in a source of the topic, or cites a line that is not in the file, when a block has no section, and when a section has fewer bullets with a valid reference than the block has rows, steps, nodes or items. Give one bullet for each fact.
+Mỗi tờ tra cứu có file bằng chứng, `cheatsheets/evidence/<id>.md`. Nó bắt đầu bằng `# Evidence: cheatsheets/<id>.md` và có một mục `##` cho mỗi khối. Mỗi gạch đầu dòng nêu tên dữ kiện và `path:line` hoặc `path:line-line` chứa nó, ví dụ `phases/01-x/01-y/docs/en.md:12, 40-42`. Để rút ngắn đường dẫn, đưa một dòng ở trên cùng như `Abbreviations: L01 = phases/01-x/01-y, d = docs/en.md.` và viết `L01/d:12`. Dùng một cặp `KEY = path` cho mỗi khóa, không dùng danh sách hoặc khoảng khóa. `node site/build-cheatsheets.js --check` phân giải mọi tham chiếu. Nó thất bại khi đường dẫn không tồn tại, không nằm trong nguồn của chủ đề, hoặc trích dẫn dòng không nằm trong file, khi khối không có mục, và khi mục có ít gạch đầu dòng với tham chiếu hợp lệ hơn số hàng, bước, node hoặc mục của khối. Đưa một gạch đầu dòng cho mỗi dữ kiện.
 
 ## Prose
 
-Use short sentences in Simplified Technical English. Use one line for each row or bullet. Do not use dashes, semicolons or figurative words. A cheat sheet tells the reader what to type and what to expect. It does not tell a story.
+Dùng câu ngắn bằng Simplified Technical English. Dùng một dòng cho mỗi hàng hoặc gạch đầu dòng. Không dùng dấu gạch ngang, dấu chấm phẩy hoặc từ mang nghĩa bóng. Tờ tra cứu cho người đọc biết gõ gì và mong đợi gì. Nó không kể chuyện.
 
 ## The coverage map
 
-`cheatsheets/topics.yaml` lists every topic with its `id`, `title`, `kind` and `sources`. The kind is `concept`, `commands`, `comparison`, `debugging`, `manual` or `project`. Every lesson in `phases/`, every manual and every project must be a source of at least one topic. `node site/build-cheatsheets.js --check` fails when one is not. The `title` and `sources` of a sheet must match its entry in the map.
+`cheatsheets/topics.yaml` liệt kê mọi chủ đề với `id`, `title`, `kind` và `sources` của nó. Loại là `concept`, `commands`, `comparison`, `debugging`, `manual` hoặc `project`. Mọi bài học trong `phases/`, mọi tài liệu hướng dẫn và mọi dự án phải là nguồn của ít nhất một chủ đề. `node site/build-cheatsheets.js --check` thất bại khi có mục không phải là nguồn. `title` và `sources` của tờ tra cứu phải khớp mục của nó trong bản đồ.
 
-When you add a lesson, add it to a topic in the map. When you change the sources of a topic, run `node scripts/cheatsheets/generate.js --stamp <id>` to copy the new list and hash into the sheet.
+Khi bạn thêm bài học, thêm nó vào một chủ đề trong bản đồ. Khi bạn thay đổi nguồn của chủ đề, chạy `node scripts/cheatsheets/generate.js --stamp <id>` để sao chép danh sách và hash mới vào tờ tra cứu.
 
 ## Stale and missing sheets
 
-`node site/build-cheatsheets.js --status` lists the topics that have no sheet and the sheets whose source files changed after they were written. The workflow `.github/workflows/cheatsheets-generate.yml` writes these sheets with `scripts/cheatsheets/generate.js` and opens a pull request for review. To write one sheet on your machine, set `ANTHROPIC_API_KEY`, install `@anthropic-ai/sdk` and run `node scripts/cheatsheets/generate.js <id>`. Add `--model opus` for the larger model. The script runs the fact check on each reply. It sends the problems back to the model two times at most, and it writes nothing for a topic that still fails.
+`node site/build-cheatsheets.js --status` liệt kê các chủ đề không có tờ tra cứu và những tờ tra cứu có file nguồn thay đổi sau khi chúng được viết. Workflow `.github/workflows/cheatsheets-generate.yml` viết các tờ tra cứu này bằng `scripts/cheatsheets/generate.js` và mở pull request để đánh giá. Để viết một tờ tra cứu trên máy bạn, đặt `ANTHROPIC_API_KEY`, cài `@anthropic-ai/sdk` và chạy `node scripts/cheatsheets/generate.js <id>`. Thêm `--model opus` cho mô hình lớn hơn. Script chạy kiểm tra dữ kiện trên mỗi phản hồi. Nó gửi lại các vấn đề cho mô hình tối đa hai lần, và không ghi gì cho chủ đề vẫn thất bại.
 
 ## Quality rubric
 
-`node site/build-cheatsheets.js --check-quality` scores every sheet and fails when a sheet misses a rule. The rules: 10 to 14 blocks, at least 6 block types, a flow or architecture diagram, a qa or tips block, a minimum number of task or command rows and troubleshooting rows for the kind of the topic, an annotated-code block for `commands` and `manual` topics, a comparison table for `comparison` topics, a real value in every defaults row, no thin block, no duplicate row, and 2 printed pages at most.
+`node site/build-cheatsheets.js --check-quality` chấm điểm mọi tờ tra cứu và thất bại khi một tờ tra cứu thiếu quy tắc. Các quy tắc: 10 đến 14 khối, ít nhất 6 loại khối, sơ đồ luồng hoặc kiến trúc, khối qa hoặc tips, số lượng tối thiểu hàng tác vụ hoặc lệnh và hàng khắc phục sự cố cho loại chủ đề, khối annotated-code cho các chủ đề `commands` và `manual`, bảng so sánh cho chủ đề `comparison`, giá trị thực trong mọi hàng mặc định, không có khối sơ sài, không có hàng trùng, và tối đa 2 trang in.
