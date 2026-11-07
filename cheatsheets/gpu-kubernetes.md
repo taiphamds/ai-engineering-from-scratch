@@ -2,7 +2,7 @@
 id: gpu-kubernetes
 title: GPU Autoscaling on Kubernetes
 code: GP
-subtitle: Nodes with Karpenter, gangs with KAI Scheduler, replicas on queue depth, cache-aware routing, event storyboards.
+subtitle: Các node với Karpenter, các gang với KAI Scheduler, các replica theo độ sâu hàng đợi, định tuyến nhận biết cache, các storyboard sự kiện.
 hue: 212
 sources: phases/17-infrastructure-and-production/03-gpu-autoscaling-kubernetes, phases/17-infrastructure-and-production/10-cold-start-mitigation, phases/17-infrastructure-and-production/11-multi-region-kv-locality, projects/kubernetes-event-storyboard
 source_hash: 70134a16f41f0991
@@ -12,16 +12,16 @@ source_hash: 70134a16f41f0991
 type: task-table
 from: phases/17-infrastructure-and-production/03-gpu-autoscaling-kubernetes, phases/17-infrastructure-and-production/10-cold-start-mitigation, phases/17-infrastructure-and-production/11-multi-region-kv-locality
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Stop GPU job eviction | `consolidationPolicy: WhenEmpty` |
-| Consolidate empty nodes after an hour | `consolidateAfter: 1h` |
-| Avoid the eviction default | not `WhenEmptyOrUnderutilized` |
-| Do not scale on duty cycle | not `DCGM_FI_DEV_GPU_UTIL` |
-| Keep one replica ready | `min_workers=1` |
-| Boot nodes with weights on NVMe | snapshot ID in `EC2NodeClass` |
-| Route on cached prefix | `kv.cache.block_added` |
-| Compare the three scalers | `simulate(strategy, reqs)` |
+| Ngăn trục xuất job GPU | `consolidationPolicy: WhenEmpty` |
+| Hợp nhất các node trống sau một giờ | `consolidateAfter: 1h` |
+| Tránh mặc định trục xuất | không phải `WhenEmptyOrUnderutilized` |
+| Không scale theo duty cycle | không phải `DCGM_FI_DEV_GPU_UTIL` |
+| Giữ một replica sẵn sàng | `min_workers=1` |
+| Khởi động các node với các trọng số trên NVMe | ID snapshot trong `EC2NodeClass` |
+| Định tuyến theo tiền tố được cache | `kv.cache.block_added` |
+| So sánh ba bộ scale | `simulate(strategy, reqs)` |
 
 ## Safe disruption for GPU pools
 type: annotated-code
@@ -61,55 +61,55 @@ type: comparison
 span: 2
 from: phases/17-infrastructure-and-production/03-gpu-autoscaling-kubernetes/code/main.py, phases/17-infrastructure-and-production/03-gpu-autoscaling-kubernetes/docs/en.md
 
-| Factor | DUTY_CYCLE | QUEUE_DEPTH | KAI_GANG |
+| Yếu tố | DUTY_CYCLE | QUEUE_DEPTH | KAI_GANG |
 |---|---|---|---|
-| Signal | `DCGM_FI_DEV_GPU_UTIL` | `len(queue)` | `len(queue)` |
-| Scale up when | `util > TARGET_GPU_UTIL` | `qd > 5` | `qd > 3` |
-| Step up | `replicas_target += 1` | `max(1, qd // 5)` | `max(2, qd // 3)` |
-| Scale down when | `util < 20` | `qd == 0` | `qd == 0` |
-| Result | Drops requests | Reacts to the backlog | Avoids partial-alloc stalls |
+| Tín hiệu | `DCGM_FI_DEV_GPU_UTIL` | `len(queue)` | `len(queue)` |
+| Tăng quy mô khi | `util > TARGET_GPU_UTIL` | `qd > 5` | `qd > 3` |
+| Bước tăng | `replicas_target += 1` | `max(1, qd // 5)` | `max(2, qd // 3)` |
+| Giảm quy mô khi | `util < 20` | `qd == 0` | `qd == 0` |
+| Kết quả | Loại các yêu cầu | Phản ứng với backlog | Tránh các lần đình trệ do cấp phát một phần |
 
 ## Simulator constants
 type: defaults
 from: phases/17-infrastructure-and-production/03-gpu-autoscaling-kubernetes/code/main.py, phases/17-infrastructure-and-production/11-multi-region-kv-locality/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
 | `NODE_PROVISION_SEC` | 50 | Karpenter ~45-60s |
-| `CLUSTER_AUTOSCALER_SEC` | 110 | Slower comparison |
-| `MODEL_LOAD_SEC` | 45 | 70B weights plus engine init |
-| `HPA_TICK_SEC` | 15 | Control loop interval |
-| `TARGET_GPU_UTIL` | 70 | Duty-cycle target |
-| `MAX_REPLICAS` | 16 | Replica ceiling |
-| `CACHE_HIT_MS` | 80 | TTFT with prefix resident |
-| `CACHE_MISS_MS` | 800 | TTFT on cold prefill |
+| `CLUSTER_AUTOSCALER_SEC` | 110 | Đối chiếu chậm hơn |
+| `MODEL_LOAD_SEC` | 45 | Các trọng số 70B cộng khởi tạo engine |
+| `HPA_TICK_SEC` | 15 | Khoảng thời gian vòng lặp điều khiển |
+| `TARGET_GPU_UTIL` | 70 | Mục tiêu duty-cycle |
+| `MAX_REPLICAS` | 16 | Trần replica |
+| `CACHE_HIT_MS` | 80 | TTFT với tiền tố thường trú |
+| `CACHE_MISS_MS` | 800 | TTFT trên prefill lạnh |
 
 ## Cache-aware routing
 type: flow
 from: phases/17-infrastructure-and-production/11-multi-region-kv-locality
 
-1. **Router**: hashes the prefix, for example the first 512 tokens.
-2. **Replicas**: publish KV-cache events as they allocate and evict blocks.
-3. **vLLM Router**: indexes `kv.cache.block_added` into prefix hash to replica.
-4. **Router**: sends the request to the replica with the match.
-5. **Router**: with no match, picks the least queue depth.
-6. **Global router**: adds RTT to the hit cost. It stays local when cost passes `CACHE_MISS_MS`.
-7. **Residency**: partition routers by residency boundary before cache.
+1. **Router**: băm tiền tố, ví dụ 512 token đầu tiên.
+2. **Các replica**: công bố các sự kiện KV-cache khi chúng cấp phát và trục xuất các block.
+3. **vLLM Router**: lập chỉ mục `kv.cache.block_added` thành hàm băm tiền tố tới replica.
+4. **Router**: gửi yêu cầu đến replica có khớp.
+5. **Router**: khi không có khớp, chọn độ sâu hàng đợi nhỏ nhất.
+6. **Router toàn cục**: thêm RTT vào chi phí trúng cache. Nó giữ cục bộ khi chi phí vượt `CACHE_MISS_MS`.
+7. **Lưu trú**: phân vùng các router theo ranh giới lưu trú trước cache.
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/17-infrastructure-and-production/03-gpu-autoscaling-kubernetes, phases/17-infrastructure-and-production/11-multi-region-kv-locality, phases/17-infrastructure-and-production/10-cold-start-mitigation
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| HPA never scales at 100% | Duty cycle hides 10 or 100 requests | Scale on queue depth or KV utilization |
-| Memory HPA never scales down | vLLM pre-allocates KV cache | Drop memory as a signal |
-| 7 of 8 pods wait and burn money | No gang scheduling | KAI Scheduler, all or nothing |
-| Running inference evicted | `WhenEmptyOrUnderutilized` | `WhenEmpty` plus `consolidateAfter: 1h` |
-| Request times out at 2 a.m. | Node provisioning took 3 minutes | Karpenter plus a warm pool |
-| Cache hit rate drops to 8% | Round-robin load balancer | Cache-aware router |
-| Replica refuses to start in DR | Tokenizer or quant config not synced | Back up the three-file DR manifest |
-| One HPA for prefill and decode | Two pod classes, two triggers | Per-role HPA on separate `Services` |
+| HPA không bao giờ scale ở 100% | Duty cycle che giấu 10 hoặc 100 yêu cầu | Scale theo độ sâu hàng đợi hoặc mức sử dụng KV |
+| HPA bộ nhớ không bao giờ giảm quy mô | vLLM cấp phát trước KV cache | Loại bộ nhớ khỏi các tín hiệu |
+| 7 trong 8 pod chờ và đốt tiền | Không có gang scheduling | KAI Scheduler, tất cả hoặc không có gì |
+| Suy luận đang chạy bị trục xuất | `WhenEmptyOrUnderutilized` | `WhenEmpty` cộng `consolidateAfter: 1h` |
+| Yêu cầu hết thời gian chờ lúc 2 giờ sáng | Cấp phát node mất 3 phút | Karpenter cộng một pool ấm |
+| Tỷ lệ trúng cache giảm xuống 8% | Bộ cân bằng tải round-robin | Router nhận biết cache |
+| Replica từ chối khởi động trong DR | Tokenizer hoặc cấu hình lượng tử hóa không được đồng bộ | Sao lưu manifest DR ba tệp |
+| Một HPA cho prefill và decode | Hai lớp pod, hai tác nhân kích hoạt | HPA theo vai trò trên các `Services` riêng biệt |
 
 ## Event storyboard project
 type: annotated-code
@@ -131,45 +131,45 @@ kubectl get events -A -o json  # export your own snapshot
 type: flow
 from: projects/kubernetes-event-storyboard/solution/main.go, projects/kubernetes-event-storyboard/solution/main.ts, projects/kubernetes-event-storyboard/stages
 
-1. **Parse**: `Parse([]byte)(Bundle,error)` checks `observedAt` and both items arrays.
-2. **Group**: `Group(Bundle)([]Row,error)` keeps max count per event UID, then sums.
-3. **Connect**: walks ownerReferences to `deployment.kubernetes.io/revision`.
-4. **Export**: `Export(Bundle)(Pack,error)` writes `schemaVersion` 1 with redactions.
-5. **parsePack**: `parsePack(text)` checks version, counts and time order.
-6. **timeline**: `timeline(pack)` returns escaped HTML with a Warning filter.
+1. **Phân tích**: `Parse([]byte)(Bundle,error)` kiểm tra `observedAt` và cả hai mảng items.
+2. **Nhóm**: `Group(Bundle)([]Row,error)` giữ số đếm lớn nhất theo từng UID sự kiện, rồi cộng tổng.
+3. **Kết nối**: lần theo ownerReferences đến `deployment.kubernetes.io/revision`.
+4. **Xuất**: `Export(Bundle)(Pack,error)` ghi `schemaVersion` 1 với các thông tin được che.
+5. **parsePack**: `parsePack(text)` kiểm tra phiên bản, các số đếm và thứ tự thời gian.
+6. **timeline**: `timeline(pack)` trả về HTML được escape với một bộ lọc Warning.
 
 ## Storyboard errors
 type: command-table
 from: projects/kubernetes-event-storyboard/solution/main.go, projects/kubernetes-event-storyboard/solution/main.ts
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `bundle exceeds one MiB` | Input is over 1<<20 bytes |
-| `trailing JSON` | Extra data after the bundle |
-| `observedAt must be RFC3339` | Bad capture timestamp |
-| `invalid occurrence range or count` | Last before first, or count below 1 |
-| `event UID changed identity` | UID reused for another object or reason |
-| `invalid or duplicate workload UID` | Empty or repeated workload UID |
-| `invalid context pack` | TypeScript rejects the Go pack |
+| `bundle exceeds one MiB` | Đầu vào trên 1<<20 byte |
+| `trailing JSON` | Dữ liệu thừa sau bundle |
+| `observedAt must be RFC3339` | Dấu thời gian chụp không hợp lệ |
+| `invalid occurrence range or count` | Cuối trước đầu, hoặc số đếm dưới 1 |
+| `event UID changed identity` | UID được dùng lại cho đối tượng hoặc lý do khác |
+| `invalid or duplicate workload UID` | UID workload rỗng hoặc lặp lại |
+| `invalid context pack` | TypeScript từ chối pack Go |
 
 ## Q&A
 type: qa
 from: phases/17-infrastructure-and-production/03-gpu-autoscaling-kubernetes, phases/17-infrastructure-and-production/11-multi-region-kv-locality, projects/kubernetes-event-storyboard/stages
 
-- **Karpenter or Cluster Autoscaler?** Karpenter is ~45-60s. Cluster Autoscaler is ~90-120s for GPU nodes.
-- **Which signal for prefill pods?** Queue depth. Decode pods scale on KV cache pressure.
-- **Route across regions?** Rarely. 440 ms round trip beats the 800 to 80 ms saving.
-- **What does round-robin cost?** Cache hit is ~80 ms, miss is ~800 ms. A 10x gap.
-- **Two snapshots with counts 2 and 4?** One series. The count is 4, not 6.
-- **Two revisions found?** The revision stays unknown. Never guess from names.
+- **Karpenter hay Cluster Autoscaler?** Karpenter là ~45-60s. Cluster Autoscaler là ~90-120s cho các node GPU.
+- **Tín hiệu nào cho các pod prefill?** Độ sâu hàng đợi. Các pod decode scale theo áp lực KV cache.
+- **Định tuyến giữa các vùng?** Hiếm khi. Khứ hồi 440 ms vượt khoản tiết kiệm từ 800 xuống 80 ms.
+- **Round-robin tốn gì?** Trúng cache là ~80 ms, trượt là ~800 ms. Một khoảng cách 10x.
+- **Hai snapshot với số đếm 2 và 4?** Một chuỗi. Số đếm là 4, không phải 6.
+- **Tìm thấy hai phiên bản?** Phiên bản vẫn không rõ. Không bao giờ đoán từ các tên.
 
 ## Tips
 type: tips
 from: phases/17-infrastructure-and-production/11-multi-region-kv-locality, phases/17-infrastructure-and-production/03-gpu-autoscaling-kubernetes, phases/17-infrastructure-and-production/10-cold-start-mitigation
 
-- Back up `tokenizer.json` or `tokenizer.model` with the weights.
-- Back up `quantize_config.json` and `vllm_config.yaml`.
-- Run a DR drill quarterly.
-- Run KAI as a secondary scheduler. Annotate workloads to use it.
-- Keep a tensor-parallel workload on one NVLink domain.
-- Give `min_workers=1-2` to live chat and voice paths only.
+- Sao lưu `tokenizer.json` hoặc `tokenizer.model` cùng các trọng số.
+- Sao lưu `quantize_config.json` và `vllm_config.yaml`.
+- Chạy một cuộc diễn tập DR hằng quý.
+- Chạy KAI làm một scheduler thứ cấp. Chú thích các workload để dùng nó.
+- Giữ một workload song song tensor trên một miền NVLink.
+- Chỉ cấp `min_workers=1-2` cho các đường trò chuyện trực tiếp và giọng nói.
