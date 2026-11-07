@@ -2,7 +2,7 @@
 id: attention-variants
 title: Attention Variants Compared
 code: AV
-subtitle: Full, sliding window, strided, BigBird, differential and native sparse attention. Cost, KV cache, code, fixes.
+subtitle: Attention đầy đủ, cửa sổ trượt, bước nhảy, BigBird, vi sai và thưa nguyên bản. Chi phí, KV cache, mã, cách sửa.
 hue: 265
 sources: phases/07-transformers-deep-dive/12-kv-cache-flash-attention, phases/07-transformers-deep-dive/15-attention-variants, phases/10-llms-from-scratch/16-differential-attention-v2, phases/10-llms-from-scratch/17-native-sparse-attention
 source_hash: 2d7b00775e872f21
@@ -12,26 +12,26 @@ source_hash: 2d7b00775e872f21
 type: comparison
 from: phases/07-transformers-deep-dive/15-attention-variants/docs/en.md
 
-| Variant | Compute | KV cache | Quality vs full |
+| Biến thể | Tính toán | KV cache | Chất lượng so với đầy đủ |
 |---|---|---|---|
-| Full attention | `O(N^2)` | `O(N)` per layer | baseline |
-| SWA, window 1024 | N times W | `O(W)` per layer | -0.1 ppl, good with global layers |
-| Local + strided sparse | N times sqrt N | mixed | similar to SWA |
-| BigBird, local + global + random | `O(N)` approx | mixed | matches full at 2× context |
-| Native Sparse (DeepSeek-V3.2) | N times active fraction | `O(N)` | within 0.05 ppl |
-| Differential | 2 times N squared | `O(2N)` | -5 to -10% ppl |
+| Attention đầy đủ | `O(N^2)` | `O(N)` mỗi lớp | mức cơ sở |
+| SWA, cửa sổ 1024 | N nhân W | `O(W)` mỗi lớp | -0.1 ppl, tốt với lớp toàn cục |
+| Thưa cục bộ + bước nhảy | N nhân căn N | hỗn hợp | tương tự SWA |
+| BigBird, cục bộ + toàn cục + ngẫu nhiên | `O(N)` xấp xỉ | hỗn hợp | ngang đầy đủ ở ngữ cảnh 2× |
+| Native Sparse (DeepSeek-V3.2) | N nhân tỷ lệ hoạt động | `O(N)` | trong 0.05 ppl |
+| Vi sai | 2 nhân N bình phương | `O(2N)` | -5 đến -10% ppl |
 
 ## Use X when
 type: tips
 from: phases/07-transformers-deep-dive/15-attention-variants/docs/en.md, phases/10-llms-from-scratch/16-differential-attention-v2/docs/en.md, phases/10-llms-from-scratch/17-native-sparse-attention/docs/en.md
 
-- **Full attention**: every layer up to ~16K context, or when retrieval quality is paramount.
-- **SWA + global mix**: long context above 32K. The 2026 default above 32K.
-- **Sparse block attention**: custom kernel, custom pattern. For retrieval and audio.
-- **Differential attention**: attention sinks hurt, as in long-context RAG and needle-in-haystack.
-- **DIFF from the start**: a new model that targets 64k-plus effective context.
-- **NSA**: pre-training or continued training that targets 64k-plus context.
-- **Not DIFF or NSA**: a pre-trained dense model, or context under 16k.
+- **Attention đầy đủ**: mọi lớp đến ngữ cảnh ~16K, hoặc khi chất lượng truy xuất là tối quan trọng.
+- **Pha trộn SWA + toàn cục**: ngữ cảnh dài trên 32K. Mặc định năm 2026 trên 32K.
+- **Attention khối thưa**: kernel tùy chỉnh, mẫu tùy chỉnh. Cho truy xuất và âm thanh.
+- **Attention vi sai**: attention sink gây hại, như trong RAG ngữ cảnh dài và needle-in-haystack.
+- **DIFF từ đầu**: mô hình mới nhắm ngữ cảnh hiệu dụng 64k trở lên.
+- **NSA**: pre-training hoặc huấn luyện tiếp nhắm ngữ cảnh 64k trở lên.
+- **Không DIFF hoặc NSA**: mô hình dense pretrained, hoặc ngữ cảnh dưới 16k.
 
 ## Mask builders
 type: annotated-code
@@ -94,78 +94,78 @@ edge | win | gate | out_win
 type: flow
 from: phases/07-transformers-deep-dive/12-kv-cache-flash-attention/docs/en.md, phases/07-transformers-deep-dive/12-kv-cache-flash-attention/code/main.py
 
-1. **Outer loop**: load one Q tile, about 128 × 128, into SRAM.
-2. **Inner loop**: load each K tile and V tile into SRAM.
-3. **SRAM**: compute `S_tile = Q_tile @ K_tile^T`.
-4. **SRAM**: keep a running `(max, sum)` across tiles.
-5. **SRAM**: rescale the old output by `exp_old` and add the new block.
-6. **HBM**: write `O_tile` to HBM. One HBM trip per tile.
-7. **Result**: bit-identical to standard attention, memory O(N) not O(N^2).
+1. **Vòng lặp ngoài**: tải một ô Q, khoảng 128 × 128, vào SRAM.
+2. **Vòng lặp trong**: tải từng ô K và ô V vào SRAM.
+3. **SRAM**: tính `S_tile = Q_tile @ K_tile^T`.
+4. **SRAM**: giữ `(max, sum)` lũy tiến qua các ô.
+5. **SRAM**: điều chỉnh đầu ra cũ theo `exp_old` và thêm khối mới.
+6. **HBM**: ghi `O_tile` vào HBM. Một lượt HBM mỗi ô.
+7. **Kết quả**: giống từng bit với attention tiêu chuẩn, bộ nhớ O(N) không phải O(N^2).
 
 ## Tasks in code
 type: task-table
 from: phases/07-transformers-deep-dive/15-attention-variants/code/main.py, phases/07-transformers-deep-dive/12-kv-cache-flash-attention/code/main.py, phases/10-llms-from-scratch/16-differential-attention-v2/code/main.py, phases/10-llms-from-scratch/17-native-sparse-attention/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| SWA causal mask | `swa_mask(n, window)` |
-| Local plus strided mask | `strided_mask(n, window, stride)` |
-| Count attended cells | `count_nonmasked(M)` |
-| KV cache bytes | `kv_cache_bytes(N, n_layers, n_heads_kv, d_head, dtype=2)` |
-| Flash style softmax | `tiled_softmax_dot(q, Ks, Vs, tile=4)` |
-| Signal to noise of a row | `snr(weights_row, signal_pos)` |
-| DIFF V1 and V2 params | `compute_param_diff(hidden=4096, n_heads=32, kv_heads=8)` |
-| NSA keys per query | `count_nsa(N, l, k, W)` |
+| Causal mask SWA | `swa_mask(n, window)` |
+| Mask cục bộ cộng bước nhảy | `strided_mask(n, window, stride)` |
+| Đếm ô được chú ý | `count_nonmasked(M)` |
+| Byte KV cache | `kv_cache_bytes(N, n_layers, n_heads_kv, d_head, dtype=2)` |
+| Softmax kiểu Flash | `tiled_softmax_dot(q, Ks, Vs, tile=4)` |
+| Tín hiệu trên nhiễu của hàng | `snr(weights_row, signal_pos)` |
+| Tham số DIFF V1 và V2 | `compute_param_diff(hidden=4096, n_heads=32, kv_heads=8)` |
+| Key NSA mỗi query | `count_nsa(N, l, k, W)` |
 
 ## Numbers to know
 type: defaults
 from: phases/07-transformers-deep-dive/12-kv-cache-flash-attention/docs/en.md, phases/07-transformers-deep-dive/15-attention-variants/docs/en.md, phases/07-transformers-deep-dive/15-attention-variants/code/main.py, phases/10-llms-from-scratch/16-differential-attention-v2/docs/en.md, phases/10-llms-from-scratch/17-native-sparse-attention/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Llama 3 70B KV per token per layer | 4096 bytes | 80 layers, 8 KV heads, fp16 |
-| Llama 3 70B KV, 32K context | 10 GiB | GQA with 8 KV heads |
-| Gemma 3 layer mix | 5:1 SWA:global | window=1024 |
-| SWA KV at 128K context | 128× | window 1024, last W tokens |
-| Gemma-3 mix KV | ~6x | vs pure full attention |
-| DIFF `lambda_init` | 0.8 | learned per head |
-| NSA window `W` | 512 | `l = 64, k = 16` at 64k, 25x |
-| NSA at 128k | 3536 keys | 36x reduction |
+| Llama 3 70B KV mỗi token mỗi lớp | 4096 byte | 80 lớp, 8 head KV, fp16 |
+| Llama 3 70B KV, ngữ cảnh 32K | 10 GiB | GQA với 8 head KV |
+| Pha trộn lớp Gemma 3 | 5:1 SWA:toàn cục | window=1024 |
+| KV SWA ở ngữ cảnh 128K | 128× | cửa sổ 1024, W token cuối |
+| KV pha trộn Gemma-3 | ~6x | so với attention đầy đủ thuần |
+| DIFF `lambda_init` | 0.8 | được học trên mỗi head |
+| Cửa sổ NSA `W` | 512 | `l = 64, k = 16` tại 64k, 25x |
+| NSA ở 128k | 3536 key | giảm 36x |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/07-transformers-deep-dive/15-attention-variants/docs/en.md, phases/10-llms-from-scratch/16-differential-attention-v2/docs/en.md, phases/10-llms-from-scratch/17-native-sparse-attention/docs/en.md, phases/07-transformers-deep-dive/12-kv-cache-flash-attention/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| SWA model fails long-range retrieval | No global layers | Interleave full layers, 5:1 |
-| Weight bleeds to token 0 | Attention sink from softmax | Differential attention |
-| Lost in the middle past 32k | Softmax noise floor grows with N | DIFF from the start, or LoRA on Q |
-| DIFF V1 decode slower than baseline | Value cache loaded twice | DIFF V2 |
-| Late training unstable at 70B-plus | V1 per-head RMSNorm | V2 removes it |
-| NSA on a dense pre-trained model | No retrofit | Continued training |
-| No NSA gain under 16k | Three-branch overhead | Full attention |
-| Inference-time sparsity gives small speedup | Model never routed through it | Natively trained sparsity |
+| Mô hình SWA thất bại truy xuất tầm xa | Không lớp toàn cục | Xen kẽ lớp đầy đủ, 5:1 |
+| Trọng số tràn sang token 0 | Attention sink từ softmax | Attention vi sai |
+| Lạc ở giữa sau 32k | Sàn nhiễu softmax tăng theo N | DIFF từ đầu, hoặc LoRA trên Q |
+| Decode DIFF V1 chậm hơn mức cơ sở | Cache value tải hai lần | DIFF V2 |
+| Huấn luyện cuối không ổn định ở 70B trở lên | RMSNorm mỗi head V1 | V2 bỏ nó |
+| NSA trên mô hình dense pretrained | Không thể lắp thêm | Huấn luyện tiếp |
+| Không lợi ích NSA dưới 16k | Chi phí phụ ba nhánh | Attention đầy đủ |
+| Độ thưa lúc suy luận cho tăng tốc nhỏ | Mô hình chưa bao giờ định tuyến qua nó | Độ thưa được huấn luyện nguyên bản |
 
 ## Q&A
 type: qa
 from: phases/07-transformers-deep-dive/15-attention-variants/docs/en.md, phases/10-llms-from-scratch/16-differential-attention-v2/docs/en.md, phases/10-llms-from-scratch/17-native-sparse-attention/docs/en.md, phases/07-transformers-deep-dive/12-kv-cache-flash-attention/docs/en.md
 
-- **Does Flash Attention cut compute?** No. It hides the activation memory. Every token still attends to every token.
-- **Why is NSA trainable?** Gradients flow through the compressed-branch scores. `top_k` only picks blocks to load.
-- **Why does DIFF help more at 128k?** The noise floor grows with context. At 4k it is small.
-- **Is DIFF V2 GQA compatible?** Yes. V2 adds Q heads, not KV heads.
-- **NSA keys at 1024 tokens, l 32, k 4, w 128?** 32 + 128 + 128 = 288 keys, 3.5x fewer.
+- **Flash Attention có cắt tính toán không?** Không. Nó giấu bộ nhớ activation. Mọi token vẫn chú ý đến mọi token.
+- **Tại sao NSA huấn luyện được?** Gradient chảy qua điểm số nhánh nén. `top_k` chỉ chọn khối để tải.
+- **Tại sao DIFF giúp nhiều hơn ở 128k?** Sàn nhiễu tăng theo ngữ cảnh. Ở 4k nó nhỏ.
+- **DIFF V2 có tương thích GQA không?** Có. V2 thêm head Q, không phải head KV.
+- **Key NSA ở 1024 token, l 32, k 4, w 128?** 32 + 128 + 128 = 288 key, ít hơn 3.5x.
 
 ## Glossary
 type: glossary
 span: 2
 from: phases/07-transformers-deep-dive/15-attention-variants/docs/en.md, phases/07-transformers-deep-dive/12-kv-cache-flash-attention/docs/en.md, phases/10-llms-from-scratch/17-native-sparse-attention/docs/en.md
 
-- **SWA**: sliding window attention. Each query attends to its last W tokens.
-- **Receptive field**: an L-layer SWA stack with window W sees up to L × W tokens.
-- **Attention sink**: rows sum to 1, so uninformative queries put weight on position 0.
-- **NSA**: Native Sparse Attention. Learned block sparsity, zero blocks skipped in the kernel.
-- **DSA**: Deepseek Sparse Attention, the successor of NSA.
-- **HBM**: High Bandwidth Memory. About 3 TB/s on H100.
-- **SRAM**: per-SM on-chip memory. About 30 TB/s.
+- **SWA**: sliding window attention. Mỗi query chú ý đến W token cuối của nó.
+- **Trường tiếp nhận**: chồng SWA L lớp với cửa sổ W thấy đến L × W token.
+- **Attention sink**: các hàng có tổng bằng 1, nên query không có thông tin đặt trọng số lên vị trí 0.
+- **NSA**: Native Sparse Attention. Độ thưa khối được học, các khối bằng không được bỏ qua trong kernel.
+- **DSA**: Deepseek Sparse Attention, kế nhiệm của NSA.
+- **HBM**: High Bandwidth Memory. Khoảng 3 TB/s trên H100.
+- **SRAM**: bộ nhớ trên chip theo SM. Khoảng 30 TB/s.

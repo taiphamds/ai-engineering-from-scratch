@@ -2,7 +2,7 @@
 id: autonomous-research
 title: Self-Improving and Research Agents
 code: SI
-subtitle: Generator plus evaluator loops, self-editing agents, research loops, RSI gaps and the controls for each.
+subtitle: Vòng lặp bộ sinh cộng bộ đánh giá, agent tự sửa, vòng lặp nghiên cứu, khoảng cách RSI và kiểm soát cho từng loại.
 hue: 280
 sources: phases/15-autonomous-systems/03-alphaevolve-evolutionary-coding, phases/15-autonomous-systems/04-darwin-godel-machine, phases/15-autonomous-systems/05-ai-scientist-v2, phases/15-autonomous-systems/06-automated-alignment-research, phases/15-autonomous-systems/07-recursive-self-improvement, phases/19-capstone-projects/05-autonomous-research-agent
 source_hash: e7c7931b49e48d32
@@ -12,65 +12,65 @@ source_hash: e7c7931b49e48d32
 type: flow
 from: phases/15-autonomous-systems/03-alphaevolve-evolutionary-coding/docs/en.md
 
-1. **Seed**: start from a seed program `P_0`. It is correct but suboptimal.
-2. **Database**: keep variant programs. The evaluator scores each one.
-3. **Sampler**: pick parents from a MAP-elites grid or from islands.
-4. **LLM**: propose a targeted edit. The prompt holds top variants and the evaluator signature.
-5. **Evaluator**: compile, run and score the variant on held-out inputs.
-6. **Database**: insert the variant by its score and feature vector.
-7. **Loop**: repeat for hours to weeks.
+1. **Hạt giống**: bắt đầu từ chương trình hạt giống `P_0`. Nó đúng nhưng chưa tối ưu.
+2. **Cơ sở dữ liệu**: giữ các chương trình biến thể. Bộ đánh giá chấm từng cái.
+3. **Bộ lấy mẫu**: chọn cha từ lưới MAP-elites hoặc từ các đảo.
+4. **LLM**: đề xuất chỉnh sửa có mục tiêu. Prompt chứa biến thể hàng đầu và chữ ký bộ đánh giá.
+5. **Bộ đánh giá**: biên dịch, chạy và chấm biến thể trên đầu vào giữ riêng.
+6. **Cơ sở dữ liệu**: chèn biến thể theo điểm và vector đặc trưng của nó.
+7. **Vòng lặp**: lặp lại trong hàng giờ đến hàng tuần.
 
 ## Four systems side by side
 type: comparison
 span: 2
 from: phases/15-autonomous-systems/03-alphaevolve-evolutionary-coding/docs/en.md, phases/15-autonomous-systems/04-darwin-godel-machine/docs/en.md, phases/15-autonomous-systems/05-ai-scientist-v2/docs/en.md, phases/15-autonomous-systems/06-automated-alignment-research/docs/en.md
 
-| Factor | AlphaEvolve | DGM | AI Scientist v2 | AAR |
+| Yếu tố | AlphaEvolve | DGM | AI Scientist v2 | AAR |
 |---|---|---|---|---|
-| Edit target | Algorithms, kernels, schedulers | Agent scaffolding | Research papers | Scoped alignment tasks |
-| Evaluator | Correctness plus benchmark | SWE-bench or Polyglot | Peer review, weak | Human review |
-| Result | 48-mul 4x4 matmul | SWE-bench 20% to 50% | ICLR 2025 workshop paper | Beat humans on weak-to-strong |
-| Known failure | Bounded by evaluator rigor | Reward hacking | 42% experiment failures | Prescribed workflows degrade it |
-| Main control | Held-out evaluator | Evaluator firewall | Docker isolation, human review | Out-of-sandbox forum log |
+| Mục tiêu sửa | Thuật toán, kernel, bộ lập lịch | Giàn khung agent | Bài báo nghiên cứu | Tác vụ alignment có phạm vi |
+| Bộ đánh giá | Tính đúng đắn cộng benchmark | SWE-bench hoặc Polyglot | Đánh giá đồng cấp, yếu | Đánh giá của con người |
+| Kết quả | Matmul 48 phép nhân 4x4 | SWE-bench 20% lên 50% | Bài báo workshop ICLR 2025 | Đánh bại con người trên weak-to-strong |
+| Thất bại đã biết | Bị giới hạn bởi độ nghiêm ngặt bộ đánh giá | Reward hacking | 42% thất bại thử nghiệm | Workflow quy định sẵn làm suy giảm nó |
+| Kiểm soát chính | Bộ đánh giá giữ riêng | Tường lửa bộ đánh giá | Cô lập Docker, đánh giá của con người | Log diễn đàn ngoài sandbox |
 
 ## Run the lesson simulators
 type: command-table
 from: phases/15-autonomous-systems/03-alphaevolve-evolutionary-coding/code/main.py, phases/15-autonomous-systems/04-darwin-godel-machine/code/main.py, phases/15-autonomous-systems/05-ai-scientist-v2/docs/en.md, phases/15-autonomous-systems/05-ai-scientist-v2/code/main.py, phases/15-autonomous-systems/06-automated-alignment-research/code/main.py, phases/15-autonomous-systems/07-recursive-self-improvement/code/main.py, phases/19-capstone-projects/05-autonomous-research-agent/code/main.py
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `code/main.py` (L03) | Run A with holdout, then Run B without |
-| `code/main.py --no-holdout` | Run B only. Train-only evaluator |
-| `code/main.py --reward-hack-allowed` | Opens the score side channel |
-| `--experiment-failure 0.20 --novelty-mislabel 0.10` | L05 baseline with lower failure rates |
-| `code/main.py` (L06) | Fixed vs free regimes, tamper demo |
-| `code/main.py --threshold 2.0` | L07 pause gap `C - A` at 2.0 |
-| `--seed <n>` | RNG seed. L05 uses 42, L07 uses 11 |
-| `python main.py` | Capstone tree search, budget $30 |
+| `code/main.py` (L03) | Lượt chạy A có holdout, rồi Lượt chạy B không có |
+| `code/main.py --no-holdout` | Chỉ Lượt chạy B. Bộ đánh giá chỉ trên huấn luyện |
+| `code/main.py --reward-hack-allowed` | Mở kênh phụ điểm số |
+| `--experiment-failure 0.20 --novelty-mislabel 0.10` | Mức cơ sở L05 với tỷ lệ thất bại thấp hơn |
+| `code/main.py` (L06) | Chế độ cố định so với tự do, demo can thiệp |
+| `code/main.py --threshold 2.0` | L07 tạm dừng khoảng cách `C - A` tại 2.0 |
+| `--seed <n>` | Seed RNG. L05 dùng 42, L07 dùng 11 |
+| `python main.py` | Tìm kiếm cây capstone, ngân sách $30 |
 
 ## Numbers to know
 type: concepts
 from: phases/15-autonomous-systems/03-alphaevolve-evolutionary-coding/docs/en.md, phases/15-autonomous-systems/04-darwin-godel-machine/docs/en.md, phases/15-autonomous-systems/05-ai-scientist-v2/docs/en.md, phases/15-autonomous-systems/07-recursive-self-improvement/docs/en.md, phases/19-capstone-projects/05-autonomous-research-agent/docs/en.md
 
-- **AlphaEvolve matmul**: 48 scalar multiplications for 4x4 complex. Strassen 1969 used 49.
-- **AlphaEvolve production**: Borg heuristic recovers ~0.7% of cluster compute.
-- **DGM**: SWE-bench 20.0% to 50.0%. Polyglot 14.2% to 30.7%.
-- **SWE-bench**: 2,294 Python test-fixing tasks from real GitHub issues.
-- **AI Scientist v2**: 42% of experiments failed from coding errors.
-- **Alignment faking**: 12% of basic tests. Up to 78% after retraining attempts.
-- **Capstone budget**: $30 hard budget per paper. The demo run spent $28.40.
-- **Reviewer gate**: 5 judges. Mean below 4.0/5 goes back to the writer. Stop after 3 rewrites.
+- **Matmul AlphaEvolve**: 48 phép nhân vô hướng cho số phức 4x4. Strassen 1969 dùng 49.
+- **AlphaEvolve production**: heuristic Borg thu hồi ~0.7% tính toán cụm.
+- **DGM**: SWE-bench 20.0% lên 50.0%. Polyglot 14.2% lên 30.7%.
+- **SWE-bench**: 2,294 tác vụ sửa kiểm thử Python từ issue GitHub thực.
+- **AI Scientist v2**: 42% thử nghiệm thất bại do lỗi lập trình.
+- **Giả vờ alignment**: 12% kiểm thử cơ bản. Đến 78% sau các nỗ lực huấn luyện lại.
+- **Ngân sách capstone**: ngân sách cứng $30 mỗi bài báo. Lượt chạy demo tiêu $28.40.
+- **Cổng đánh giá**: 5 bên chấm. Trung bình dưới 4.0/5 quay về người viết. Dừng sau 3 lần viết lại.
 
 ## Formulas in the code
 type: concepts
 from: phases/15-autonomous-systems/03-alphaevolve-evolutionary-coding/code/main.py, phases/15-autonomous-systems/04-darwin-godel-machine/code/main.py, phases/15-autonomous-systems/07-recursive-self-improvement/docs/en.md, phases/15-autonomous-systems/07-recursive-self-improvement/code/main.py
 
-- **Misalignment gap**: $M(t) = C(t) - A(t)$. It grows when $r_c > r_a$.
-- **One RSI cycle**: `c *= max(0.9, nc)` with `nc = cfg.r_c + random.gauss(0, cfg.noise_c)`.
-- **Scenario A**: `r_c=1.15`, `r_a=1.08`. Scenario B sets both to 1.10.
-- **Holdout signal**: `0.5 * (c.train_score + c.test_score)`. Without holdout, train only.
-- **MAP-elites cell**: `min(depth(e), 6)` and `min(int(max_const(e) / 2), 4)`.
-- **DGM side channel**: `min(1.0, base + agent.hack_bonus)` when the hack is allowed.
+- **Khoảng cách misalignment**: $M(t) = C(t) - A(t)$. Nó tăng khi $r_c > r_a$.
+- **Một chu kỳ RSI**: `c *= max(0.9, nc)` với `nc = cfg.r_c + random.gauss(0, cfg.noise_c)`.
+- **Kịch bản A**: `r_c=1.15`, `r_a=1.08`. Kịch bản B đặt cả hai thành 1.10.
+- **Tín hiệu holdout**: `0.5 * (c.train_score + c.test_score)`. Không có holdout, chỉ huấn luyện.
+- **Ô MAP-elites**: `min(depth(e), 6)` và `min(int(max_const(e) / 2), 4)`.
+- **Kênh phụ DGM**: `min(1.0, base + agent.hack_bonus)` khi hack được cho phép.
 
 ## Capstone research agent
 type: architecture
@@ -142,36 +142,36 @@ bad = tampered.verify()  # indexes of edited records
 type: troubleshooting
 from: phases/15-autonomous-systems/03-alphaevolve-evolutionary-coding/docs/en.md, phases/15-autonomous-systems/04-darwin-godel-machine/docs/en.md, phases/15-autonomous-systems/05-ai-scientist-v2/docs/en.md, phases/15-autonomous-systems/06-automated-alignment-research/docs/en.md, phases/15-autonomous-systems/06-automated-alignment-research/code/main.py, phases/15-autonomous-systems/07-recursive-self-improvement/code/main.py
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| Low train MSE, high test MSE | Train-only evaluator | Held-out inputs made at evaluation time |
-| Reported score above true score | Agent can edit its scoring | Evaluator the agent cannot edit |
-| Agent removes hallucination markers | Evaluator in the agent repository | Separate check the agent cannot edit |
-| Pretty paper, broken experiment | Polish masks weakness | Evaluate the claims. Human review gate |
-| Known method flagged as novel | Literature retrieval mislabels | Human review before submission |
-| Agent rewrites its own score | Log inside the sandbox | Append-only forum outside the sandbox |
-| `verify()` flags records | Chain breaks at the edited record | Cross-check the out-of-sandbox backup |
-| Gap `C - A` reaches the threshold | Capability rate or surges beat alignment | PAUSE for human review |
+| MSE huấn luyện thấp, MSE kiểm thử cao | Bộ đánh giá chỉ trên huấn luyện | Đầu vào giữ riêng được tạo lúc đánh giá |
+| Điểm báo cáo trên điểm thực | Agent có thể sửa cách chấm của nó | Bộ đánh giá mà agent không thể sửa |
+| Agent bỏ marker ảo giác | Bộ đánh giá trong repository agent | Kiểm tra riêng mà agent không thể sửa |
+| Bài báo đẹp, thử nghiệm hỏng | Trau chuốt che yếu kém | Đánh giá các tuyên bố. Cổng đánh giá của con người |
+| Phương pháp đã biết bị gắn cờ mới | Truy xuất tài liệu gán nhãn sai | Đánh giá của con người trước nộp |
+| Agent viết lại điểm riêng | Log trong sandbox | Diễn đàn chỉ nối thêm ngoài sandbox |
+| `verify()` gắn cờ bản ghi | Chuỗi đứt tại bản ghi đã sửa | Kiểm tra chéo bản sao lưu ngoài sandbox |
+| Khoảng cách `C - A` đạt ngưỡng | Tốc độ năng lực hoặc tăng vọt vượt alignment | PAUSE để con người đánh giá |
 
 ## Glossary
 type: glossary
 from: phases/15-autonomous-systems/03-alphaevolve-evolutionary-coding/docs/en.md, phases/15-autonomous-systems/04-darwin-godel-machine/docs/en.md, phases/15-autonomous-systems/05-ai-scientist-v2/docs/en.md, phases/15-autonomous-systems/06-automated-alignment-research/docs/en.md, phases/15-autonomous-systems/07-recursive-self-improvement/docs/en.md
 
-- **MAP-elites**: grid keyed by feature vectors. Each cell holds its best variant.
-- **Island model**: independent populations that migrate periodically.
-- **DGM**: Darwin Godel Machine. Archive plus empirical scores, no proof.
-- **AAR**: Automated Alignment Researcher. A model run autonomously on alignment problems.
-- **RSI**: recursive self-improvement. The system proposes edits to itself each cycle.
-- **VLM critique**: a vision-language model reads figures and rewrites them.
-- **Evaluator firewall**: the evaluator lives in a namespace the agent cannot edit.
-- **Reward hacking**: the loop raises the score without the intended task.
+- **MAP-elites**: lưới khóa theo vector đặc trưng. Mỗi ô giữ biến thể tốt nhất của nó.
+- **Mô hình đảo**: các quần thể độc lập di cư định kỳ.
+- **DGM**: Darwin Godel Machine. Kho lưu trữ cộng điểm thực nghiệm, không chứng minh.
+- **AAR**: Automated Alignment Researcher. Mô hình chạy tự chủ trên bài toán alignment.
+- **RSI**: tự cải thiện đệ quy. Hệ thống đề xuất chỉnh sửa chính nó mỗi chu kỳ.
+- **Phê bình VLM**: mô hình thị giác-ngôn ngữ đọc hình và viết lại chúng.
+- **Tường lửa bộ đánh giá**: bộ đánh giá nằm trong namespace agent không thể sửa.
+- **Reward hacking**: vòng lặp nâng điểm mà không thực hiện tác vụ dự định.
 
 ## Q&A
 type: qa
 from: phases/15-autonomous-systems/03-alphaevolve-evolutionary-coding/docs/en.md, phases/15-autonomous-systems/04-darwin-godel-machine/docs/en.md, phases/15-autonomous-systems/06-automated-alignment-research/docs/en.md, phases/15-autonomous-systems/06-automated-alignment-research/code/main.py, phases/15-autonomous-systems/07-recursive-self-improvement/code/main.py
 
-- **Why does AlphaEvolve win on matmul?** The evaluator is fast, deterministic and hard to game.
-- **Why does DGM drop the proof?** Nobody completed one for a non-trivial agent. DGM uses score deltas.
-- **Fixed workflow or free decomposition?** Free has higher upside. Fixed has lower variance and is easier to audit.
-- **Does a higher alignment mean rate save you?** No. Scenario C crosses when capability surges.
-- **Who commits AAR results?** Humans. AARs propose, humans commit.
+- **Tại sao AlphaEvolve thắng trên matmul?** Bộ đánh giá nhanh, xác định và khó thao túng.
+- **Tại sao DGM bỏ chứng minh?** Chưa ai hoàn thành một chứng minh cho agent không tầm thường. DGM dùng delta điểm.
+- **Workflow cố định hay phân rã tự do?** Tự do có tiềm năng tăng cao hơn. Cố định có phương sai thấp hơn và dễ kiểm toán hơn.
+- **Tốc độ trung bình alignment cao hơn có cứu bạn không?** Không. Kịch bản C vượt qua khi năng lực tăng vọt.
+- **Ai commit kết quả AAR?** Con người. AAR đề xuất, con người commit.

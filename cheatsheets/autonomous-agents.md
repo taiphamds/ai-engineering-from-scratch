@@ -2,7 +2,7 @@
 id: autonomous-agents
 title: Autonomous Agents and Permissions
 code: AA
-subtitle: Run an agent unattended with limits. Permission modes, budgets, kill switches, durable execution, approvals, rollback.
+subtitle: Chạy agent không giám sát với giới hạn. Chế độ quyền, ngân sách, công tắc dừng, thực thi bền vững, phê duyệt, rollback.
 hue: 330
 sources: phases/15-autonomous-systems/01-long-horizon-agents, phases/15-autonomous-systems/08-bounded-self-improvement, phases/15-autonomous-systems/10-claude-code-permission-modes, phases/15-autonomous-systems/12-durable-execution, phases/15-autonomous-systems/13-cost-governors, phases/15-autonomous-systems/14-kill-switches-canaries, phases/15-autonomous-systems/15-propose-then-commit, phases/15-autonomous-systems/16-checkpoints-rollback
 source_hash: 103b764609d13d4e
@@ -12,16 +12,16 @@ source_hash: 103b764609d13d4e
 type: task-table
 from: phases/15-autonomous-systems/10-claude-code-permission-modes/docs/en.md, phases/15-autonomous-systems/13-cost-governors/docs/en.md, phases/15-autonomous-systems/14-kill-switches-canaries/docs/en.md, phases/15-autonomous-systems/14-kill-switches-canaries/code/main.py, phases/15-autonomous-systems/12-durable-execution/code/main.py, phases/15-autonomous-systems/15-propose-then-commit/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Review a plan first | permission mode `plan` |
-| Auto-approve file edits only | permission mode `acceptEdits` |
-| Cap spend and loop turns | `max_budget_usd`, `max_turns` |
-| Limit the tool set | `allowed_tools` / `disallowed_tools` |
-| Kill the agent container | `kubectl delete pod` |
-| Trip on repeated calls | `CircuitBreaker(threshold=5)` |
-| Replay after a crash | `workflow(EventLog(<path>), <query>)` |
-| Make an approval retry-safe | `k = p.key()` |
+| Đánh giá kế hoạch trước | chế độ quyền `plan` |
+| Chỉ tự động duyệt sửa file | chế độ quyền `acceptEdits` |
+| Giới hạn chi tiêu và lượt vòng lặp | `max_budget_usd`, `max_turns` |
+| Giới hạn tập công cụ | `allowed_tools` / `disallowed_tools` |
+| Dừng container agent | `kubectl delete pod` |
+| Kích hoạt ngắt khi lời gọi lặp | `CircuitBreaker(threshold=5)` |
+| Phát lại sau crash | `workflow(EventLog(<path>), <query>)` |
+| Làm phê duyệt an toàn khi thử lại | `k = p.key()` |
 
 ## Control layers
 type: architecture
@@ -49,13 +49,13 @@ edge | prop | log | persist
 type: flow
 from: phases/15-autonomous-systems/15-propose-then-commit/docs/en.md, phases/15-autonomous-systems/15-propose-then-commit/code/main.py, phases/15-autonomous-systems/16-checkpoints-rollback/docs/en.md, phases/15-autonomous-systems/16-checkpoints-rollback/code/main.py
 
-1. **Propose**: Store intent, lineage, blast radius, rollback. Status `waiting`.
-2. **Surface**: A person reviews the metadata, not the agent.
-3. **Approve**: `checklist_approve` needs all three checks. Status `approved`.
-4. **Precondition**: State still matches the approval. Else `aborted-precondition`.
-5. **Commit**: Persist the intent first, then run the side effect.
-6. **Verify**: Re-read the target. A failure runs the rollback.
-7. **Retry**: A terminal status returns the stored result. No second run.
+1. **Đề xuất**: Lưu ý định, dòng dõi, bán kính ảnh hưởng, rollback. Trạng thái `waiting`.
+2. **Đưa ra**: Con người đánh giá metadata, không phải agent.
+3. **Phê duyệt**: `checklist_approve` cần cả ba kiểm tra. Trạng thái `approved`.
+4. **Tiền điều kiện**: Trạng thái vẫn khớp phê duyệt. Nếu không `aborted-precondition`.
+5. **Commit**: Lưu bền vững ý định trước, rồi chạy tác động phụ.
+6. **Xác minh**: Đọc lại mục tiêu. Thất bại chạy rollback.
+7. **Thử lại**: Trạng thái kết thúc trả về kết quả được lưu. Không chạy lần hai.
 
 ## Durable activity
 type: annotated-code
@@ -103,83 +103,83 @@ if not allowed:
 type: concepts
 from: phases/15-autonomous-systems/10-claude-code-permission-modes/docs/en.md
 
-- **`plan`**: User approves the plan. Each action is reviewed first.
-- **`default`**: "Manual". Prompts for shell, destructive and network actions.
-- **`acceptEdits`**: File writes auto-approve. Shell and network still prompt.
-- **`auto`**: A classifier model reviews each action. Blocks escalation.
-- **`dontAsk`**: Never prompts. Unapproved actions are denied.
-- **`bypassPermissions`**: Approves everything. Throwaway containers only.
+- **`plan`**: Người dùng duyệt kế hoạch. Mỗi hành động được đánh giá trước.
+- **`default`**: "Thủ công". Hỏi cho hành động shell, phá hủy và mạng.
+- **`acceptEdits`**: Ghi file được tự động duyệt. Shell và mạng vẫn hỏi.
+- **`auto`**: Mô hình phân loại đánh giá từng hành động. Chặn leo thang.
+- **`dontAsk`**: Không bao giờ hỏi. Hành động chưa được duyệt bị từ chối.
+- **`bypassPermissions`**: Duyệt mọi thứ. Chỉ container dùng rồi bỏ.
 
 ## Defaults in the simulators
 type: defaults
 from: phases/15-autonomous-systems/13-cost-governors/code/main.py, phases/15-autonomous-systems/14-kill-switches-canaries/code/main.py, phases/15-autonomous-systems/14-kill-switches-canaries/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `max_tokens_per_request` | 10_000 | Per-call completion cap |
-| `max_turns` | 200 | Loop iterations per session |
-| `max_budget_usd` | 50.0 | Session dollars, aborts on breach |
-| `velocity_usd_per_min` | 5.0 | Rolling spend rate cut-off |
-| `velocity_window_min` | 10.0 | Window for the rate |
-| `monthly_cap_usd` | 500.0 | Catches slow leaks late |
-| `threshold` | 5 | Identical calls that open the breaker |
-| Half-open probes | default 1 | 1 to 3 after the cool-down |
+| `max_tokens_per_request` | 10_000 | Giới hạn completion mỗi lời gọi |
+| `max_turns` | 200 | Số vòng lặp mỗi phiên |
+| `max_budget_usd` | 50.0 | Đô la mỗi phiên, hủy khi vượt |
+| `velocity_usd_per_min` | 5.0 | Ngưỡng cắt tốc độ chi tiêu trượt |
+| `velocity_window_min` | 10.0 | Cửa sổ cho tốc độ |
+| `monthly_cap_usd` | 500.0 | Bắt rò rỉ chậm muộn |
+| `threshold` | 5 | Lời gọi giống hệt làm mở breaker |
+| Probe half-open | mặc định 1 | 1 đến 3 sau thời gian chờ nguội |
 
 ## Which cap catches what
 type: concepts
 from: phases/15-autonomous-systems/13-cost-governors/docs/en.md, phases/15-autonomous-systems/14-kill-switches-canaries/docs/en.md
 
-- **Runaway loop**: Caught by the velocity limit.
-- **Slow leak**: About 2x expected work. Caught by the daily cap.
-- **Bad release**: New version uses 5x tokens. Caught by weekly or monthly cap.
-- **Legitimate surge**: Caught by the hour or day cap with a clear log.
-- **Slow adversarial drift**: Beats statistical detectors. Hard limits catch it.
-- **Composed safe actions**: No detector catches them.
+- **Vòng lặp mất kiểm soát**: Bị giới hạn tốc độ bắt.
+- **Rò rỉ chậm**: Khoảng 2x công việc dự kiến. Bị giới hạn ngày bắt.
+- **Bản phát hành lỗi**: Phiên bản mới dùng 5x token. Bị giới hạn tuần hoặc tháng bắt.
+- **Tăng vọt hợp lệ**: Bị giới hạn giờ hoặc ngày bắt với log rõ ràng.
+- **Trôi đối kháng chậm**: Vượt bộ phát hiện thống kê. Giới hạn cứng bắt nó.
+- **Hành động an toàn kết hợp**: Không bộ phát hiện nào bắt chúng.
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/15-autonomous-systems/12-durable-execution/docs/en.md, phases/15-autonomous-systems/13-cost-governors/docs/en.md, phases/15-autonomous-systems/14-kill-switches-canaries/docs/en.md, phases/15-autonomous-systems/15-propose-then-commit/docs/en.md, phases/15-autonomous-systems/16-checkpoints-rollback/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| Crash re-runs all tool calls | Naive `while True` loop | Activities plus an event log |
-| Replay diverges | Wall clock or random in workflow | Register it as a side effect |
-| Approved action runs twice | No idempotency key | One key per proposal |
-| Overdraft after resume | Idempotency check only | Add a precondition check |
-| "Committed" but no side effect | Status saved, action lost | Verify by re-read, then roll back |
-| Approvals with no real review | Plain Approve button | Challenge-and-response checklist |
-| Bill tripled after a new tool | No per-tool cap | Per-tool cap, daily-growth alert |
-| Agent turns off its canary | Detector in the agent's reach | Keep it where agent cannot write |
+| Crash chạy lại mọi lời gọi công cụ | Vòng lặp `while True` đơn giản | Activity cộng log sự kiện |
+| Phát lại phân kỳ | Đồng hồ thực hoặc ngẫu nhiên trong workflow | Đăng ký nó làm tác động phụ |
+| Hành động được duyệt chạy hai lần | Không khóa idempotency | Một khóa mỗi đề xuất |
+| Thấu chi sau tiếp tục | Chỉ kiểm tra idempotency | Thêm kiểm tra tiền điều kiện |
+| "Đã commit" nhưng không tác động phụ | Trạng thái được lưu, hành động mất | Xác minh bằng đọc lại, rồi rollback |
+| Phê duyệt không có đánh giá thực | Nút Approve đơn thuần | Checklist thách thức-và-phản hồi |
+| Hóa đơn tăng ba lần sau công cụ mới | Không giới hạn mỗi công cụ | Giới hạn mỗi công cụ, cảnh báo tăng trưởng hằng ngày |
+| Agent tắt canary của nó | Bộ phát hiện trong tầm agent | Giữ nó ở nơi agent không thể ghi |
 
 ## Glossary
 type: glossary
 from: phases/15-autonomous-systems/01-long-horizon-agents/docs/en.md, phases/15-autonomous-systems/12-durable-execution/docs/en.md, phases/15-autonomous-systems/13-cost-governors/docs/en.md, phases/15-autonomous-systems/15-propose-then-commit/docs/en.md, phases/15-autonomous-systems/16-checkpoints-rollback/docs/en.md
 
-- **HITL**: Human-in-the-loop. A person approves before the action.
-- **METR horizon**: Task length a model completes at 50% reliability.
-- **Denial of Wallet**: Agent loop that spends with no cap to stop it.
-- **thread_id**: Key that scopes durable state for one session.
-- **Lease**: Short claim that a worker runs a run. It expires on crash.
-- **Blast radius**: Scope of effect if the action goes wrong.
-- **SAGA**: Compensating transaction that neutralizes the original action.
+- **HITL**: Human-in-the-loop. Con người phê duyệt trước hành động.
+- **Chân trời METR**: Độ dài tác vụ mô hình hoàn thành với độ tin cậy 50%.
+- **Denial of Wallet**: Vòng lặp agent chi tiêu không có giới hạn để dừng nó.
+- **thread_id**: Khóa xác định phạm vi trạng thái bền vững cho một phiên.
+- **Lease**: Quyền nhận ngắn hạn để worker thực hiện lượt chạy. Nó hết hạn khi crash.
+- **Bán kính ảnh hưởng**: Phạm vi tác động nếu hành động sai.
+- **SAGA**: Giao dịch bù trừ trung hòa hành động gốc.
 
 ## Q&A
 type: qa
 from: phases/15-autonomous-systems/01-long-horizon-agents/docs/en.md, phases/15-autonomous-systems/13-cost-governors/docs/en.md, phases/15-autonomous-systems/12-durable-execution/docs/en.md, phases/15-autonomous-systems/16-checkpoints-rollback/docs/en.md, phases/15-autonomous-systems/10-claude-code-permission-modes/docs/en.md
 
-- **99% per step, 70 steps?** The agent still fails half the time.
-- **Why a stack of caps?** One monthly cap fires after the wallet is gone.
-- **Why persist every transition?** Replay lands anywhere and lease recovery is precise.
-- **When skip durable execution?** Short runs with no human input, or read-only work.
-- **What does `auto` miss?** Subtle injection and harmful sequences of safe actions.
+- **99% mỗi bước, 70 bước?** Agent vẫn thất bại nửa thời gian.
+- **Tại sao chồng giới hạn?** Một giới hạn tháng kích hoạt sau khi ví đã cạn.
+- **Tại sao lưu bền vững mọi chuyển tiếp?** Phát lại đáp xuống bất kỳ đâu và phục hồi lease chính xác.
+- **Khi nào bỏ thực thi bền vững?** Lượt chạy ngắn không có đầu vào con người, hoặc công việc chỉ đọc.
+- **`auto` bỏ sót gì?** Injection tinh vi và chuỗi gây hại gồm hành động an toàn.
 
 ## Tips
 type: tips
 from: phases/15-autonomous-systems/13-cost-governors/docs/en.md, phases/15-autonomous-systems/14-kill-switches-canaries/docs/en.md, phases/15-autonomous-systems/15-propose-then-commit/docs/en.md, phases/15-autonomous-systems/16-checkpoints-rollback/docs/en.md, phases/15-autonomous-systems/12-durable-execution/docs/en.md
 
-- Never run `auto` without `max_budget_usd`.
-- Check the kill switch on every consequential action.
-- Re-enable a kill switch only by an explicit human action.
-- Give every new tool its own cap and alert.
-- Always HITL for irreversible writes. Never for reads.
-- Rehearse each rollback end to end at least once.
+- Không bao giờ chạy `auto` mà không có `max_budget_usd`.
+- Kiểm tra công tắc dừng trên mọi hành động có hệ quả.
+- Chỉ bật lại công tắc dừng bằng hành động tường minh của con người.
+- Cho mỗi công cụ mới giới hạn và cảnh báo riêng.
+- Luôn HITL cho lần ghi không thể đảo ngược. Không bao giờ cho đọc.
+- Diễn tập từng rollback từ đầu đến cuối ít nhất một lần.

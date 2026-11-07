@@ -3,49 +3,49 @@
 Abbreviations: A = phases/07-transformers-deep-dive/15-attention-variants, K = phases/07-transformers-deep-dive/12-kv-cache-flash-attention, D = phases/10-llms-from-scratch/16-differential-attention-v2, N = phases/10-llms-from-scratch/17-native-sparse-attention. d = docs/en.md, c = code/main.py.
 
 ## Variants side by side (comparison, 6 rows)
-- Full attention, O(N^2), O(N) per layer, baseline: A/d:80
-- SWA window 1024, O(N W), O(W) per layer, -0.1 ppl good with global layers: A/d:81
-- Local + strided sparse, O(N sqrt N), mixed, similar to SWA: A/d:82
-- BigBird local + global + random, O(N) approx, mixed, matches full at 2× context: A/d:83
-- Native Sparse (DeepSeek-V3.2), O(N active fraction), O(N), within 0.05 ppl: A/d:84
-- Differential, O(2 N^2), O(2N), -5 to -10% ppl: A/d:85
+- Attention đầy đủ, O(N^2), O(N) mỗi lớp, mức cơ sở: A/d:80
+- SWA cửa sổ 1024, O(N W), O(W) mỗi lớp, -0.1 ppl tốt với lớp toàn cục: A/d:81
+- Thưa cục bộ + bước nhảy, O(N sqrt N), hỗn hợp, tương tự SWA: A/d:82
+- BigBird cục bộ + toàn cục + ngẫu nhiên, O(N) xấp xỉ, hỗn hợp, ngang đầy đủ tại ngữ cảnh 2×: A/d:83
+- Native Sparse (DeepSeek-V3.2), O(N tỷ lệ hoạt động), O(N), trong 0.05 ppl: A/d:84
+- Vi sai, O(2 N^2), O(2N), -5 đến -10% ppl: A/d:85
 
 ## Use X when (tips, 7)
-- Full attention up to ~16K or retrieval quality paramount: A/d:176
-- SWA + global mix above 32K, the 2026 default: A/d:177
-- Sparse block attention, custom kernel and pattern, retrieval and audio: A/d:178
-- Differential attention for sink contamination, long-context RAG, needle-in-haystack: A/d:179
-- DIFF from the start for 64k-plus effective context: D/d:159
-- NSA for pre-training or continued training at 64k-plus: N/d:145
-- Not DIFF or NSA for a pre-trained dense model or context under 16k: D/d:164-165, N/d:150-151
+- Attention đầy đủ đến ~16K hoặc chất lượng truy xuất tối quan trọng: A/d:176
+- Pha trộn SWA + toàn cục trên 32K, mặc định năm 2026: A/d:177
+- Attention khối thưa, kernel và mẫu tùy chỉnh, truy xuất và âm thanh: A/d:178
+- Attention vi sai cho nhiễm sink, RAG ngữ cảnh dài, needle-in-haystack: A/d:179
+- DIFF từ đầu cho ngữ cảnh hiệu dụng 64k trở lên: D/d:159
+- NSA cho pre-training hoặc huấn luyện tiếp ở 64k trở lên: N/d:145
+- Không DIFF hoặc NSA cho mô hình dense pretrained hoặc ngữ cảnh dưới 16k: D/d:164-165, N/d:150-151
 
 ## Mask builders (annotated-code, 12 lines)
-- swa_mask body, lo = max(0, i - window + 1), M[i][j] = 0.0: A/c:21-27
-- window >= n recovers full causal: A/d:116
-- strided_mask signature and stride loop: A/c:30, 36-37
-- every stride-th token back to the start: A/d:132
-- render calls with window=4 and window=2, stride=3: A/c:110-111
+- phần thân swa_mask, lo = max(0, i - window + 1), M[i][j] = 0.0: A/c:21-27
+- window >= n khôi phục nhân quả đầy đủ: A/d:116
+- chữ ký strided_mask và vòng lặp stride: A/c:30, 36-37
+- mỗi token thứ stride quay về đầu: A/d:132
+- các lời gọi render với window=4 và window=2, stride=3: A/c:110-111
 
 ## SWA with FlexAttention (annotated-code, 6 lines)
-- import, swa_pattern, create_block_mask, flex_attention lines: A/d:163-169
-- compiles to a custom Triton kernel: A/d:172
+- các dòng import, swa_pattern, create_block_mask, flex_attention: A/d:163-169
+- biên dịch thành kernel Triton tùy chỉnh: A/d:172
 
 ## NSA: three branches (architecture, 6 nodes, 7 edges)
-- Compressed branch, block means, N/l keys: N/d:31, N/c:44-56, N/d:63
-- Selected branch, top-k blocks, k*l keys: N/d:33, N/c:59-61, 148-149
-- Sliding window, last W tokens: N/d:35, N/c:75-79
-- KV cache fine-grained tokens loaded for selected blocks: N/c:64-72, N/d:49
-- Gate, sigmoid, 3 weights: N/c:82-85
-- Combination out_cmp, out_sel, out_win: N/d:40, N/c:111-113
+- Nhánh nén, trung bình khối, N/l key: N/d:31, N/c:44-56, N/d:63
+- Nhánh được chọn, top-k khối, k*l key: N/d:33, N/c:59-61, 148-149
+- Cửa sổ trượt, W token cuối: N/d:35, N/c:75-79
+- KV cache token hạt mịn được tải cho khối được chọn: N/c:64-72, N/d:49
+- Gate, sigmoid, 3 trọng số: N/c:82-85
+- Kết hợp out_cmp, out_sel, out_win: N/d:40, N/c:111-113
 
 ## Flash Attention tile loop (flow, 7 steps)
-1. load Q tile ~128 × 128 into SRAM: K/d:77-78
-2. load K_tile, V_tile into SRAM: K/d:79-80
+1. tải ô Q ~128 × 128 vào SRAM: K/d:77-78
+2. tải K_tile, V_tile vào SRAM: K/d:79-80
 3. S_tile = Q_tile @ K_tile^T: K/d:81
-4. running (max, sum) across tiles: K/d:82, 89
-5. rescale by exp_old and add the new block: K/c:50-54
-6. write O_tile to HBM, one HBM trip per tile: K/d:84, 87
-7. bit-identical, O(N^2) to O(N) memory: K/d:87, 89
+4. (max, sum) lũy tiến qua các ô: K/d:82, 89
+5. điều chỉnh theo exp_old và thêm khối mới: K/c:50-54
+6. ghi O_tile vào HBM, một lượt HBM mỗi ô: K/d:84, 87
+7. giống từng bit, bộ nhớ O(N^2) xuống O(N): K/d:87, 89
 
 ## Tasks in code (task-table, 8)
 - swa_mask(n, window): A/c:21
@@ -58,37 +58,37 @@ Abbreviations: A = phases/07-transformers-deep-dive/15-attention-variants, K = p
 - count_nsa(N, l, k, W): N/c:148
 
 ## Numbers to know (defaults, 8)
-- 4096 bytes per token per layer, 80 layers, 8 KV heads: K/d:45, 48
-- 10 GiB at 32K, GQA 8 KV heads: K/d:45, 49
-- Gemma 3 5:1 SWA:global, window=1024: A/d:46, 155
-- SWA KV drops 128× at 1024 window, 128K context: A/d:44
-- Gemma-3 mix ~6x vs pure full attention: A/c:152
-- lambda_init 0.8, learned per head: D/d:58
-- NSA W typically 512, l = 64, k = 16 at 64k, 25x: N/d:35, 69
-- NSA 3536 keys at 128k, 36x reduction: N/d:71
+- 4096 byte mỗi token mỗi lớp, 80 lớp, 8 head KV: K/d:45, 48
+- 10 GiB tại 32K, GQA 8 head KV: K/d:45, 49
+- Gemma 3 5:1 SWA:toàn cục, window=1024: A/d:46, 155
+- KV SWA giảm 128× tại cửa sổ 1024, ngữ cảnh 128K: A/d:44
+- Pha trộn Gemma-3 ~6x so với attention đầy đủ thuần: A/c:152
+- lambda_init 0.8, được học mỗi head: D/d:58
+- NSA W điển hình 512, l = 64, k = 16 tại 64k, 25x: N/d:35, 69
+- NSA 3536 key tại 128k, giảm 36x: N/d:71
 
 ## Troubleshooting (8)
-- SWA-only fails long-range retrieval, interleave full layers 5:1: A/d:46
-- weight bleeds to token 0, attention sink, differential attention: A/d:60-62, 201
-- lost in the middle past 32k, noise floor grows, DIFF from start or LoRA on Q: D/d:19-21, 159-160
-- DIFF V1 decode slower, value cache loaded twice, V2: D/d:23, 66-70
-- late training unstable at 70B-plus, V1 RMSNorm, V2 removes it: D/d:23, 74
-- NSA cannot retrofit without continued training: N/d:150
-- under 16k three-branch overhead dominates: N/d:151
-- inference-time sparsity recovers only a fraction, model never routed: N/d:21, 51
+- Chỉ SWA thất bại truy xuất tầm xa, xen kẽ lớp đầy đủ 5:1: A/d:46
+- trọng số tràn sang token 0, attention sink, attention vi sai: A/d:60-62, 201
+- lạc ở giữa sau 32k, sàn nhiễu tăng, DIFF từ đầu hoặc LoRA trên Q: D/d:19-21, 159-160
+- Decode DIFF V1 chậm hơn, cache value tải hai lần, V2: D/d:23, 66-70
+- huấn luyện cuối không ổn định ở 70B trở lên, V1 RMSNorm, V2 bỏ nó: D/d:23, 74
+- NSA không thể lắp thêm mà không huấn luyện tiếp: N/d:150
+- dưới 16k chi phí phụ ba nhánh chi phối: N/d:151
+- độ thưa lúc suy luận chỉ khôi phục một phần, mô hình chưa bao giờ định tuyến: N/d:21, 51
 
 ## Q&A (5)
-- Flash Attention hides activation memory, does not change arithmetic cost: A/d:12
-- NSA gradients flow through compressed-branch scores, top_k only picks blocks: N/d:49
-- DIFF noise floor grows with context, small at 4k: D/d:86
-- DIFF V2 increases Q heads, not KV heads, GQA yes: D/d:92
-- 32 + 128 + 128 = 288 keys, 3.5x fewer at l = 32, k = 4, w = 128: N/d:132
+- Flash Attention giấu bộ nhớ activation, không đổi chi phí số học: A/d:12
+- Gradient NSA chảy qua điểm số nhánh nén, top_k chỉ chọn khối: N/d:49
+- Sàn nhiễu DIFF tăng theo ngữ cảnh, nhỏ ở 4k: D/d:86
+- DIFF V2 tăng head Q, không phải head KV, GQA có: D/d:92
+- 32 + 128 + 128 = 288 key, ít hơn 3.5x tại l = 32, k = 4, w = 128: N/d:132
 
 ## Glossary (glossary, 7)
-- SWA, last W tokens: A/d:196
-- Receptive field L × W: A/d:197
-- Attention sink, rows sum to 1, position 0: A/d:201
-- NSA, learned block sparsity, skip zero blocks at kernel level: A/d:199
-- DSA, Deepseek Sparse Attention, successor: N/d:138, 183
-- HBM ~3 TB/s on H100: K/d:72, 220
-- SRAM per-SM, ~30 TB/s: K/d:72, 221
+- SWA, W token cuối: A/d:196
+- Trường tiếp nhận L × W: A/d:197
+- Attention sink, các hàng có tổng 1, vị trí 0: A/d:201
+- NSA, độ thưa khối được học, bỏ qua khối bằng không ở cấp kernel: A/d:199
+- DSA, Deepseek Sparse Attention, kế nhiệm: N/d:138, 183
+- HBM ~3 TB/s trên H100: K/d:72, 220
+- SRAM theo SM, ~30 TB/s: K/d:72, 221

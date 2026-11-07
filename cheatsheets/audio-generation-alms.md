@@ -2,7 +2,7 @@
 id: audio-generation-alms
 title: Music Generation and Audio-Language Models
 code: MG
-subtitle: Codec tokens, MusicGen, audio encoders and projectors, Thinker and Talker, TTFAB budgets and audio pitfalls.
+subtitle: Token codec, MusicGen, encoder và projector âm thanh, Thinker và Talker, ngân sách TTFAB và bẫy âm thanh.
 hue: 285
 sources: phases/06-speech-and-audio/09-music-generation, phases/06-speech-and-audio/10-audio-language-models, phases/08-generative-ai/11-audio-generation, phases/12-multimodal-ai/19-audio-language-whisper-to-af3, phases/12-multimodal-ai/20-omni-models-thinker-talker
 source_hash: 453110680f89bafa
@@ -30,24 +30,24 @@ edge | dec | out |
 type: concepts
 from: phases/08-generative-ai/11-audio-generation/docs/en.md, phases/06-speech-and-audio/09-music-generation/docs/en.md, phases/12-multimodal-ai/19-audio-language-whisper-to-af3/docs/en.md, phases/12-multimodal-ai/20-omni-models-thinker-talker/docs/en.md
 
-- **Codec rate**: 8 RVQ codebooks at 75 Hz give 600 tokens/sec.
-- **Stream floor**: at 75 tokens/second, generate ≥75 tokens/sec per user.
-- **Talker floor**: 50 Hz speech tokens need ≥50 tok/s from the Talker.
-- **Codebook**: 1024 or 2048 entries is typical.
-- **MusicGen codec**: EnCodec at 32 kHz with 4 codebooks.
-- **Log-Mel shape**: 30 s at 100 Hz frame rate gives (3000, 80).
-- **Round trip**: below 500ms, the user stops noticing the lag.
+- **Tốc độ codec**: 8 codebook RVQ ở 75 Hz cho 600 token/giây.
+- **Sàn stream**: ở 75 token/giây, sinh ≥75 token/giây mỗi người dùng.
+- **Sàn Talker**: token giọng nói 50 Hz cần ≥50 tok/s từ Talker.
+- **Codebook**: 1024 hoặc 2048 mục là điển hình.
+- **Codec MusicGen**: EnCodec ở 32 kHz với 4 codebook.
+- **Hình dạng Log-Mel**: 30 s ở tốc độ frame 100 Hz cho (3000, 80).
+- **Lượt đi về**: dưới 500ms, người dùng ngừng nhận thấy độ trễ.
 
 ## Two generator families
 type: concepts
 from: phases/08-generative-ai/11-audio-generation/docs/en.md, phases/06-speech-and-audio/09-music-generation/docs/en.md
 
-- **Token-autoregressive**: a decoder-only transformer over flattened RVQ tokens.
-- **Delayed parallel**: MusicGen emits K codebook streams with per-stream offsets.
-- **VALL-E**: speech tokens from a text prompt and a 3-second voice sample.
-- **Latent diffusion**: Stable Audio Open works on compressed audio. Good for loops.
-- **Flow matching**: Stable Audio 2.5 uses it on continuous audio latents.
-- **Trend**: flow matching wins for music. Token-AR dominates speech.
+- **Tự hồi quy token**: transformer chỉ decoder trên token RVQ làm phẳng.
+- **Song song trễ**: MusicGen phát K stream codebook với độ lệch theo stream.
+- **VALL-E**: token giọng nói từ prompt văn bản và mẫu giọng 3 giây.
+- **Latent diffusion**: Stable Audio Open hoạt động trên âm thanh nén. Tốt cho vòng lặp.
+- **Flow matching**: Stable Audio 2.5 dùng nó trên latent âm thanh liên tục.
+- **Xu hướng**: flow matching thắng cho âm nhạc. Token-AR chi phối giọng nói.
 
 ## MusicGen, melody and FAD
 type: annotated-code
@@ -72,12 +72,12 @@ fad.get_fad_score("generated_folder/", "reference_folder/")  # lower is better
 type: flow
 from: phases/06-speech-and-audio/10-audio-language-models/docs/en.md
 
-1. **Audio encoder**: Whisper encoder, BEATs, CLAP or WavLM makes features.
-2. **Projector**: a linear layer or MLP maps features into the LLM embedding space.
-3. **LLM**: a decoder reads interleaved text and audio tokens and writes text.
-4. **Stage 1**: freeze encoder and LLM. Train the projector on ASR or captioning data.
-5. **Stage 2**: full or LoRA fine-tune on instruction audio tasks.
-6. **Stage 3**: optional. Add a speech decoder for voice-in and voice-out.
+1. **Encoder âm thanh**: Whisper encoder, BEATs, CLAP hoặc WavLM tạo đặc trưng.
+2. **Projector**: lớp tuyến tính hoặc MLP ánh xạ đặc trưng vào không gian embedding LLM.
+3. **LLM**: decoder đọc token văn bản và âm thanh xen kẽ rồi viết văn bản.
+4. **Giai đoạn 1**: đóng băng encoder và LLM. Huấn luyện projector trên dữ liệu ASR hoặc tạo chú thích.
+5. **Giai đoạn 2**: fine-tune đầy đủ hoặc LoRA trên tác vụ âm thanh chỉ dẫn.
+6. **Giai đoạn 3**: tùy chọn. Thêm decoder giọng nói cho giọng nói vào và giọng nói ra.
 
 ## Projector and audio Q-former
 type: annotated-code
@@ -101,15 +101,15 @@ tokens = qf.forward(frames)  # 99 frames in, 8 tokens out
 type: defaults
 from: phases/12-multimodal-ai/19-audio-language-whisper-to-af3/docs/en.md, phases/12-multimodal-ai/19-audio-language-whisper-to-af3/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Sample rate | 16 kHz | Resample first |
-| Window | 25ms | `win_ms: int = 25` |
+| Sample rate | 16 kHz | Lấy mẫu lại trước |
+| Cửa sổ | 25ms | `win_ms: int = 25` |
 | Hop | 10ms | `hop_ms: int = 10` |
-| Mel filters | 80 | 0-8000 Hz |
-| Log compress | `math.log(1 + x)` | Dynamic range |
-| Q-former queries | 32 or 64 | AF3 uses 64 |
-| Whisper encoder | 12-layer | Frozen in the ALM pattern |
+| Bộ lọc mel | 80 | 0-8000 Hz |
+| Nén log | `math.log(1 + x)` | Dải động |
+| Query Q-former | 32 hoặc 64 | AF3 dùng 64 |
+| Whisper encoder | 12 lớp | Đóng băng trong mẫu ALM |
 
 ## Thinker and Talker
 type: architecture
@@ -131,64 +131,64 @@ edge | dec | spk | stream
 type: defaults
 from: phases/12-multimodal-ai/20-omni-models-thinker-talker/docs/en.md, phases/12-multimodal-ai/20-omni-models-thinker-talker/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Mic to audio tokens | 40-80ms | Streams |
-| Prefill | 100-200ms | Much more at 70B |
-| First Thinker text token | 40ms | Grows with Thinker size |
-| Talker on first text token | 20ms | At least 15ms in the lesson model |
-| First speech tokens commit | 40ms | Before residual-VQ decode |
-| Residual-VQ decode | 30ms | `rvq_decode = 30` |
-| Speech waveform decode | 50-80ms | `wave_decode = 70` |
-| Total TTFAB | 320-490ms | 600-900ms at 70B |
+| Mic đến token âm thanh | 40-80ms | Stream |
+| Prefill | 100-200ms | Nhiều hơn hẳn ở 70B |
+| Token văn bản Thinker đầu tiên | 40ms | Tăng theo kích thước Thinker |
+| Talker trên token văn bản đầu tiên | 20ms | Ít nhất 15ms trong mô hình bài học |
+| Commit token giọng nói đầu tiên | 40ms | Trước giải mã residual-VQ |
+| Giải mã residual-VQ | 30ms | `rvq_decode = 30` |
+| Giải mã dạng sóng giọng nói | 50-80ms | `wave_decode = 70` |
+| Tổng TTFAB | 320-490ms | 600-900ms ở 70B |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/06-speech-and-audio/09-music-generation/docs/en.md, phases/06-speech-and-audio/10-audio-language-models/docs/en.md, phases/08-generative-ai/11-audio-generation/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| Music loops past 30 s | AR models loop | Crossfade, or use ACE-Step |
-| Tempo leaves the BPM | Models wander | BPM tags, librosa `beat_track` |
-| Mushy sung words | Open models are weak on lyrics | Commercial API or fine-tune |
-| Hallucinations on silence | Whisper encoder issue | VAD-gate |
-| Speakers mixed past 10 minutes | Long-audio degradation | Diarize first, then summarize |
-| Multi-audio near 25% | Random-chance level | Do not trust "which clip" tasks |
-| Errors from RVQ layer 1 spread | RVQ error accumulation | Temperature 0 on higher layers |
-| Artifacts at clip joins | Crossfade boundaries | Careful overlap-add |
+| Âm nhạc lặp sau 30 s | Mô hình AR lặp | Crossfade, hoặc dùng ACE-Step |
+| Nhịp độ rời BPM | Mô hình trôi | Tag BPM, `beat_track` librosa |
+| Từ được hát không rõ | Mô hình mở yếu về lời bài hát | API thương mại hoặc fine-tune |
+| Ảo giác trên im lặng | Vấn đề Whisper encoder | Đặt cổng VAD |
+| Người nói bị trộn sau 10 phút | Suy giảm âm thanh dài | Phân tách người nói trước, rồi tóm tắt |
+| Đa âm thanh gần 25% | Mức ngẫu nhiên | Không tin tác vụ "clip nào" |
+| Lỗi từ lớp RVQ 1 lan rộng | Tích lũy lỗi RVQ | Temperature 0 trên lớp cao hơn |
+| Artifact tại chỗ nối clip | Ranh giới crossfade | Overlap-add cẩn thận |
 
 ## Tasks in code
 type: task-table
 span: 2
 from: phases/06-speech-and-audio/10-audio-language-models/docs/en.md, phases/06-speech-and-audio/10-audio-language-models/code/main.py, phases/12-multimodal-ai/19-audio-language-whisper-to-af3/code/main.py, phases/12-multimodal-ai/20-omni-models-thinker-talker/code/main.py, phases/08-generative-ai/11-audio-generation/code/main.py, phases/08-generative-ai/11-audio-generation/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Load the ALM processor | `AutoProcessor.from_pretrained("Qwen/Qwen2.5-Omni-7B")` |
-| Generate an answer | `model.generate(**inputs, max_new_tokens=200)` |
-| Load MMAU-Pro | `load_dataset("gamma-lab-umd/MMAU-Pro", split="test")` |
-| Score MMAU-Pro officially | `evaluate_mmau_pro_comprehensive.py` |
-| Cut audio into frames | `window_frames(wave, 16000, 25, 10)` |
-| List TTFAB parts | `ttfab(cfg)` |
-| Sample codec tokens | `generate(counts, style, start, length, rng, temperature=1.0)` |
+| Tải processor ALM | `AutoProcessor.from_pretrained("Qwen/Qwen2.5-Omni-7B")` |
+| Sinh câu trả lời | `model.generate(**inputs, max_new_tokens=200)` |
+| Tải MMAU-Pro | `load_dataset("gamma-lab-umd/MMAU-Pro", split="test")` |
+| Chấm MMAU-Pro chính thức | `evaluate_mmau_pro_comprehensive.py` |
+| Cắt âm thanh thành frame | `window_frames(wave, 16000, 25, 10)` |
+| Liệt kê thành phần TTFAB | `ttfab(cfg)` |
+| Lấy mẫu token codec | `generate(counts, style, start, length, rng, temperature=1.0)` |
 
 ## Q&A
 type: qa
 from: phases/12-multimodal-ai/19-audio-language-whisper-to-af3/docs/en.md, phases/12-multimodal-ai/20-omni-models-thinker-talker/docs/en.md
 
-- **When is a cascade enough?** Transcription is the goal, with no music and no emotion.
-- **When do I need end-to-end?** Music, emotion, multi-speaker or complex audio reasoning.
-- **What does a cascade lose?** Mood, speaker identity, timing and deepfake cues.
-- **Why a small Talker?** A 7B Talker falls behind the 50 tok/s floor.
-- **Why TMRoPE?** It gives each token an absolute timestamp. Vision, audio and text align.
-- **Half or full duplex?** Qwen2.5-Omni is half-duplex by default. Moshi supports full-duplex.
+- **Khi nào cascade đủ?** Chép lời là mục tiêu, không âm nhạc và không cảm xúc.
+- **Khi nào cần end-to-end?** Âm nhạc, cảm xúc, nhiều người nói hoặc suy luận âm thanh phức tạp.
+- **Cascade mất gì?** Tâm trạng, danh tính người nói, thời điểm và dấu hiệu deepfake.
+- **Tại sao Talker nhỏ?** Talker 7B tụt sau sàn 50 tok/s.
+- **Tại sao TMRoPE?** Nó cho mỗi token timestamp tuyệt đối. Thị giác, âm thanh và văn bản căn chỉnh.
+- **Bán song công hay song công hoàn toàn?** Qwen2.5-Omni mặc định bán song công. Moshi hỗ trợ song công hoàn toàn.
 
 ## Tips
 type: tips
 from: phases/06-speech-and-audio/09-music-generation/docs/en.md, phases/06-speech-and-audio/10-audio-language-models/docs/en.md, phases/08-generative-ai/11-audio-generation/docs/en.md
 
-- To ship safely, generate instrumental only.
-- Tag each generation with watermarks and metadata.
-- Report each MMAU-Pro `category` separately.
-- Check the codec first. It caps output quality. DAC is the current open best.
-- For voice cloning, add abuse detection and opt-out lists.
+- Để phát hành an toàn, chỉ sinh nhạc không lời.
+- Gắn watermark và metadata cho mỗi lần sinh.
+- Báo cáo từng `category` MMAU-Pro riêng.
+- Kiểm tra codec trước. Nó giới hạn chất lượng đầu ra. DAC hiện tốt nhất trong số mở.
+- Với nhân bản giọng nói, thêm phát hiện lạm dụng và danh sách từ chối.

@@ -2,7 +2,7 @@
 id: audio-features
 title: Audio Features, Classification and Metrics
 code: AF
-subtitle: Sample, frame, window, mel, MFCC, classify and score audio. Stdlib Python from the lessons.
+subtitle: Lấy mẫu, chia frame, lấy cửa sổ, mel, MFCC, phân loại và chấm âm thanh. Python stdlib từ các bài học.
 hue: 25
 sources: phases/06-speech-and-audio/01-audio-fundamentals, phases/06-speech-and-audio/02-spectrograms-mel-features, phases/06-speech-and-audio/03-audio-classification, phases/06-speech-and-audio/17-audio-evaluation-metrics
 source_hash: bfd4e5e3ac478c89
@@ -34,44 +34,44 @@ edge | pool | clf | cosine
 type: concepts
 from: phases/06-speech-and-audio/01-audio-fundamentals/docs/en.md, phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md, phases/06-speech-and-audio/03-audio-classification/docs/en.md
 
-- **Time**: $t = n / sr$. A 10 s clip at 16 kHz is 160,000 floats.
-- **Nyquist**: $sr / 2$. Energy above it aliases to lower bins.
-- **Alias**: a 7 kHz tone sampled at 10 kHz folds to $10 - 7 = 3$ kHz.
-- **Bin**: bin $k$ is $k \cdot sr / N$ Hz. Resolution is $sr / N$.
+- **Thời gian**: $t = n / sr$. Clip 10 s ở 16 kHz là 160,000 số thực dấu phẩy động.
+- **Nyquist**: $sr / 2$. Năng lượng trên nó alias xuống bin thấp hơn.
+- **Alias**: âm 7 kHz lấy mẫu ở 10 kHz gập về $10 - 7 = 3$ kHz.
+- **Bin**: bin $k$ là $k \cdot sr / N$ Hz. Độ phân giải là $sr / N$.
 - **Mel**: $m = 2595 \cdot \log_{10}(1 + f / 700)$
 - **Hann**: $w(n) = 0.5 (1 - \cos(2 \pi n / (N - 1)))$
-- **Frames**: $1 + (T - L) / hop$. 10 s at 16 kHz gives 998 frames.
-- **Mixup**: $x = \lambda x_1 + (1 - \lambda) x_2$, same for $y$.
+- **Frame**: $1 + (T - L) / hop$. 10 s ở 16 kHz cho 998 frame.
+- **Mixup**: $x = \lambda x_1 + (1 - \lambda) x_2$, tương tự cho $y$.
 
 ## Feature defaults
 type: defaults
 from: phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md, phases/06-speech-and-audio/01-audio-fundamentals/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Frame length | 400 | 25 ms at 16 kHz |
-| Hop | 160 | 10 ms at 16 kHz |
-| Window | Hann | Tapers frame edges to zero |
-| Mel bins, ASR | 80 | Cover 0 to 8 kHz |
-| Mel bins, classification | 128 | AST, PANNs, BEATs |
-| MFCC count | 13 | Drop coefficient 0, it is energy |
-| Log floor `eps` | 1e-10 | log(mel_spec + 1e-10) |
-| Keyword spotting | 40 MFCCs | For tiny devices |
+| Độ dài frame | 400 | 25 ms ở 16 kHz |
+| Hop | 160 | 10 ms ở 16 kHz |
+| Cửa sổ | Hann | Làm biên frame thuôn về không |
+| Bin mel, ASR | 80 | Bao phủ 0 đến 8 kHz |
+| Bin mel, phân loại | 128 | AST, PANNs, BEATs |
+| Số MFCC | 13 | Bỏ hệ số 0, nó là năng lượng |
+| Sàn log `eps` | 1e-10 | log(mel_spec + 1e-10) |
+| Phát hiện từ khóa | 40 MFCC | Cho thiết bị rất nhỏ |
 
 ## Tasks in code
 type: task-table
 from: phases/06-speech-and-audio/01-audio-fundamentals/code/main.py, phases/06-speech-and-audio/02-spectrograms-mel-features/code/main.py, phases/06-speech-and-audio/03-audio-classification/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Synthesize a tone | `sine(freq_hz, sr, seconds, amp=0.5)` |
-| Find the dominant frequency | `peak_freq(samples, sr)` |
-| Frame a signal | `frame_signal(signal, frame_len, hop)` |
-| STFT magnitude | `stft_magnitude(signal, frame_len, hop)` |
-| Mel filterbank | `mel_filterbank(n_mels, n_fft, sr)` |
+| Tổng hợp âm | `sine(freq_hz, sr, seconds, amp=0.5)` |
+| Tìm tần số trội | `peak_freq(samples, sr)` |
+| Chia frame tín hiệu | `frame_signal(signal, frame_len, hop)` |
+| Biên độ STFT | `stft_magnitude(signal, frame_len, hop)` |
+| Ngân hàng bộ lọc mel | `mel_filterbank(n_mels, n_fft, sr)` |
 | Log-mel | `log_transform(mel_spec, eps=1e-10)` |
 | MFCC | `dct_ii(x, n_coeffs)` |
-| k-NN vote | `knn(q, bank, labels, k=3)` |
+| Bỏ phiếu k-NN | `knn(q, bank, labels, k=3)` |
 
 ## MFCC k-NN baseline
 type: annotated-code
@@ -110,77 +110,77 @@ score = fad.get_fad_score("generated_folder/", "reference_folder/")  # lower is 
 type: command-table
 from: phases/06-speech-and-audio/01-audio-fundamentals/docs/en.md, phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md, phases/06-speech-and-audio/03-audio-classification/docs/en.md, phases/06-speech-and-audio/17-audio-evaluation-metrics/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `soundfile` | Reads WAV, FLAC, OGG as float32 |
-| `torchaudio.transforms.Resample` | Resamples with anti-aliasing built in |
-| `numpy.fft.rfft` | Real FFT for real audio |
-| `torch.stft` | Vectorized STFT |
-| `librosa.power_to_db` | Reference-normalized dB |
-| `ffprobe` | Reports sr, channels and codec of a file |
-| `jiwer` | WER and CER with normalization |
-| `ASTForAudioClassification.from_pretrained` | Loads AST to fine-tune |
+| `soundfile` | Đọc WAV, FLAC, OGG dưới dạng float32 |
+| `torchaudio.transforms.Resample` | Lấy mẫu lại với chống alias tích hợp |
+| `numpy.fft.rfft` | FFT thực cho âm thanh thực |
+| `torch.stft` | STFT vector hóa |
+| `librosa.power_to_db` | dB chuẩn hóa theo tham chiếu |
+| `ffprobe` | Báo cáo sr, kênh và codec của file |
+| `jiwer` | WER và CER với chuẩn hóa |
+| `ASTForAudioClassification.from_pretrained` | Tải AST để fine-tune |
 
 ## Pick a classifier
 type: concepts
 from: phases/06-speech-and-audio/03-audio-classification/docs/en.md
 
-- **Under 1000 clips**: k-NN on MFCC means plus audio augmentation.
-- **1K to 100K clips**: BEATs or AST fine-tune.
-- **Over 100K clips**: train from scratch or fine-tune Whisper-encoder.
-- **Real-time, edge**: 40-MFCC CNN, quantized to int8.
-- **Multi-label**: BEATs-iter3 with BCE loss, mixup and SpecAugment.
-- **Exclusive classes**: report top-1 and top-5 accuracy.
-- **Imbalanced classes**: report per-class recall and macro F1.
+- **Dưới 1000 clip**: k-NN trên trung bình MFCC cộng tăng cường âm thanh.
+- **1K đến 100K clip**: fine-tune BEATs hoặc AST.
+- **Trên 100K clip**: huấn luyện từ đầu hoặc fine-tune Whisper-encoder.
+- **Thời gian thực, edge**: CNN 40 MFCC, lượng tử hóa thành int8.
+- **Đa nhãn**: BEATs-iter3 với BCE loss, mixup và SpecAugment.
+- **Các lớp loại trừ nhau**: báo cáo độ chính xác top-1 và top-5.
+- **Các lớp mất cân bằng**: báo cáo recall từng lớp và macro F1.
 
 ## Metrics
 type: glossary
 from: phases/06-speech-and-audio/17-audio-evaluation-metrics/docs/en.md
 
-- **WER**: Word Error Rate. (S + D + I) / N after normalization.
-- **CER**: Character Error Rate. For tone languages.
-- **RTFx**: audio seconds per wall-clock second. Higher is better.
-- **MOS**: Mean Opinion Score. 1 to 5, 20+ listeners, 100+ samples.
-- **UTMOS**: learned MOS predictor. Correlates ~0.9 with human MOS.
-- **SECS**: ECAPA cosine of reference and clone. Above 0.75 is recognizable.
-- **EER**: threshold where FAR equals FRR. ECAPA on VoxCeleb1-O: 0.87%.
-- **DER**: (FA + Miss + Confusion) / total speaker time.
-- **FAD**: Fréchet distance on VGGish embeddings. Lower is better.
+- **WER**: Word Error Rate. (S + D + I) / N sau chuẩn hóa.
+- **CER**: Character Error Rate. Cho ngôn ngữ có thanh điệu.
+- **RTFx**: giây âm thanh trên giây thời gian thực. Cao hơn tốt hơn.
+- **MOS**: Mean Opinion Score. 1 đến 5, 20+ người nghe, 100+ mẫu.
+- **UTMOS**: bộ dự đoán MOS được học. Tương quan ~0.9 với MOS con người.
+- **SECS**: cosine ECAPA của tham chiếu và bản sao. Trên 0.75 là nhận ra được.
+- **EER**: ngưỡng nơi FAR bằng FRR. ECAPA trên VoxCeleb1-O: 0.87%.
+- **DER**: (FA + Miss + Confusion) / tổng thời gian người nói.
+- **FAD**: khoảng cách Fréchet trên embedding VGGish. Thấp hơn tốt hơn.
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/06-speech-and-audio/01-audio-fundamentals/docs/en.md, phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md, phases/06-speech-and-audio/17-audio-evaluation-metrics/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| Garbage that looks like a model bug | 44.1 kHz stereo into Whisper | Resample to 16 kHz mono float32 |
-| FFT peak at a false frequency | Energy above Nyquist aliased | Low-pass filter before downsampling |
-| Silent failure after deploy | 80 mels in training, 128 at inference | Log the feature shape at both ends |
-| Mels look different | Featurized at 22.05 kHz | Fix SR before featurization |
-| Whisper input looks wrong | dB-mel, not log-mel | Feed log-mel. Custom code does not autodetect |
-| WER doubles in production | Per-utterance norm in training, global at inference | Use the same normalization |
-| Flat trailing frames | Zero-padding at the clip end | Pad symmetrically or replicate |
-| 5% WER hides 30% on accents | Aggregate WER | Report by demographic slice |
+| Dữ liệu rác trông như lỗi mô hình | Stereo 44.1 kHz vào Whisper | Lấy mẫu lại thành 16 kHz mono float32 |
+| Đỉnh FFT ở tần số sai | Năng lượng trên Nyquist bị alias | Lọc thông thấp trước giảm mẫu |
+| Thất bại âm thầm sau triển khai | 80 mel khi huấn luyện, 128 khi suy luận | Ghi log hình dạng đặc trưng ở cả hai đầu |
+| Mel trông khác | Trích đặc trưng ở 22.05 kHz | Sửa SR trước trích đặc trưng |
+| Đầu vào Whisper trông sai | dB-mel, không phải log-mel | Đưa log-mel vào. Mã tùy chỉnh không tự phát hiện |
+| WER tăng gấp đôi trong production | Chuẩn hóa theo phát ngôn khi huấn luyện, toàn cục khi suy luận | Dùng cùng chuẩn hóa |
+| Frame cuối phẳng | Zero-padding ở cuối clip | Pad đối xứng hoặc sao chép |
+| WER 5% che 30% trên giọng vùng miền | WER tổng hợp | Báo cáo theo lát nhân khẩu học |
 
 ## Questions
 type: qa
 from: phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md, phases/06-speech-and-audio/01-audio-fundamentals/docs/en.md, phases/06-speech-and-audio/17-audio-evaluation-metrics/docs/en.md
 
-- **Why mel, not Hz?** Humans hear pitch on a log scale.
-- **Why a window?** It removes spectral leakage at the frame edges.
-- **Why log-magnitude?** Raw magnitudes span 5-6 orders of magnitude.
-- **Bigger FFT?** Better frequency resolution. Worse time resolution.
-- **Why FFT, not DFT?** The DFT is O(N²). The FFT is O(N log N).
-- **Why minDCF?** It weights cost at a chosen operating point.
+- **Tại sao mel, không Hz?** Con người nghe cao độ theo thang log.
+- **Tại sao cửa sổ?** Nó loại rò rỉ phổ ở biên frame.
+- **Tại sao log-biên độ?** Biên độ thô trải 5-6 bậc độ lớn.
+- **FFT lớn hơn?** Độ phân giải tần số tốt hơn. Độ phân giải thời gian kém hơn.
+- **Tại sao FFT, không DFT?** DFT là O(N²). FFT là O(N log N).
+- **Tại sao minDCF?** Nó đặt trọng số chi phí ở điểm hoạt động đã chọn.
 
 ## Tips
 type: tips
 from: phases/06-speech-and-audio/01-audio-fundamentals/docs/en.md, phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md, phases/06-speech-and-audio/03-audio-classification/docs/en.md, phases/06-speech-and-audio/17-audio-evaluation-metrics/docs/en.md
 
-- Match sample rate before you match anything else.
-- If you are not working on music, start with 80 log-mels.
-- Start with a frozen backbone, not a fresh model.
-- Use balanced sampling in training, not in evaluation.
-- Normalize text before you score WER. Report the rule.
-- Report P50/P95/P99 for latency.
-- Keep an in-house held-out set. Public benchmarks saturate.
+- Khớp sample rate trước khi khớp bất kỳ thứ gì khác.
+- Nếu không làm âm nhạc, bắt đầu với 80 log-mel.
+- Bắt đầu với backbone đóng băng, không phải mô hình mới.
+- Dùng lấy mẫu cân bằng trong huấn luyện, không trong đánh giá.
+- Chuẩn hóa văn bản trước khi chấm WER. Báo cáo quy tắc.
+- Báo cáo P50/P95/P99 cho độ trễ.
+- Giữ tập giữ riêng nội bộ. Benchmark công khai bão hòa.
