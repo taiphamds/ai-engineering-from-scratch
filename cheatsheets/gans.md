@@ -2,7 +2,7 @@
 id: gans
 title: GANs from DCGAN to StyleGAN
 code: GA
-subtitle: Losses, DCGAN code, Pix2Pix, CycleGAN and StyleGAN. Defaults, failure signatures and fixes.
+subtitle: Các loss, mã DCGAN, Pix2Pix, CycleGAN và StyleGAN. Các mặc định, dấu hiệu thất bại và cách khắc phục.
 hue: 12
 sources: phases/08-generative-ai/01-generative-models-taxonomy-history, phases/08-generative-ai/03-gans-generator-discriminator, phases/08-generative-ai/04-conditional-gans-pix2pix, phases/08-generative-ai/05-stylegan, phases/04-computer-vision/09-image-generation-gans
 source_hash: bcbf16df3147b7bf
@@ -32,26 +32,26 @@ edge | synth | img | resolution doubles
 type: flow
 from: phases/04-computer-vision/09-image-generation-gans/docs/en.md, phases/08-generative-ai/03-gans-generator-discriminator/docs/en.md, phases/08-generative-ai/03-gans-generator-discriminator/code/main.py
 
-1. **Sample**: draw a real batch and noise `z` from N(0, I).
-2. **D step**: score real images against 1 and `G(z).detach()` against 0.
-3. **G step**: make fresh fakes. Score `D(G(z))` against 1.
-4. **Repeat**: one step of D, then one step of G, every batch.
-5. **Probe**: every 100 steps, count samples per mode. Warn below 50.
-6. **Inspect**: look at 64 samples at the end of every epoch.
-7. **Equilibrium**: `p_G = p_data` and D outputs 0.5 everywhere.
+1. **Lấy mẫu**: lấy một batch thật và nhiễu `z` từ N(0, I).
+2. **Bước D**: chấm điểm các ảnh thật so với 1 và `G(z).detach()` so với 0.
+3. **Bước G**: tạo các mẫu giả mới. Chấm điểm `D(G(z))` so với 1.
+4. **Lặp lại**: một bước D, rồi một bước G, mỗi batch.
+5. **Thăm dò**: mỗi 100 bước, đếm các mẫu theo mode. Cảnh báo dưới 50.
+6. **Kiểm tra**: xem 64 mẫu ở cuối mỗi epoch.
+7. **Cân bằng**: `p_G = p_data` và D xuất 0.5 ở mọi nơi.
 
 ## Losses and formulas
 type: concepts
 from: phases/04-computer-vision/09-image-generation-gans/docs/en.md, phases/08-generative-ai/03-gans-generator-discriminator/docs/en.md, phases/08-generative-ai/04-conditional-gans-pix2pix/docs/en.md, phases/08-generative-ai/05-stylegan/docs/en.md
 
 - **Minimax**: $\min_G \max_D \; \mathbb{E}_x[\log D(x)] + \mathbb{E}_z[\log(1 - D(G(z)))]$
-- **D loss**: binary cross-entropy with real = 1 and fake = 0.
-- **G loss**: $-\log D(G(z))$. This is the non-saturating form.
+- **Loss D**: binary cross-entropy với thật = 1 và giả = 0.
+- **Loss G**: $-\log D(G(z))$. Đây là dạng không bão hòa.
 - **WGAN**: $\text{loss}_D = \mathbb{E}[D(\text{fake})] - \mathbb{E}[D(\text{real})]$, $\text{loss}_G = -\mathbb{E}[D(\text{fake})]$
 - **Pix2Pix G**: $-\log D(x, G(x)) + \lambda \cdot \lVert y - G(x) \rVert_1$
-- **Cycle**: $F(G(x)) \approx x$ and $G(F(y)) \approx y$.
+- **Chu kỳ**: $F(G(x)) \approx x$ và $G(F(y)) \approx y$.
 - **AdaIN**: $y_{\text{scale}} \cdot \frac{x - \mathrm{mean}(x)}{\mathrm{std}(x)} + y_{\text{bias}}$
-- **Truncation**: $w' = \hat{w} + \psi \cdot (w - \hat{w})$. $\psi < 1$ trades diversity for quality.
+- **Cắt ngắn**: $w' = \hat{w} + \psi \cdot (w - \hat{w})$. $\psi < 1$ đánh đổi đa dạng lấy chất lượng.
 
 ## DCGAN train_step
 type: annotated-code
@@ -77,100 +77,100 @@ opt_g.step()
 type: task-table
 from: phases/04-computer-vision/09-image-generation-gans/code/main.py, phases/04-computer-vision/09-image-generation-gans/docs/en.md, phases/08-generative-ai/04-conditional-gans-pix2pix/code/main.py, phases/08-generative-ai/05-stylegan/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Build the generator | `Generator(z_dim=64, img_channels=3, feat=32)` |
-| Wrap a D conv in SN | `spectral_norm(c)` |
-| Make the optimizers | `Adam(lr=2e-4, betas=(0.5, 0.999))` |
-| Sample in eval mode | `sample(G, n=8, z_dim=z_dim, device=device)` |
-| Count parameters | `sum(p.numel() for p in G.parameters())` |
-| Condition G or D | `inp = z + one_hot(c, num_classes)` |
-| Map z to w | `w = mapping(z, mapping_net)` |
-| Truncate w | `w_bar[i] + psi * (w_test[i] - w_bar[i])` |
+| Xây dựng bộ sinh | `Generator(z_dim=64, img_channels=3, feat=32)` |
+| Bọc một conv D trong SN | `spectral_norm(c)` |
+| Tạo các bộ tối ưu hóa | `Adam(lr=2e-4, betas=(0.5, 0.999))` |
+| Lấy mẫu trong chế độ eval | `sample(G, n=8, z_dim=z_dim, device=device)` |
+| Đếm các tham số | `sum(p.numel() for p in G.parameters())` |
+| Điều kiện hóa G hoặc D | `inp = z + one_hot(c, num_classes)` |
+| Ánh xạ z sang w | `w = mapping(z, mapping_net)` |
+| Cắt ngắn w | `w_bar[i] + psi * (w_test[i] - w_bar[i])` |
 
 ## Four GANs side by side
 type: comparison
 from: phases/04-computer-vision/09-image-generation-gans/docs/en.md, phases/08-generative-ai/04-conditional-gans-pix2pix/docs/en.md, phases/08-generative-ai/05-stylegan/docs/en.md
 span: 2
 
-| Factor | DCGAN | Pix2Pix | CycleGAN | StyleGAN |
+| Yếu tố | DCGAN | Pix2Pix | CycleGAN | StyleGAN |
 |---|---|---|---|---|
-| Input | noise z | image x, dropout as noise | image from domain X | z mapped to w |
-| Generator | transposed convs, tanh out | U-Net with skips | G: X to Y and F: Y to X | constant plus AdaIN per block |
-| Extra loss | none | λ times L1 | cycle consistency | path-length reg in StyleGAN2 |
-| Data | images only | paired (x, y) | unpaired | narrow domain, faces |
-| Use for | 32x32 baseline | sketch to photo | horses to zebras, seasons | photoreal faces, editing |
+| Đầu vào | nhiễu z | ảnh x, dropout làm nhiễu | ảnh từ miền X | z được ánh xạ sang w |
+| Bộ sinh | các conv chuyển vị, đầu ra tanh | U-Net với các skip | G: X sang Y và F: Y sang X | hằng số cộng AdaIN mỗi block |
+| Loss bổ sung | không có | λ nhân L1 | tính nhất quán chu kỳ | regularization độ dài đường đi trong StyleGAN2 |
+| Dữ liệu | chỉ các ảnh | ghép cặp (x, y) | không ghép cặp | miền hẹp, khuôn mặt |
+| Dùng cho | đường cơ sở 32x32 | phác thảo thành ảnh | ngựa thành ngựa vằn, các mùa | các khuôn mặt chân thực, chỉnh sửa |
 
 ## One pass against many steps
 type: comparison
 from: phases/08-generative-ai/04-conditional-gans-pix2pix/docs/en.md, phases/08-generative-ai/05-stylegan/docs/en.md
 
-| Factor | Pix2Pix | SD-Img2Img | SDXL-Turbo | ControlNet + SDXL |
+| Yếu tố | Pix2Pix | SD-Img2Img | SDXL-Turbo | ControlNet + SDXL |
 |---|---|---|---|---|
-| Steps | 1 | 20 | 1-4 | 20-30 |
-| 512² on one L4 | ~30 ms | ~1.2 s | ~0.15-0.35 s | ~3-5 s |
+| Số bước | 1 | 20 | 1-4 | 20-30 |
+| 512² trên một L4 | ~30 ms | ~1.2 s | ~0.15-0.35 s | ~3-5 s |
 
 ## Defaults
 type: defaults
 from: phases/04-computer-vision/09-image-generation-gans/docs/en.md, phases/04-computer-vision/09-image-generation-gans/code/main.py, phases/08-generative-ai/04-conditional-gans-pix2pix/docs/en.md, phases/08-generative-ai/05-stylegan/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Adam `lr` | 2e-4 | DCGAN default for G and D |
-| Adam `betas` | (0.5, 0.999) | Low beta1 |
-| `z_dim` | 64 | Noise for the 32x32 DCGAN |
-| D LeakyReLU slope | 0.2 | All D layers |
-| Pix2Pix λ on L1 | 100 | Start here, anneal down |
-| PatchGAN field | ~70×70 | Pixels per output cell |
-| Truncation ψ | 0.7 | Use 1.0 for diversity |
-| TTUR ratio | 2-4 | D learns faster than G |
+| Adam `lr` | 2e-4 | Mặc định DCGAN cho G và D |
+| Adam `betas` | (0.5, 0.999) | Beta1 thấp |
+| `z_dim` | 64 | Nhiễu cho DCGAN 32x32 |
+| Độ dốc LeakyReLU D | 0.2 | Mọi lớp D |
+| Pix2Pix λ trên L1 | 100 | Bắt đầu ở đây, anneal xuống |
+| Trường PatchGAN | ~70×70 | Pixel mỗi ô đầu ra |
+| Cắt ngắn ψ | 0.7 | Dùng 1.0 cho đa dạng |
+| Tỷ lệ TTUR | 2-4 | D học nhanh hơn G |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/04-computer-vision/09-image-generation-gans/docs/en.md, phases/08-generative-ai/03-gans-generator-discriminator/docs/en.md, phases/08-generative-ai/04-conditional-gans-pix2pix/docs/en.md, phases/08-generative-ai/05-stylegan/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| D loss low, G loss oscillates, variety drops | Mode collapse | Minibatch discrimination, spectral norm, labels |
-| D accuracy ~100%, G loss huge and static | D wins | Smaller D, lower D learning rate, label smoothing |
-| Both losses swing with no trend | Oscillation | TTUR or Wasserstein loss |
-| D above 95% accuracy | D too strong | Cut D learning rate by 2-5x |
-| One real mode never appears | G memorizes a mode | Noise on D inputs, or WGAN-GP |
-| Output ignores the condition | Weak condition signal in D | Condition D early, projection D |
-| Blurry Pix2Pix output | L1 weight too high | Anneal λ down once stable |
-| Droplet artifacts | AdaIN zeroes the mean | Weight demodulation of StyleGAN2 |
+| Loss D thấp, loss G dao động, sự đa dạng giảm | Mode collapse | Minibatch discrimination, spectral norm, các nhãn |
+| Độ chính xác D ~100%, loss G rất lớn và tĩnh | D thắng | D nhỏ hơn, tốc độ học D thấp hơn, làm trơn nhãn |
+| Cả hai loss dao động không có xu hướng | Dao động | TTUR hoặc loss Wasserstein |
+| D trên độ chính xác 95% | D quá mạnh | Giảm tốc độ học D 2-5x |
+| Một mode thật không bao giờ xuất hiện | G ghi nhớ một mode | Nhiễu trên các đầu vào D, hoặc WGAN-GP |
+| Đầu ra bỏ qua điều kiện | Tín hiệu điều kiện yếu trong D | Điều kiện hóa D sớm, projection D |
+| Đầu ra Pix2Pix mờ | Trọng số L1 quá cao | Anneal λ xuống khi đã ổn định |
+| Các artifact giọt nước | AdaIN đặt trung bình về không | Khử điều chế trọng số của StyleGAN2 |
 
 ## Terms
 type: glossary
 from: phases/08-generative-ai/03-gans-generator-discriminator/docs/en.md, phases/04-computer-vision/09-image-generation-gans/docs/en.md, phases/08-generative-ai/04-conditional-gans-pix2pix/docs/en.md, phases/08-generative-ai/05-stylegan/docs/en.md
 
-- **DCGAN**: strided convs, batch norm, ReLU in G, LeakyReLU in D.
-- **WGAN-GP**: Wasserstein distance plus gradient penalty.
-- **SN**: spectral norm. Bounds the Lipschitz constant of each D layer.
-- **TTUR**: two-timescale update rule. Two learning rates.
-- **cGAN**: conditional GAN. G(z, c) and D(x, c) both see the condition.
-- **PatchGAN**: D outputs an N × N grid of per-patch scores.
-- **AdaIN**: adaptive instance norm. Normalize, then scale and shift by w.
-- **FID**: Fréchet Inception Distance. Lower is better.
+- **DCGAN**: các conv có stride, batch norm, ReLU trong G, LeakyReLU trong D.
+- **WGAN-GP**: khoảng cách Wasserstein cộng hình phạt gradient.
+- **SN**: spectral norm. Chặn hằng số Lipschitz của từng lớp D.
+- **TTUR**: quy tắc cập nhật hai thang thời gian. Hai tốc độ học.
+- **cGAN**: GAN có điều kiện. G(z, c) và D(x, c) đều thấy điều kiện.
+- **PatchGAN**: D xuất một lưới N × N các điểm theo patch.
+- **AdaIN**: chuẩn hóa thực thể thích nghi. Chuẩn hóa, rồi đổi tỷ lệ và dịch chuyển theo w.
+- **FID**: Khoảng cách Fréchet Inception. Thấp hơn là tốt hơn.
 
 ## Use X when
 type: tips
 from: phases/04-computer-vision/09-image-generation-gans/docs/en.md, phases/08-generative-ai/03-gans-generator-discriminator/docs/en.md, phases/08-generative-ai/04-conditional-gans-pix2pix/docs/en.md, phases/08-generative-ai/05-stylegan/docs/en.md, phases/08-generative-ai/01-generative-models-taxonomy-history/docs/en.md
 
-- **GAN**: real-time generation under 10 ms, style transfer, image-to-image translation.
-- **StyleGAN3**: photoreal human faces with a fixed pose.
-- **Pix2Pix**: thousands of paired examples, a narrow task and fast inference.
-- **CycleGAN**: image translation with no paired data.
-- **Frozen mapping network**: domain adaptation from a few images.
-- **Diffusion or flow matching**: anything multi-modal or open-ended.
+- **GAN**: sinh thời gian thực dưới 10 ms, chuyển phong cách, chuyển đổi ảnh sang ảnh.
+- **StyleGAN3**: các khuôn mặt người chân thực với một tư thế cố định.
+- **Pix2Pix**: hàng nghìn ví dụ ghép cặp, một tác vụ hẹp và suy luận nhanh.
+- **CycleGAN**: chuyển đổi ảnh không có dữ liệu ghép cặp.
+- **Mạng ánh xạ được đóng băng**: thích nghi miền từ một vài ảnh.
+- **Diffusion hoặc flow matching**: bất cứ thứ gì đa mode hoặc mở.
 
 ## Questions
 type: qa
 from: phases/04-computer-vision/09-image-generation-gans/docs/en.md, phases/08-generative-ai/04-conditional-gans-pix2pix/docs/en.md, phases/08-generative-ai/05-stylegan/docs/en.md, phases/08-generative-ai/01-generative-models-taxonomy-history/docs/en.md
 
-- **Why `G(z).detach()` in the D step?** It stops gradients into G during the D update.
-- **Why the non-saturating loss?** Early on `D(G(z))` is near zero. The original G loss then has vanishing gradients.
-- **Why switch to eval mode before sampling?** Batch norm then uses running stats.
-- **Why does D see the pair (x, y)?** Without x, D cannot check consistency.
-- **Why does StyleGAN still ship?** One forward pass. Under 10 ms for a 1024² face on a 4090.
-- **Can a GAN give p(x)?** No. It is an implicit density model. It only samples.
+- **Tại sao `G(z).detach()` trong bước D?** Nó ngăn các gradient vào G trong cập nhật D.
+- **Tại sao loss không bão hòa?** Ban đầu `D(G(z))` gần không. Loss G gốc khi đó có các gradient biến mất.
+- **Tại sao chuyển sang chế độ eval trước khi lấy mẫu?** Batch norm khi đó dùng các thống kê chạy.
+- **Tại sao D thấy cặp (x, y)?** Không có x, D không thể kiểm tra tính nhất quán.
+- **Tại sao StyleGAN vẫn được phát hành?** Một lượt lan truyền xuôi. Dưới 10 ms cho một khuôn mặt 1024² trên một 4090.
+- **GAN có thể cho p(x) không?** Không. Nó là một mô hình mật độ ngầm định. Nó chỉ lấy mẫu.

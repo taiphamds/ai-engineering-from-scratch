@@ -2,7 +2,7 @@
 id: generative-evaluation
 title: Evaluating Generative Models
 code: EG
-subtitle: FID, CLIP score, CMMD, Elo, WER, MOS, SECS, EER and FAD. Code, sample sizes and the ways each number fails.
+subtitle: FID, điểm CLIP, CMMD, Elo, WER, MOS, SECS, EER và FAD. Mã, các kích thước mẫu và các cách mỗi con số thất bại.
 hue: 45
 sources: phases/08-generative-ai/14-evaluation-fid-clip-score, phases/06-speech-and-audio/17-audio-evaluation-metrics, phases/12-multimodal-ai/14-show-o-discrete-diffusion-unified
 source_hash: 90f888ea41e1551e
@@ -36,26 +36,26 @@ edge | cos | score | mean over 30k
 type: flow
 from: phases/08-generative-ai/14-evaluation-fid-clip-score/docs/en.md
 
-1. **Sample quality**: FID on 10-30k samples against a held-out real set.
-2. **Adherence**: CLIP score or CMMD on the same samples against their prompts.
-3. **Preference**: win rate in a blinded arena against the previous model.
-4. **Failure audit**: flag 50 random outputs for hands, text and object count.
-5. **Seeds**: run 3 seeds minimum. Report the std.
-6. **Per PR**: FID and CLIP score on a 500-sample subset, about 30 min.
-7. **Nightly**: full 10k FID, HPSv2 and Elo.
+1. **Chất lượng mẫu**: FID trên 10-30k mẫu so với một tập thật giữ riêng.
+2. **Tuân thủ**: điểm CLIP hoặc CMMD trên cùng các mẫu so với các prompt của chúng.
+3. **Ưu tiên**: tỷ lệ thắng trong một đấu trường mù so với mô hình trước.
+4. **Kiểm toán thất bại**: đánh dấu 50 đầu ra ngẫu nhiên về tay, văn bản và số đối tượng.
+5. **Các seed**: chạy tối thiểu 3 seed. Báo cáo độ lệch chuẩn.
+6. **Mỗi PR**: FID và điểm CLIP trên một tập con 500 mẫu, khoảng 30 phút.
+7. **Hằng đêm**: FID 10k đầy đủ, HPSv2 và Elo.
 
 ## Formulas
 type: concepts
 from: phases/08-generative-ai/14-evaluation-fid-clip-score/docs/en.md, phases/06-speech-and-audio/17-audio-evaluation-metrics/docs/en.md, phases/12-multimodal-ai/14-show-o-discrete-diffusion-unified/docs/en.md
 
 - **FID**: $\lVert \mu_r - \mu_g \rVert^2 + \mathrm{Tr}(\Sigma_r + \Sigma_g - 2 (\Sigma_r \Sigma_g)^{0.5})$
-- **CLIP score**: cosine of `CLIP_image(x_gen)` and `CLIP_text(prompt)`.
-- **Elo expected**: $E_a = 1 / (1 + 10^{(r_b - r_a)/400})$
-- **Elo update**: $r_a \leftarrow r_a + k (s_a - E_a)$. B moves by the same amount the other way.
-- **WER**: $(S + D + I) / N$ after normalization. CER uses characters.
-- **DER**: (FA + Miss + Confusion) / total speaker time.
-- **EER**: the threshold where FAR equals FRR.
-- **Show-o mask ratio**: $\cos\left(\frac{\pi t}{2T}\right)$, from 1.0 at step 0 to 0 at step T.
+- **Điểm CLIP**: cosine của `CLIP_image(x_gen)` và `CLIP_text(prompt)`.
+- **Elo kỳ vọng**: $E_a = 1 / (1 + 10^{(r_b - r_a)/400})$
+- **Cập nhật Elo**: $r_a \leftarrow r_a + k (s_a - E_a)$. B di chuyển cùng một lượng theo hướng ngược lại.
+- **WER**: $(S + D + I) / N$ sau chuẩn hóa. CER dùng các ký tự.
+- **DER**: (FA + Miss + Confusion) / tổng thời gian người nói.
+- **EER**: ngưỡng tại đó FAR bằng FRR.
+- **Tỷ lệ mask Show-o**: $\cos\left(\frac{\pi t}{2T}\right)$, từ 1.0 ở bước 0 đến 0 ở bước T.
 
 ## Image metrics in code
 type: annotated-code
@@ -97,99 +97,99 @@ score = fad.get_fad_score("generated_folder/", "reference_folder/")
 type: task-table
 from: phases/08-generative-ai/14-evaluation-fid-clip-score/code/main.py, phases/06-speech-and-audio/17-audio-evaluation-metrics/code/main.py, phases/06-speech-and-audio/17-audio-evaluation-metrics/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Image FID | `fid(real_features, gen_features)` |
-| Elo from a pair | `elo_update(r_a, r_b, winner, k=32)` |
-| Word error rate | `wer(ref, hyp)` |
-| Character error rate | `cer(ref, hyp)` |
-| Equal error rate | `eer_from_scores(same, diff)` |
-| FAD-shaped distance | `embedding_fad_like(real_embeds, fake_embeds)` |
-| Multiple-choice accuracy | `mmau_accuracy(predictions, golds)` |
-| TTS round-trip WER | `ttr_wer(tts_model, asr_model, texts)` |
+| FID ảnh | `fid(real_features, gen_features)` |
+| Elo từ một cặp | `elo_update(r_a, r_b, winner, k=32)` |
+| Tỷ lệ lỗi từ | `wer(ref, hyp)` |
+| Tỷ lệ lỗi ký tự | `cer(ref, hyp)` |
+| Tỷ lệ lỗi bằng nhau | `eer_from_scores(same, diff)` |
+| Khoảng cách dạng FAD | `embedding_fad_like(real_embeds, fake_embeds)` |
+| Độ chính xác nhiều lựa chọn | `mmau_accuracy(predictions, golds)` |
+| WER khứ hồi TTS | `ttr_wer(tts_model, asr_model, texts)` |
 
 ## Image metrics side by side
 type: comparison
 from: phases/08-generative-ai/14-evaluation-fid-clip-score/docs/en.md
 span: 2
 
-| Factor | FID | CLIP score | CMMD | Human preference |
+| Yếu tố | FID | Điểm CLIP | CMMD | Ưu tiên của con người |
 |---|---|---|---|---|
-| Measures | sample quality | prompt adherence | quality, subtle differences | overall preference |
-| Features | Inception-v3, 2048-D | CLIP image and text | CLIP | humans or an LLM judge |
-| Minimum | 10k vs held-out real | 30k | 5k | 200 blinded pairs |
-| Weak spot | small N, domains far from ImageNet | weak composition, short prompts | not covered | judge variance, prompt choice |
+| Đo lường | chất lượng mẫu | tuân thủ prompt | chất lượng, các khác biệt tinh tế | ưu tiên tổng thể |
+| Các đặc trưng | Inception-v3, 2048-D | ảnh và văn bản CLIP | CLIP | con người hoặc một giám khảo LLM |
+| Tối thiểu | 10k so với thật giữ riêng | 30k | 5k | 200 cặp mù |
+| Điểm yếu | N nhỏ, các miền xa ImageNet | bố cục yếu, các prompt ngắn | không được bao phủ | phương sai giám khảo, lựa chọn prompt |
 
 ## Sampling cost of unified models
 type: comparison
 from: phases/12-multimodal-ai/14-show-o-discrete-diffusion-unified/docs/en.md
 
-| Factor | Chameleon, Emu3 | Transfusion | Show-o |
+| Yếu tố | Chameleon, Emu3 | Transfusion | Show-o |
 |---|---|---|---|
-| Decoding | autoregressive tokens | continuous diffusion | masked discrete diffusion |
-| Steps | 1024-4096 passes | ~20 | ~16 |
-| Each step | one token | full transformer pass | top-K tokens commit |
+| Giải mã | các token tự hồi quy | diffusion liên tục | diffusion rời rạc có mask |
+| Số bước | 1024-4096 lượt | ~20 | ~16 |
+| Mỗi bước | một token | lượt transformer đầy đủ | các token top-K được chốt |
 
 ## Audio numbers to beat
 type: concepts
 from: phases/06-speech-and-audio/17-audio-evaluation-metrics/docs/en.md
 
-- **WER**: below 5% is human parity on read speech.
-- **UTMOS**: correlates ~0.9 with human MOS. F5-TTS 3.95, ground truth 4.08.
-- **SECS**: above 0.75 is a recognizable clone.
-- **CLAP**: above 0.3 is reasonable text-audio alignment.
-- **EER**: ECAPA on VoxCeleb1-O gives 0.87%.
-- **FAD**: MusicGen-small on MusicCaps 4.5. Lower is better.
-- **MMAU-Pro**: random chance is 25% on 4-way.
-- **Barge-in**: target below 150 ms.
+- **WER**: dưới 5% là ngang bằng con người trên lời nói đọc.
+- **UTMOS**: tương quan ~0.9 với MOS của con người. F5-TTS 3.95, ground truth 4.08.
+- **SECS**: trên 0.75 là một bản sao có thể nhận ra.
+- **CLAP**: trên 0.3 là căn chỉnh văn bản-âm thanh hợp lý.
+- **EER**: ECAPA trên VoxCeleb1-O cho 0.87%.
+- **FAD**: MusicGen-small trên MusicCaps 4.5. Thấp hơn là tốt hơn.
+- **MMAU-Pro**: xác suất ngẫu nhiên là 25% trên 4 lựa chọn.
+- **Barge-in**: mục tiêu dưới 150 ms.
 
 ## Defaults
 type: defaults
 from: phases/08-generative-ai/14-evaluation-fid-clip-score/docs/en.md, phases/08-generative-ai/14-evaluation-fid-clip-score/code/main.py, phases/06-speech-and-audio/17-audio-evaluation-metrics/docs/en.md, phases/12-multimodal-ai/14-show-o-discrete-diffusion-unified/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
 | Elo `k` | 32 | `elo_update` |
-| Elo start rating | 1000 | Both models |
-| FID samples | 10k | Low-N FID is unreliable |
-| CLIP score samples | 30k | Average to one scalar |
-| Inception input | 299×299 | Match resolutions |
-| MOS listeners | 20+ | 100+ samples per model |
-| Show-o steps `T` | 8 | Cosine schedule |
-| Keep ratio floor | 0.15 | `keep_ratio` per step |
+| Điểm Elo bắt đầu | 1000 | Cả hai mô hình |
+| Các mẫu FID | 10k | FID N thấp không đáng tin cậy |
+| Các mẫu điểm CLIP | 30k | Lấy trung bình thành một số vô hướng |
+| Đầu vào Inception | 299×299 | Khớp các độ phân giải |
+| Người nghe MOS | 20+ | 100+ mẫu mỗi mô hình |
+| Các bước Show-o `T` | 8 | Lịch trình cosine |
+| Ngưỡng sàn tỷ lệ giữ | 0.15 | `keep_ratio` mỗi bước |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/08-generative-ai/14-evaluation-fid-clip-score/docs/en.md, phases/06-speech-and-audio/17-audio-evaluation-metrics/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Low FID from few samples | Small N underestimates covariance | Use N of 10k or more |
-| FID meaningless on faces or art | Inception trained on ImageNet | Domain extractor, for example FD-DINO |
-| FID shifts across resolutions | 299×299 resize | Compare at matched resolution |
-| CLIP score up, images not better | "high quality, 4k, masterpiece" | Check binding and saturation |
-| Elo is meaningless | Models saw the benchmark prompts | Use held-out prompt sets |
-| 5% WER hides 30% on accents | Aggregate WER | Report by demographic slice |
-| Bad UTMOS on cloned audio | Trained on clean speech | Use a domain MOS panel |
-| FAD not comparable | Different reference sets | Same reference set for all models |
+| FID thấp từ ít mẫu | N nhỏ đánh giá thấp hiệp phương sai | Dùng N từ 10k trở lên |
+| FID vô nghĩa trên các khuôn mặt hoặc nghệ thuật | Inception được huấn luyện trên ImageNet | Bộ trích xuất miền, ví dụ FD-DINO |
+| FID dịch chuyển giữa các độ phân giải | Resize 299×299 | So sánh ở độ phân giải khớp |
+| Điểm CLIP tăng, ảnh không tốt hơn | "chất lượng cao, 4k, kiệt tác" | Kiểm tra binding và độ bão hòa |
+| Elo vô nghĩa | Các mô hình đã thấy các prompt benchmark | Dùng các tập prompt giữ riêng |
+| WER 5% che giấu 30% trên các giọng vùng miền | WER tổng hợp | Báo cáo theo lát cắt nhân khẩu học |
+| UTMOS kém trên âm thanh được sao chép | Được huấn luyện trên lời nói sạch | Dùng một hội đồng MOS theo miền |
+| FAD không so sánh được | Các tập tham chiếu khác nhau | Cùng tập tham chiếu cho mọi mô hình |
 
 ## Rules
 type: tips
 from: phases/08-generative-ai/14-evaluation-fid-clip-score/docs/en.md, phases/06-speech-and-audio/17-audio-evaluation-metrics/docs/en.md
 
-- Normalize text before WER. Report the normalization rule.
-- Report distributions. P50/P95/P99 for latency, per class, per category.
-- Run one public benchmark and one in-house held-out set.
-- Cache the real features once as a `.npz` file.
-- Batch eval generation with `num_images_per_prompt=8`.
-- Use three metrics that agree, plus a qualitative review.
+- Chuẩn hóa văn bản trước WER. Báo cáo quy tắc chuẩn hóa.
+- Báo cáo các phân phối. P50/P95/P99 cho độ trễ, theo lớp, theo danh mục.
+- Chạy một benchmark công khai và một tập giữ riêng nội bộ.
+- Cache các đặc trưng thật một lần dưới dạng một tệp `.npz`.
+- Sinh đánh giá theo batch với `num_images_per_prompt=8`.
+- Dùng ba thước đo đồng thuận, cộng một đánh giá định tính.
 
 ## Questions
 type: qa
 from: phases/08-generative-ai/14-evaluation-fid-clip-score/docs/en.md, phases/06-speech-and-audio/17-audio-evaluation-metrics/docs/en.md, phases/12-multimodal-ai/14-show-o-discrete-diffusion-unified/docs/en.md
 
-- **Why CMMD?** It uses CLIP features and MMD. It is less biased and has no Gaussian assumption.
-- **High SECS, low MOS?** The timbre is right but the voice is unnatural.
-- **EER or minDCF?** minDCF is more production-relevant. It weights cost at an operating point.
-- **What does 10k SDXL samples cost?** About 11 hours on one L4 at one request at a time.
-- **Why does Show-o inpaint for free?** Its training predicts masked tokens.
+- **Tại sao CMMD?** Nó dùng các đặc trưng CLIP và MMD. Nó ít chệch hơn và không có giả định Gaussian.
+- **SECS cao, MOS thấp?** Âm sắc đúng nhưng giọng nói không tự nhiên.
+- **EER hay minDCF?** minDCF liên quan đến production hơn. Nó đặt trọng số chi phí tại một điểm vận hành.
+- **10k mẫu SDXL tốn gì?** Khoảng 11 giờ trên một L4 với từng yêu cầu một.
+- **Tại sao Show-o inpaint miễn phí?** Việc huấn luyện của nó dự đoán các token có mask.

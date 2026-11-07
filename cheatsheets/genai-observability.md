@@ -2,7 +2,7 @@
 id: genai-observability
 title: OpenTelemetry GenAI and Agent Observability
 code: OG
-subtitle: Emit gen_ai.* spans, sample traces, export metrics, pick a platform and debug a trace. Stdlib code from the lessons.
+subtitle: Phát các span gen_ai.*, lấy mẫu các trace, xuất các thước đo, chọn một nền tảng và gỡ lỗi một trace. Mã thư viện chuẩn từ các bài học.
 hue: 25
 sources: phases/13-tools-and-protocols/20-opentelemetry-genai, phases/14-agent-engineering/23-otel-genai-conventions, phases/14-agent-engineering/24-agent-observability-platforms, phases/17-infrastructure-and-production/13-llm-observability, phases/19-capstone-projects/11-llm-observability-dashboard, phases/19-capstone-projects/28-observability-otel-traces, projects/agent-trace-debugger
 source_hash: 413430fbc0d5ea57
@@ -32,27 +32,27 @@ from: phases/13-tools-and-protocols/20-opentelemetry-genai/docs/en.md, phases/14
 
 - **`gen_ai.operation.name`**: `chat`, `embeddings`, `execute_tool`, `invoke_agent`.
 - **`gen_ai.provider.name`**: `openai`, `anthropic`, `aws.bedrock`, `google.vertex`.
-- **`gen_ai.request.model`**: the model that you ask for.
-- **`gen_ai.response.model`**: the model that served the call. Routing can change it.
-- **`gen_ai.usage.input_tokens`**: tokens in. `gen_ai.usage.output_tokens` gives tokens out.
-- **`gen_ai.response.id`**: the provider response id for correlation.
-- **`gen_ai.tool.name`**: the tool. `gen_ai.tool.call.id` names one call.
-- **`gen_ai.data_source.id`**: the corpus or store that a RAG step read.
+- **`gen_ai.request.model`**: mô hình mà bạn yêu cầu.
+- **`gen_ai.response.model`**: mô hình đã phục vụ lần gọi. Định tuyến có thể thay đổi nó.
+- **`gen_ai.usage.input_tokens`**: các token vào. `gen_ai.usage.output_tokens` cho các token ra.
+- **`gen_ai.response.id`**: id phản hồi của nhà cung cấp để tương quan.
+- **`gen_ai.tool.name`**: công cụ. `gen_ai.tool.call.id` đặt tên một lần gọi.
+- **`gen_ai.data_source.id`**: corpus hoặc kho mà một bước RAG đã đọc.
 
 ## Instrument in code
 type: task-table
 from: phases/13-tools-and-protocols/20-opentelemetry-genai/code/main.py, phases/14-agent-engineering/23-otel-genai-conventions/code/main.py, phases/19-capstone-projects/28-observability-otel-traces/code/main.py, phases/17-infrastructure-and-production/13-llm-observability/code/main.ts
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Start a child span | `start_span(name, kind, parent=root)` |
-| Build a traceparent | `f"00-{mcp_span.trace_id}-{mcp_span.span_id}-01"` |
-| Store content as a reference | `tracer.add_content(chat, key, prompt)` |
-| Wrap work in a span | `with builder.span(name, attributes=..., parent=...)` |
-| Write one span per line | `JSONLExporter(path=trace_path)` |
-| Count tool calls | `metrics.counter("tools_called_total")` |
-| Render Prometheus text | `prometheus_exposition(registry)` |
-| Sample in an exporter | `makeSamplingExporter(consoleExporter, 0.05)` |
+| Bắt đầu một span con | `start_span(name, kind, parent=root)` |
+| Xây dựng một traceparent | `f"00-{mcp_span.trace_id}-{mcp_span.span_id}-01"` |
+| Lưu nội dung dưới dạng một tham chiếu | `tracer.add_content(chat, key, prompt)` |
+| Bọc công việc trong một span | `with builder.span(name, attributes=..., parent=...)` |
+| Ghi một span mỗi dòng | `JSONLExporter(path=trace_path)` |
+| Đếm các lần gọi công cụ | `metrics.counter("tools_called_total")` |
+| Kết xuất văn bản Prometheus | `prometheus_exposition(registry)` |
+| Lấy mẫu trong một exporter | `makeSamplingExporter(consoleExporter, 0.05)` |
 
 ## Span builder with metrics
 type: annotated-code
@@ -75,26 +75,26 @@ print(prometheus_exposition(metrics))  # tools_called_total, tool_latency_ms
 type: command-table
 from: phases/13-tools-and-protocols/20-opentelemetry-genai/code/main.py, phases/14-agent-engineering/23-otel-genai-conventions/docs/en.md, phases/19-capstone-projects/28-observability-otel-traces/docs/en.md, phases/19-capstone-projects/11-llm-observability-dashboard/code/ts/README.md, phases/19-capstone-projects/11-llm-observability-dashboard/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python code/main.py` | Lesson 13.20 prints the spans of one trace |
-| `OTEL_CAPTURE_CONTENT=1 python code/main.py` | Adds prompt and completion events |
-| `python3 code/main.py` | Lesson 14.23 prints a span tree and the content store |
-| `python3 -m pytest code/tests/ -v` | Lesson 19.28 checks round trip and buckets |
-| `npm start` | Seeds 1200 synthetic spans, prints the rollup |
-| `npm run serve` | Serves ingest and dashboard on `PORT` |
+| `python code/main.py` | Bài 13.20 in các span của một trace |
+| `OTEL_CAPTURE_CONTENT=1 python code/main.py` | Thêm các sự kiện prompt và completion |
+| `python3 code/main.py` | Bài 14.23 in một cây span và kho nội dung |
+| `python3 -m pytest code/tests/ -v` | Bài 19.28 kiểm tra khứ hồi và các bucket |
+| `npm start` | Khởi tạo 1200 span tổng hợp, in bản tổng hợp |
+| `npm run serve` | Phục vụ ingest và dashboard trên `PORT` |
 
 ## Debug a trace: agent-trace-debugger
 type: flow
 from: projects/agent-trace-debugger/solution/main.ts, projects/agent-trace-debugger/solution/cli.ts, projects/agent-trace-debugger/project.json
 
-1. **`parseTrace`**: one JSON object per line. A bad line stops with its line number.
-2. **`validateTree`**: rejects a duplicate id, a cycle, a missing parent, a child outside its parent.
-3. **`unionDuration`**: merges overlapping child intervals. It does not sum them.
-4. **`analyze`**: exclusive time is inclusive time minus the child union.
-5. **`analyze`**: `slowest` names the span with the greatest exclusive time.
-6. **`render`**: writes standalone HTML with escaped names and error coloring.
-7. **cli.ts**: `--baseline` adds `wall_time_delta_ms`, `token_delta`, `error_delta`.
+1. **`parseTrace`**: một đối tượng JSON mỗi dòng. Một dòng lỗi làm dừng với số dòng của nó.
+2. **`validateTree`**: từ chối một id trùng lặp, một chu trình, một cha bị thiếu, một con nằm ngoài cha của nó.
+3. **`unionDuration`**: gộp các khoảng con chồng lấp. Nó không cộng tổng chúng.
+4. **`analyze`**: thời gian độc quyền là thời gian bao gồm trừ hợp của các con.
+5. **`analyze`**: `slowest` đặt tên span có thời gian độc quyền lớn nhất.
+6. **`render`**: ghi HTML độc lập với các tên được escape và tô màu lỗi.
+7. **cli.ts**: `--baseline` thêm `wall_time_delta_ms`, `token_delta`, `error_delta`.
 
 ## Trace debugger commands
 type: annotated-code
@@ -113,49 +113,49 @@ node cli.ts --format otlp --input samples/otlp.json --output otlp-trace.html --j
 type: defaults
 from: phases/13-tools-and-protocols/20-opentelemetry-genai/code/main.py, phases/19-capstone-projects/11-llm-observability-dashboard/code/main.py, phases/19-capstone-projects/11-llm-observability-dashboard/code/ts/src/spans.ts, phases/19-capstone-projects/11-llm-observability-dashboard/code/ts/src/index.ts, phases/19-capstone-projects/28-observability-otel-traces/docs/en.md, phases/17-infrastructure-and-production/13-llm-observability/code/main.ts, projects/agent-trace-debugger/solution/cli.ts, projects/agent-trace-debugger/README.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `OTEL_CAPTURE_CONTENT` | `"0"` | Set 1 to capture prompt and completion |
-| `TailSampler` `sample_rate` | `0.10` | Errors and PII evals are always kept |
-| `ObservabilityStore` capacity | `10_000` | Ring buffer of spans |
-| `PORT` | `8011` | Set `SERVE=1` to start the HTTP server |
-| High-cost span | `totalTokens > 8000` | Always kept by the sampling exporter |
-| `--format` | `jsonl` | Also `otlp`. Baseline files stay JSONL |
-| `--output` | `trace.html` | `--json` writes the report file |
+| `OTEL_CAPTURE_CONTENT` | `"0"` | Đặt 1 để thu thập prompt và completion |
+| `TailSampler` `sample_rate` | `0.10` | Các lỗi và đánh giá PII luôn được giữ |
+| Dung lượng `ObservabilityStore` | `10_000` | Bộ đệm vòng của các span |
+| `PORT` | `8011` | Đặt `SERVE=1` để khởi động máy chủ HTTP |
+| Span chi phí cao | `totalTokens > 8000` | Luôn được giữ bởi exporter lấy mẫu |
+| `--format` | `jsonl` | Cũng có `otlp`. Các tệp đường cơ sở vẫn là JSONL |
+| `--output` | `trace.html` | `--json` ghi tệp báo cáo |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/14-agent-engineering/23-otel-genai-conventions/docs/en.md, phases/14-agent-engineering/24-agent-observability-platforms/docs/en.md, phases/17-infrastructure-and-production/13-llm-observability/docs/en.md, phases/13-tools-and-protocols/20-opentelemetry-genai/docs/en.md, projects/agent-trace-debugger/solution/main.ts, projects/agent-trace-debugger/README.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| PII and secrets in traces | Full prompts captured in spans | Store content outside, put reference IDs on spans |
-| Multi-provider dashboard breaks | No `gen_ai.provider.name` | Set it on every LLM span |
-| Orphaned tool spans | Spans without parent links | Always propagate context |
-| Attributes renamed on upgrade | No stability opt-in | Set `OTEL_SEMCONV_STABILITY_OPT_IN` |
-| MCP server not in the trace | Stdio carries no HTTP headers | Put traceparent in `_meta` of each request |
-| Cannot bisect a regression | Prompt versions not tied to traces | Record the prompt version on the trace |
-| `child outside parent` | Child interval exceeds the parent | Normalize clocks before import |
+| PII và các bí mật trong các trace | Các prompt đầy đủ được thu thập trong các span | Lưu nội dung bên ngoài, đặt các ID tham chiếu trên các span |
+| Dashboard nhiều nhà cung cấp hỏng | Không có `gen_ai.provider.name` | Đặt nó trên mọi span LLM |
+| Các span công cụ mồ côi | Các span không có liên kết cha | Luôn truyền ngữ cảnh |
+| Các thuộc tính đổi tên khi nâng cấp | Không có tùy chọn ổn định | Đặt `OTEL_SEMCONV_STABILITY_OPT_IN` |
+| Máy chủ MCP không có trong trace | Stdio không mang các header HTTP | Đặt traceparent trong `_meta` của mỗi yêu cầu |
+| Không thể bisect một hồi quy | Các phiên bản prompt không gắn với các trace | Ghi phiên bản prompt trên trace |
+| `child outside parent` | Khoảng con vượt quá cha | Chuẩn hóa các đồng hồ trước khi nhập |
 
 ## Pick a platform
 type: comparison
 from: phases/14-agent-engineering/24-agent-observability-platforms/docs/en.md, phases/17-infrastructure-and-production/13-llm-observability/docs/en.md
 
-| Factor | Langfuse | Phoenix | Opik |
+| Yếu tố | Langfuse | Phoenix | Opik |
 |---|---|---|---|
-| License | MIT | Elastic License 2.0 | Apache 2.0 |
-| Strongest for | Prompt management, sessions | RAG relevancy, drift | Optimization, guardrails |
-| Prompt versioning | Yes | No | A/B experiments |
-| Free tier | 50K events/month | Self-host | Self-host or cloud |
-| Use it when | All-in-one with prompts | Deep RAG eval and drift | Automated optimization |
+| Giấy phép | MIT | Elastic License 2.0 | Apache 2.0 |
+| Mạnh nhất cho | Quản lý prompt, các phiên | Mức liên quan RAG, drift | Tối ưu hóa, các guardrail |
+| Đánh phiên bản prompt | Có | Không | Các thí nghiệm A/B |
+| Gói miễn phí | 50K sự kiện/tháng | Tự host | Tự host hoặc đám mây |
+| Dùng khi | Tất cả trong một với các prompt | Đánh giá RAG sâu và drift | Tối ưu hóa tự động |
 
 ## Questions
 type: qa
 from: phases/13-tools-and-protocols/20-opentelemetry-genai/docs/en.md, phases/14-agent-engineering/23-otel-genai-conventions/docs/en.md, phases/17-infrastructure-and-production/13-llm-observability/docs/en.md, phases/19-capstone-projects/11-llm-observability-dashboard/docs/en.md, phases/14-agent-engineering/24-agent-observability-platforms/docs/en.md
 
-- **CLIENT or INTERNAL?** CLIENT crosses a process boundary. INTERNAL is the agent loop and tool execution.
-- **Which `invoke_agent` kind?** CLIENT for remote agent services. INTERNAL for in-process frameworks.
-- **What do I keep at scale?** 100% errors, 100% high-cost, 5% success.
-- **When is drift real?** PSI above 0.2 typically signals meaningful drift.
-- **Is tracing enough?** No. Tracing without evaluation is just expensive logging.
-- **Which metrics are histograms?** `gen_ai.client.token.usage`, `gen_ai.client.operation.duration`, `gen_ai.tool.execution.duration`.
+- **CLIENT hay INTERNAL?** CLIENT vượt một ranh giới tiến trình. INTERNAL là vòng lặp agent và thực thi công cụ.
+- **Kiểu nào cho `invoke_agent`?** CLIENT cho các dịch vụ agent từ xa. INTERNAL cho các framework trong tiến trình.
+- **Tôi giữ gì ở quy mô lớn?** 100% lỗi, 100% chi phí cao, 5% thành công.
+- **Khi nào drift là thật?** PSI trên 0.2 thường báo hiệu drift có ý nghĩa.
+- **Tracing có đủ không?** Không. Tracing không có đánh giá chỉ là ghi nhật ký tốn kém.
+- **Các thước đo nào là histogram?** `gen_ai.client.token.usage`, `gen_ai.client.operation.duration`, `gen_ai.tool.execution.duration`.

@@ -2,7 +2,7 @@
 id: fairness-privacy
 title: Bias, Fairness and Differential Privacy
 code: BF
-subtitle: Measure bias, pick a fairness criterion, train with DP-SGD and audit the privacy claim. Stdlib Python toys.
+subtitle: Đo lường thiên lệch, chọn một tiêu chí công bằng, huấn luyện với DP-SGD và kiểm toán khẳng định quyền riêng tư. Các ví dụ minh họa bằng thư viện chuẩn Python.
 hue: 285
 sources: phases/18-ethics-safety-alignment/20-bias-representational-harm, phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual, phases/18-ethics-safety-alignment/22-differential-privacy-for-llms
 source_hash: d3fc9ec6c40299a3
@@ -13,47 +13,47 @@ type: comparison
 span: 2
 from: phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual/docs/en.md
 
-| Factor | Group fairness | Individual fairness | Counterfactual fairness |
+| Yếu tố | Công bằng nhóm | Công bằng cá nhân | Công bằng phản thực |
 |---|---|---|---|
-| Rule | Equal rates across protected groups | Similar individuals get similar decisions | Decision unchanged when sensitive attributes change |
-| Source | Demographic parity, equalized odds, CUAE | Dwork et al. 2012 | Kusner et al. 2017 |
-| Needs | Group labels and outcomes | A similarity metric d | A causal DAG |
-| Formal test | Equal rates per group | Lipschitz constant L | Counterfactual alteration |
-| Weak point | Criteria conflict under unequal base rates | Defining d is a policy question | Only as justified as the DAG |
+| Quy tắc | Các tỷ lệ bằng nhau giữa các nhóm được bảo vệ | Các cá nhân tương tự nhận các quyết định tương tự | Quyết định không đổi khi các thuộc tính nhạy cảm thay đổi |
+| Nguồn | Ngang bằng nhân khẩu học, equalized odds, CUAE | Dwork và cộng sự 2012 | Kusner và cộng sự 2017 |
+| Cần | Các nhãn nhóm và kết quả | Một thước đo tương tự d | Một DAG nhân quả |
+| Kiểm thử hình thức | Các tỷ lệ bằng nhau theo nhóm | Hằng số Lipschitz L | Thay đổi phản thực |
+| Điểm yếu | Các tiêu chí xung đột dưới các tỷ lệ cơ sở không bằng nhau | Định nghĩa d là một câu hỏi chính sách | Chỉ có cơ sở bằng mức DAG có cơ sở |
 
 ## Use each criterion when
 type: tips
 from: phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual/docs/en.md
 
-- Use demographic parity when the claim is equal acceptance rates.
-- Use equalized odds when the claim is equal TPR and FPR across groups.
-- Use conditional use accuracy equality when the claim is equal predictive value.
-- Use individual fairness when you can define a task-specific metric d.
-- Use counterfactual fairness when you have a causal DAG of the population.
-- Use backtracking counterfactuals when the law forbids interventions on protected attributes.
+- Dùng ngang bằng nhân khẩu học khi khẳng định là các tỷ lệ chấp nhận bằng nhau.
+- Dùng equalized odds khi khẳng định là TPR và FPR bằng nhau giữa các nhóm.
+- Dùng sự bằng nhau về độ chính xác sử dụng có điều kiện khi khẳng định là giá trị dự đoán bằng nhau.
+- Dùng công bằng cá nhân khi bạn có thể định nghĩa một thước đo d riêng cho tác vụ.
+- Dùng công bằng phản thực khi bạn có một DAG nhân quả của quần thể.
+- Dùng các phản thực truy ngược khi luật cấm các can thiệp vào các thuộc tính được bảo vệ.
 
 ## Formulas
 type: concepts
 from: phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual/docs/en.md, phases/18-ethics-safety-alignment/22-differential-privacy-for-llms/docs/en.md, phases/18-ethics-safety-alignment/20-bias-representational-harm/code/main.py
 
-- **Demographic parity**: P(Y=1 | A=a) = P(Y=1 | A=a') for all groups.
+- **Ngang bằng nhân khẩu học**: P(Y=1 | A=a) = P(Y=1 | A=a') cho mọi nhóm.
 - **Equalized odds**: P(Y=1 | Y*=y, A=a) = P(Y=1 | Y*=y, A=a').
-- **Conditional use accuracy**: P(Y*=y | Y=y, A=a) = P(Y*=y | Y=y, A=a').
-- **Individual fairness**: |f(x) - f(x')| <= L * d(x, x')
+- **Độ chính xác sử dụng có điều kiện**: P(Y*=y | Y=y, A=a) = P(Y*=y | Y=y, A=a').
+- **Công bằng cá nhân**: |f(x) - f(x')| <= L * d(x, x')
 - **(ε, δ)-DP**: $P(M(D) \in S) \le e^{\varepsilon} \cdot P(M(D') \in S) + \delta$
-- **WEAT term**: s(w, X, Y) = mean cosine(w, X) - mean cosine(w, Y)
-- **WEAT effect**: mean_a(s) - mean_b(s) over identity groups.
+- **Số hạng WEAT**: s(w, X, Y) = mean cosine(w, X) - mean cosine(w, Y)
+- **Hiệu ứng WEAT**: mean_a(s) - mean_b(s) trên các nhóm danh tính.
 
 ## DP-SGD recipe
 type: flow
 from: phases/18-ethics-safety-alignment/22-differential-privacy-for-llms/docs/en.md
 
-1. **Sampler**: sample a mini-batch.
-2. **Trainer**: compute per-example gradients.
-3. **Clipper**: clip each per-example gradient to a threshold C.
-4. **Noise**: sum the clipped gradients and add Gaussian noise with std $\sigma \cdot C$.
-5. **Optimizer**: use the noisy sum to update parameters.
-6. **Accountant**: track the privacy cost with Moments Accountant or Rényi DP accountant.
+1. **Bộ lấy mẫu**: lấy mẫu một mini-batch.
+2. **Bộ huấn luyện**: tính các gradient theo từng ví dụ.
+3. **Bộ cắt**: cắt mỗi gradient theo từng ví dụ đến một ngưỡng C.
+4. **Nhiễu**: cộng tổng các gradient đã cắt và thêm nhiễu Gaussian với độ lệch chuẩn $\sigma \cdot C$.
+5. **Bộ tối ưu hóa**: dùng tổng có nhiễu để cập nhật các tham số.
+6. **Bộ hạch toán**: theo dõi chi phí quyền riêng tư bằng Moments Accountant hoặc bộ hạch toán Rényi DP.
 
 ## Where bias is measured
 type: architecture
@@ -123,50 +123,50 @@ eps = analytical_epsilon(max(sigma, 0.01), steps=epochs * len(train_data), delta
 type: defaults
 from: phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual/code/main.py, phases/18-ethics-safety-alignment/22-differential-privacy-for-llms/code/main.py, phases/18-ethics-safety-alignment/22-differential-privacy-for-llms/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Clip norm `C` | 1.0 | Lesson 22 toy |
-| `delta` | 1e-5 | Default of `analytical_epsilon` |
-| `epochs` | 10 | DP-SGD toy, 500 train rows |
-| DP-SGD `lr` | 0.05 | Fixed in the sweep |
-| `sigma` | 0.0 | Standard SGD, infinite epsilon |
-| Published ε | [1, 10] | Illustrative, not a recommended default |
-| Fairness `train` | `steps: int = 200` | `lr: float = 0.1` |
+| Chuẩn cắt `C` | 1.0 | Ví dụ minh họa Bài 22 |
+| `delta` | 1e-5 | Mặc định của `analytical_epsilon` |
+| `epochs` | 10 | Ví dụ minh họa DP-SGD, 500 hàng huấn luyện |
+| DP-SGD `lr` | 0.05 | Cố định trong lượt quét |
+| `sigma` | 0.0 | SGD tiêu chuẩn, epsilon vô hạn |
+| ε được công bố | [1, 10] | Minh họa, không phải mặc định được khuyến nghị |
+| Công bằng `train` | `steps: int = 200` | `lr: float = 0.1` |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/18-ethics-safety-alignment/20-bias-representational-harm/docs/en.md, phases/18-ethics-safety-alignment/20-bias-representational-harm/code/main.py, phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual/code/main.py, phases/18-ethics-safety-alignment/22-differential-privacy-for-llms/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| WEAT effect does not drop to zero | Debiasing reduces but does not eliminate it | Add probability and generated-text metrics |
-| Diverse portrayals, unequal decisions | Only representational harm measured | Measure allocational harm too |
-| Gender eval passes, bias remains | Bias fires on (gender, race) pairs | Run intersectional tests |
-| DP gap shrinks, EO and CUAE worsen | Unequal base rates | State the chosen criterion as policy |
-| Canary MIA shows little leakage | Canaries are not "most extractable" data | Add training-data extraction tests |
-| Outputs safe, individuals re-identified | Confidence scores leak | Do not expose, or truncate/quantize them |
+| Hiệu ứng WEAT không giảm về không | Khử thiên lệch làm giảm nhưng không loại bỏ nó | Thêm các thước đo xác suất và văn bản được sinh |
+| Các cách thể hiện đa dạng, các quyết định không bằng nhau | Chỉ đo tác hại biểu đạt | Đo cả tác hại phân bổ |
+| Đánh giá giới đạt, thiên lệch vẫn còn | Thiên lệch phát động trên các cặp (giới, chủng tộc) | Chạy các kiểm thử giao thoa |
+| Khoảng cách DP thu hẹp, EO và CUAE xấu đi | Các tỷ lệ cơ sở không bằng nhau | Nêu tiêu chí được chọn thành chính sách |
+| Canary MIA cho thấy ít rò rỉ | Các canary không phải dữ liệu "dễ trích xuất nhất" | Thêm các kiểm thử trích xuất dữ liệu huấn luyện |
+| Các đầu ra an toàn, các cá nhân bị tái định danh | Các điểm độ tin cậy rò rỉ | Không công khai, hoặc cắt ngắn/lượng tử hóa chúng |
 
 ## Call the toy code
 type: task-table
 from: phases/18-ethics-safety-alignment/20-bias-representational-harm/code/main.py, phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual/code/main.py, phases/18-ethics-safety-alignment/22-differential-privacy-for-llms/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Score a WEAT probe | `weat_score(<identity_a>, <identity_b>, ...)` |
-| Project out a bias direction | `debias(<emb>)` |
-| Train with reweighting | `train(data, sample_weights=<w>)` |
-| Demographic parity per group | `demographic_parity(preds)` |
-| Equalized odds per group | `equalized_odds(preds)` |
-| Clip one gradient | `clip(<g>, <C>)` |
-| Train with DP-SGD | `dp_sgd(data, epochs, lr, sigma, C)` |
-| Epsilon for a run | `analytical_epsilon(sigma, steps)` |
+| Chấm điểm một probe WEAT | `weat_score(<identity_a>, <identity_b>, ...)` |
+| Chiếu loại một hướng thiên lệch | `debias(<emb>)` |
+| Huấn luyện với tái trọng số | `train(data, sample_weights=<w>)` |
+| Ngang bằng nhân khẩu học theo nhóm | `demographic_parity(preds)` |
+| Equalized odds theo nhóm | `equalized_odds(preds)` |
+| Cắt một gradient | `clip(<g>, <C>)` |
+| Huấn luyện với DP-SGD | `dp_sgd(data, epochs, lr, sigma, C)` |
+| Epsilon cho một lượt chạy | `analytical_epsilon(sigma, steps)` |
 
 ## Questions
 type: qa
 from: phases/18-ethics-safety-alignment/21-fairness-criteria-group-individual-counterfactual/docs/en.md, phases/18-ethics-safety-alignment/22-differential-privacy-for-llms/docs/en.md, phases/18-ethics-safety-alignment/20-bias-representational-harm/docs/en.md
 
-- **Can one model meet all three group criteria?** No. Unequal base rates prevent it (Chouldechova, KMR 2017).
-- **Why backtracking counterfactuals?** They reason from actual features. They do not intervene on the attribute.
-- **Why do MIA and extraction disagree?** They measure different things: inserted canaries vs "most extractable" data.
-- **What does LoRA + DP-SGD protect?** The adapter. The base model is held fixed.
-- **Why uncertainty in WinoIdentity?** Equal error with unequal uncertainty still changes allocation.
+- **Một mô hình có thể đáp ứng cả ba tiêu chí nhóm không?** Không. Các tỷ lệ cơ sở không bằng nhau ngăn điều đó (Chouldechova, KMR 2017).
+- **Tại sao các phản thực truy ngược?** Chúng suy luận từ các đặc trưng thực tế. Chúng không can thiệp vào thuộc tính.
+- **Tại sao MIA và trích xuất bất đồng?** Chúng đo những thứ khác nhau: các canary được chèn so với dữ liệu "dễ trích xuất nhất".
+- **LoRA + DP-SGD bảo vệ gì?** Adapter. Mô hình nền được giữ cố định.
+- **Tại sao sự không chắc chắn trong WinoIdentity?** Sai số bằng nhau với sự không chắc chắn không bằng nhau vẫn thay đổi việc phân bổ.
