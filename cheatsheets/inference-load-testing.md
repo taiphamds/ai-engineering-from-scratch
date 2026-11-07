@@ -2,7 +2,7 @@
 id: inference-load-testing
 title: Inference Metrics and Load Testing
 code: IM
-subtitle: Find why a load test lies. TTFT, TPOT, goodput, P99, realistic prompts, retry storms and hedged reads.
+subtitle: Tìm lý do một kiểm thử tải nói dối. TTFT, TPOT, goodput, P99, các prompt thực tế, bão thử lại và đọc có hedge.
 hue: 352
 sources: phases/17-infrastructure-and-production/08-inference-metrics-goodput, phases/17-infrastructure-and-production/22-load-testing-llm-apis, projects/retry-storm-lab, projects/hedged-request-lab
 source_hash: 26e858df4a14ef8f
@@ -12,16 +12,16 @@ source_hash: 26e858df4a14ef8f
 type: troubleshooting
 from: phases/17-infrastructure-and-production/08-inference-metrics-goodput, phases/17-infrastructure-and-production/22-load-testing-llm-apis, projects/retry-storm-lab, projects/hedged-request-lab
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Test held at 500 users, prod fell at 200 | Identical prompts hit the prefix cache | `--mean-input-tokens` plus `--stddev-input-tokens` |
-| Locust ITL high, server is fine | GIL trap: client tokenization backlog | LLM-Locust or a compiled harness |
-| GenAI-Perf TPOT 6 ms, LLMPerf 11 ms | GenAI-Perf excludes TTFT from ITL | State the tool and the definition |
-| High throughput, users leave | Low goodput, tail blows the SLO | Gate deploys on goodput |
-| Mean TPOT 9 ms, users complain | Right-skewed tail, P99 TPOT 65 ms | Report P50, P90, P99 |
-| TPOT spikes to 50 ms | Long prefill on a neighbor sequence | Chunked prefill |
-| All clients retry at the same time | Synchronized exponential waits | `--jitter=true` and a shared `--budget` |
-| Hedge looks free | Cancel does not stop server work | Count fixture work next to latency |
+| Kiểm thử chịu được 500 người dùng, production sụp ở 200 | Các prompt giống hệt trúng prefix cache | `--mean-input-tokens` cộng `--stddev-input-tokens` |
+| ITL Locust cao, máy chủ vẫn ổn | Bẫy GIL: backlog token hóa client | LLM-Locust hoặc một harness được biên dịch |
+| TPOT GenAI-Perf 6 ms, LLMPerf 11 ms | GenAI-Perf loại TTFT khỏi ITL | Nêu công cụ và định nghĩa |
+| Thông lượng cao, người dùng rời đi | Goodput thấp, đuôi vượt SLO | Kiểm soát triển khai bằng goodput |
+| TPOT trung bình 9 ms, người dùng phàn nàn | Đuôi lệch phải, TPOT P99 65 ms | Báo cáo P50, P90, P99 |
+| TPOT tăng vọt lên 50 ms | Prefill dài trên một chuỗi lân cận | Prefill chia chunk |
+| Mọi client thử lại cùng lúc | Các khoảng chờ mũ đồng bộ | `--jitter=true` và một `--budget` chung |
+| Hedge có vẻ miễn phí | Hủy không dừng công việc máy chủ | Đếm công việc fixture cạnh độ trễ |
 
 ## Metric formulas
 type: annotated-code
@@ -41,36 +41,36 @@ goodput = fraction of requests meeting (TTFT <= a) AND (TPOT <= b) AND (E2E <= c
 type: comparison
 from: phases/17-infrastructure-and-production/08-inference-metrics-goodput
 
-| Factor | loose | target | tight |
+| Yếu tố | lỏng | mục tiêu | chặt |
 |---|---|---|---|
 | TTFT ms | 800 | 500 | 300 |
 | TPOT ms | 25 | 15 | 10 |
 | E2E ms | 3000 | 2000 | 1500 |
-| Verdict | SHIPPABLE at 99% | DEGRADED at 95% | FAILING below |
+| Phán quyết | SHIPPABLE ở 99% | DEGRADED ở 95% | FAILING dưới |
 
 ## Four load patterns
 type: comparison
 span: 2
 from: phases/17-infrastructure-and-production/22-load-testing-llm-apis/docs/en.md
 
-| Factor | Steady-state | Ramp | Spike | Soak |
+| Yếu tố | Trạng thái ổn định | Tăng dần | Đột biến | Ngâm tải |
 |---|---|---|---|---|
-| Shape | Constant RPS | 0 to target RPS | Sudden 3-10x RPS, then back | Steady-state |
-| Duration | 30-60 min | 15 min | 2 min | 4-8 hours |
-| Catches | Baseline regressions | Capacity breakpoint, warm-up anomalies | Autoscaling latency, queue saturation, cold start | Memory leaks, connection-pool drift |
+| Hình dạng | RPS không đổi | 0 đến RPS mục tiêu | RPS đột ngột 3-10x, rồi trở lại | Trạng thái ổn định |
+| Thời lượng | 30-60 phút | 15 phút | 2 phút | 4-8 giờ |
+| Bắt được | Các hồi quy đường cơ sở | Điểm gãy dung lượng, các bất thường warmup | Độ trễ autoscaling, bão hòa hàng đợi, khởi động lạnh | Rò rỉ bộ nhớ, drift connection-pool |
 
 ## Use each tool when
 type: concepts
 from: phases/17-infrastructure-and-production/22-load-testing-llm-apis/docs/en.md
 
-- **LLMPerf**: a benchmark run. Rust-backed tokenization, mean/stddev prompts.
-- **GenAI-Perf**: you need the NVIDIA reference. ITL excludes TTFT.
-- **LLM-Locust**: your team uses Locust. It fixes the GIL trap.
-- **guidellm**: large-scale synthetic benchmarking.
-- **k6 v2026.1.0**: CI/CD gates and SLA tests. Streaming-aware, no GIL.
-- **k6 Operator**: distributed tests through TestRun / PrivateLoadZone CRDs.
-- **Vegeta**: constant-rate saturation of a gateway or rate limit.
-- **Locust 2.43.3 stock**: never alone for LLMs. It has the GIL trap.
+- **LLMPerf**: một lượt benchmark. Token hóa có nền Rust, các prompt trung bình/độ lệch chuẩn.
+- **GenAI-Perf**: bạn cần bản tham chiếu NVIDIA. ITL loại TTFT.
+- **LLM-Locust**: nhóm của bạn dùng Locust. Nó sửa bẫy GIL.
+- **guidellm**: benchmark tổng hợp quy mô lớn.
+- **k6 v2026.1.0**: các cổng CI/CD và kiểm thử SLA. Nhận biết streaming, không GIL.
+- **k6 Operator**: các kiểm thử phân tán thông qua các CRD TestRun / PrivateLoadZone.
+- **Vegeta**: bão hòa tốc độ không đổi của một gateway hoặc giới hạn tốc độ.
+- **Locust 2.43.3 nguyên bản**: không bao giờ dùng riêng cho các LLM. Nó có bẫy GIL.
 
 ## Run the labs
 type: annotated-code
@@ -94,62 +94,62 @@ go run . --samples 3 --delay-ms 10 --out /tmp/hedge-report.json  # 80ms primary,
 type: defaults
 from: projects/retry-storm-lab/solution/main.go, projects/retry-storm-lab/README.md, projects/hedged-request-lab/solution/main.go, projects/hedged-request-lab/README.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `--clients` | 20 | Concurrent clients |
-| `--budget` | 12 | Shared retry attempts |
-| `--base-ms` | 10 | Initial backoff |
-| `--max-ms` | 80 | Maximum retry wait |
-| `--attempts` | 4 | Maximum attempts per client |
-| `--capacity` | 5 | Simulated capacity per exact millisecond |
-| `--delay-ms` | 10 | Hedge delay |
-| `--samples` | 3 | Samples per policy |
+| `--clients` | 20 | Các client đồng thời |
+| `--budget` | 12 | Các lần thử lại dùng chung |
+| `--base-ms` | 10 | Backoff ban đầu |
+| `--max-ms` | 80 | Chờ thử lại tối đa |
+| `--attempts` | 4 | Số lần thử tối đa mỗi client |
+| `--capacity` | 5 | Dung lượng mô phỏng mỗi mili giây chính xác |
+| `--delay-ms` | 10 | Độ trễ hedge |
+| `--samples` | 3 | Các mẫu mỗi chính sách |
 
 ## Lab error strings
 type: command-table
 from: projects/retry-storm-lab/solution/main.go, projects/hedged-request-lab/solution/main.go
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `invalid bounded policy` | Base below 1, cap below base, or attempts over 10 |
-| `non-retryable HTTP status` | Status is not 429, 502, 503 or 504 |
-| `server delay exceeds policy cap` | Retry-After is above the policy cap |
-| `retry attempts or shared budget exhausted` | No attempts or budget left |
-| `winner requires HTTP 200` | A fast error cannot win the hedge |
-| `body exceeds 64 KiB` | Response body is over the read limit |
-| `no valid response` | Both hedge attempts failed |
-| `samples must be 1..100` | Sample count is out of range |
+| `invalid bounded policy` | Base dưới 1, cap dưới base, hoặc attempts trên 10 |
+| `non-retryable HTTP status` | Trạng thái không phải 429, 502, 503 hoặc 504 |
+| `server delay exceeds policy cap` | Retry-After trên giới hạn chính sách |
+| `retry attempts or shared budget exhausted` | Không còn lần thử hoặc ngân sách |
+| `winner requires HTTP 200` | Một lỗi nhanh không thể thắng hedge |
+| `body exceeds 64 KiB` | Nội dung phản hồi trên giới hạn đọc |
+| `no valid response` | Cả hai lần thử hedge thất bại |
+| `samples must be 1..100` | Số mẫu ngoài khoảng |
 
 ## One hedged read
 type: flow
 from: projects/hedged-request-lab/stages, projects/hedged-request-lab/README.md
 
-1. **Client**: starts the primary GET and a delay timer.
-2. **Client**: a valid primary before the timer prevents the hedge.
-3. **Client**: else launches at most one secondary. Delay is 0 to 1 second.
-4. **Validator**: only HTTP 200 with a nonempty JSON value can win.
-5. **Client**: cancels the loser and observes it for at most 100ms.
-6. **Receipt**: records late and unobserved attempts and winner latency.
-7. **Fixture**: counts server work that continues after cancel.
+1. **Client**: bắt đầu GET chính và một bộ hẹn giờ trì hoãn.
+2. **Client**: một lần chính hợp lệ trước bộ hẹn giờ ngăn hedge.
+3. **Client**: nếu không khởi chạy tối đa một lần phụ. Trì hoãn từ 0 đến 1 giây.
+4. **Trình xác thực**: chỉ HTTP 200 với một giá trị JSON không rỗng có thể thắng.
+5. **Client**: hủy bên thua và quan sát nó tối đa 100ms.
+6. **Biên nhận**: ghi lại các lần thử muộn và không được quan sát cùng độ trễ bên thắng.
+7. **Fixture**: đếm công việc máy chủ tiếp tục sau khi hủy.
 
 ## Worked numbers
 type: qa
 from: phases/17-infrastructure-and-production/08-inference-metrics-goodput, projects/retry-storm-lab/stages, projects/hedged-request-lab/stages
 
-- **TTFT 500 ms, 100 tokens in 700 ms decode?** GenAI-Perf `ITL = 700/99 = 7.07 ms`. LLMPerf `ITL = 1200/100 = 12.00 ms`.
-- **Twenty clients, four attempts, budget 12?** At most 32 total calls.
-- **Base 10, cap 25, no jitter?** Waits of 10,20,25,25.
-- **Three baseline and three hedged samples?** Three calls versus six. The fixture records nine.
-- **Samples [2,4,10,20,80]?** P50=10, P95=80, maximum=80.
-- **Primary HTTP 500 at 1ms, secondary valid at 15ms?** The secondary wins. A fast error cannot win.
+- **TTFT 500 ms, 100 token trong 700 ms decode?** GenAI-Perf `ITL = 700/99 = 7.07 ms`. LLMPerf `ITL = 1200/100 = 12.00 ms`.
+- **Hai mươi client, bốn lần thử, ngân sách 12?** Tối đa 32 lần gọi tổng cộng.
+- **Base 10, cap 25, không jitter?** Các khoảng chờ 10,20,25,25.
+- **Ba mẫu đường cơ sở và ba mẫu hedge?** Ba lần gọi so với sáu. Fixture ghi lại chín.
+- **Các mẫu [2,4,10,20,80]?** P50=10, P95=80, tối đa=80.
+- **HTTP 500 chính ở 1ms, phụ hợp lệ ở 15ms?** Bên phụ thắng. Một lỗi nhanh không thể thắng.
 
 ## Reference numbers and gates
 type: tips
 from: phases/17-infrastructure-and-production/08-inference-metrics-goodput/docs/en.md, phases/17-infrastructure-and-production/22-load-testing-llm-apis/docs/en.md
 
-- Llama-3.1-8B-Instruct on TRT-LLM: mean TTFT 162 ms, mean TPOT 7.33 ms.
-- Consumer 70B SLO: TTFT P99 <= 800 ms, TPOT P99 <= 25 ms, goodput >= 99%.
-- Run at 2x peak concurrency. Take 30-50 iterations.
-- Use `--mean-input-tokens 800 --stddev-input-tokens 300 --mean-output-tokens 150`.
-- CI gate: P50/P95 TTFT, 5xx < 5%, TPOT under threshold. Break the build on breach.
-- Publish tool name, tool version, model, hardware, concurrency and prompt distribution.
+- Llama-3.1-8B-Instruct trên TRT-LLM: TTFT trung bình 162 ms, TPOT trung bình 7.33 ms.
+- SLO 70B cho người tiêu dùng: TTFT P99 <= 800 ms, TPOT P99 <= 25 ms, goodput >= 99%.
+- Chạy ở mức đồng thời đỉnh 2x. Lấy 30-50 lần lặp.
+- Dùng `--mean-input-tokens 800 --stddev-input-tokens 300 --mean-output-tokens 150`.
+- Cổng CI: TTFT P50/P95, 5xx < 5%, TPOT dưới ngưỡng. Làm build thất bại khi vi phạm.
+- Công bố tên công cụ, phiên bản công cụ, mô hình, phần cứng, mức đồng thời và phân phối prompt.

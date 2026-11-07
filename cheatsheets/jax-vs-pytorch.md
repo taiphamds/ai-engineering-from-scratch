@@ -2,7 +2,7 @@
 id: jax-vs-pytorch
 title: JAX against PyTorch
 code: JP
-subtitle: Eager tape autograd against traced, compiled pure functions. The same MNIST MLP in both, with APIs and gotchas.
+subtitle: Autograd tape eager so với các hàm thuần được trace, biên dịch. Cùng MLP MNIST trong cả hai, với các API và điểm dễ mắc lỗi.
 hue: 280
 sources: phases/03-deep-learning-core/10-mini-framework, phases/03-deep-learning-core/11-intro-to-pytorch, phases/03-deep-learning-core/12-intro-to-jax
 source_hash: 74354f7a9889b59d
@@ -12,31 +12,31 @@ source_hash: 74354f7a9889b59d
 type: comparison
 from: phases/03-deep-learning-core/11-intro-to-pytorch/docs/en.md, phases/03-deep-learning-core/12-intro-to-jax/docs/en.md
 
-| Factor | PyTorch | JAX |
+| Yếu tố | PyTorch | JAX |
 |---|---|---|
-| Autodiff | Tape-based autograd | Functional transforms |
-| Execution | Eager (C++ kernels) | Traced + JIT compiled |
-| Model | `nn.Module` | Pure function: `f(params, x) -> y` |
-| TPU support | Community-maintained (torch_xla) | First-class |
-| GPU support | Best-in-class (native CUDA) | Good (CUDA via XLA) |
-| Debugging | Easy (eager, line-by-line) | Hard (tracing + compilation) |
-| Speed (MNIST MLP) | ~0.5s/epoch | ~0.3s/epoch |
-| Multi-device | `FSDP` | `jax.pmap(f)` |
+| Vi phân tự động | Autograd dựa trên tape | Các phép biến đổi hàm |
+| Thực thi | Eager (các kernel C++) | Được trace + biên dịch JIT |
+| Mô hình | `nn.Module` | Hàm thuần: `f(params, x) -> y` |
+| Hỗ trợ TPU | Được cộng đồng bảo trì (torch_xla) | Hạng nhất |
+| Hỗ trợ GPU | Tốt nhất trong lớp (CUDA native) | Tốt (CUDA qua XLA) |
+| Gỡ lỗi | Dễ (eager, từng dòng) | Khó (tracing + biên dịch) |
+| Tốc độ (MLP MNIST) | ~0.5s/epoch | ~0.3s/epoch |
+| Nhiều thiết bị | `FSDP` | `jax.pmap(f)` |
 
 ## Same task, two APIs
 type: comparison
 from: phases/03-deep-learning-core/11-intro-to-pytorch/docs/en.md, phases/03-deep-learning-core/12-intro-to-jax/docs/en.md
 
-| Task | PyTorch | JAX |
+| Tác vụ | PyTorch | JAX |
 |---|---|---|
-| Get gradients | `loss.backward()` | `jax.grad(loss_fn)(params, x, y)` |
-| Clear gradients | `optimizer.zero_grad()` | Not needed. Grads are return values |
-| Update params | `optimizer.step()` | `optax.apply_updates(params, updates)` |
+| Lấy các gradient | `loss.backward()` | `jax.grad(loss_fn)(params, x, y)` |
+| Xóa các gradient | `optimizer.zero_grad()` | Không cần. Các gradient là các giá trị trả về |
+| Cập nhật các tham số | `optimizer.step()` | `optax.apply_updates(params, updates)` |
 | Adam | `torch.optim.Adam(model.parameters(), lr=1e-3)` | `optax.adam(learning_rate=1e-3)` |
-| Batch over examples | `for x in batch:` | `jax.vmap(f)` |
-| Hold params | `model.parameters()` | Immutable pytree of arrays |
-| Seed randomness | `torch.manual_seed` | `jax.random.PRNGKey(42)` |
-| Save weights | `torch.save(model.state_dict(), "model.pt")` | `checkpointer.save('/tmp/model', params)` |
+| Batch qua các ví dụ | `for x in batch:` | `jax.vmap(f)` |
+| Giữ các tham số | `model.parameters()` | Pytree bất biến của các mảng |
+| Đặt seed ngẫu nhiên | `torch.manual_seed` | `jax.random.PRNGKey(42)` |
+| Lưu các trọng số | `torch.save(model.state_dict(), "model.pt")` | `checkpointer.save('/tmp/model', params)` |
 
 ## Two execution models
 type: architecture
@@ -63,13 +63,13 @@ edge | jit | xla | trace
 type: flow
 from: phases/03-deep-learning-core/12-intro-to-jax/docs/en.md, phases/03-deep-learning-core/12-intro-to-jax/code/jax_intro.py
 
-1. **init_params**: `random.split(key, 3)` gives three keys. He scale is `jnp.sqrt(2.0 / 784)`.
-2. **optimizer.init**: `opt_state = optimizer.init(params)` holds the Adam state.
-3. **jax.value_and_grad**: returns the loss and the grads in one pass.
-4. **optimizer.update**: turns the grads into updates and a new `opt_state`.
-5. **optax.apply_updates**: returns new params. Nothing is mutated.
-6. **First call**: JAX traces `train_step` and compiles it to XLA. The first epoch is slow.
-7. **Later calls**: skip Python. Epochs 2-10 are fast. 10 epochs give ~97% test accuracy.
+1. **init_params**: `random.split(key, 3)` cho ba khóa. Thang He là `jnp.sqrt(2.0 / 784)`.
+2. **optimizer.init**: `opt_state = optimizer.init(params)` giữ trạng thái Adam.
+3. **jax.value_and_grad**: trả về loss và các gradient trong một lượt.
+4. **optimizer.update**: chuyển các gradient thành các cập nhật và một `opt_state` mới.
+5. **optax.apply_updates**: trả về các tham số mới. Không có gì bị biến đổi tại chỗ.
+6. **Lần gọi đầu tiên**: JAX trace `train_step` và biên dịch nó thành XLA. Epoch đầu chậm.
+7. **Các lần gọi sau**: bỏ qua Python. Các epoch 2-10 nhanh. 10 epoch cho độ chính xác kiểm thử ~97%.
 
 ## PyTorch: MNIST MLP loop
 type: annotated-code
@@ -119,61 +119,61 @@ type: task-table
 span: 2
 from: phases/03-deep-learning-core/12-intro-to-jax/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Differentiate a function | `jax.grad(f)` |
-| Second derivative | `jax.grad(jax.grad(f))` |
-| Batch a one-example function | `jax.vmap(predict, in_axes=(None, 0))` |
-| Per-example gradients | `jax.vmap(jax.grad(loss_fn), in_axes=(None, 0, 0))` |
-| Split the batch over devices | `jax.pmap(train_step, axis_name='devices')` |
-| Update every leaf | `jax.tree.map(lambda p, g: p - lr * g, params, grads)` |
-| Set one element | `a = a.at[0].set(5)` |
-| Clip, then Adam | `optax.chain(optax.clip_by_global_norm(1.0), optax.adam(1e-3))` |
+| Lấy đạo hàm một hàm | `jax.grad(f)` |
+| Đạo hàm bậc hai | `jax.grad(jax.grad(f))` |
+| Batch một hàm một ví dụ | `jax.vmap(predict, in_axes=(None, 0))` |
+| Các gradient theo từng ví dụ | `jax.vmap(jax.grad(loss_fn), in_axes=(None, 0, 0))` |
+| Chia batch trên các thiết bị | `jax.pmap(train_step, axis_name='devices')` |
+| Cập nhật mọi lá | `jax.tree.map(lambda p, g: p - lr * g, params, grads)` |
+| Đặt một phần tử | `a = a.at[0].set(5)` |
+| Cắt, rồi Adam | `optax.chain(optax.clip_by_global_norm(1.0), optax.adam(1e-3))` |
 
 ## Install and run
 type: command-table
 from: phases/03-deep-learning-core/12-intro-to-jax/docs/en.md, phases/03-deep-learning-core/12-intro-to-jax/code/jax_intro.py, phases/03-deep-learning-core/11-intro-to-pytorch/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `pip install jax jaxlib optax flax` | Installs JAX, Optax and Flax |
-| `pip install jax[cuda12]` | Installs JAX with GPU support |
-| `pip install jax[tpu] -f <url>` | Installs JAX for TPU on Google Cloud |
-| `XLA_PYTHON_CLIENT_PREALLOCATE=false` | Stops the 75% GPU memory preallocation |
-| `jax.debug.print()` | Prints inside a jitted function |
-| `fast_fn(x).block_until_ready()` | Waits for the result before you stop a timer |
-| `torch.load("model.pt", weights_only=True)` | Loads a saved state dict |
+| `pip install jax jaxlib optax flax` | Cài JAX, Optax và Flax |
+| `pip install jax[cuda12]` | Cài JAX với hỗ trợ GPU |
+| `pip install jax[tpu] -f <url>` | Cài JAX cho TPU trên Google Cloud |
+| `XLA_PYTHON_CLIENT_PREALLOCATE=false` | Ngăn việc cấp phát trước 75% bộ nhớ GPU |
+| `jax.debug.print()` | In bên trong một hàm được JIT |
+| `fast_fn(x).block_until_ready()` | Chờ kết quả trước khi bạn dừng một bộ đo thời gian |
+| `torch.load("model.pt", weights_only=True)` | Nạp một state dict được lưu |
 
 ## Gotchas
 type: troubleshooting
 from: phases/03-deep-learning-core/11-intro-to-pytorch/docs/en.md, phases/03-deep-learning-core/12-intro-to-jax/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| `Expected all tensors to be on the same device` | Model and batch on different devices | Move both with `.to(device)` |
-| Wrong gradients and no error | Softmax output into `CrossEntropyLoss` | Pass raw logits |
-| First step is slow | JIT compiles on the first call | Warm up before you benchmark |
-| `if x > 0` fails inside JIT | Control flow depends on a traced value | Use `jax.lax.cond` |
-| Python loop inside JIT is slow | Loop over JAX arrays | Use `jax.lax.scan` or `jax.lax.fori_loop` |
-| `a[0] = 5` fails | JAX arrays are immutable | Write `a = a.at[0].set(5)` |
+| `Expected all tensors to be on the same device` | Mô hình và batch trên các thiết bị khác nhau | Di chuyển cả hai bằng `.to(device)` |
+| Các gradient sai và không có lỗi | Đầu ra softmax vào `CrossEntropyLoss` | Truyền các logit thô |
+| Bước đầu chậm | JIT biên dịch ở lần gọi đầu tiên | Warmup trước khi bạn benchmark |
+| `if x > 0` thất bại bên trong JIT | Luồng điều khiển phụ thuộc vào một giá trị được trace | Dùng `jax.lax.cond` |
+| Vòng lặp Python bên trong JIT chậm | Lặp trên các mảng JAX | Dùng `jax.lax.scan` hoặc `jax.lax.fori_loop` |
+| `a[0] = 5` thất bại | Các mảng JAX bất biến | Viết `a = a.at[0].set(5)` |
 
 ## Use X when
 type: tips
 from: phases/03-deep-learning-core/12-intro-to-jax/docs/en.md, phases/03-deep-learning-core/11-intro-to-pytorch/docs/en.md
 
-- Use PyTorch unless you have a specific reason to use JAX.
-- Use PyTorch to debug line by line. `print()`, `pdb` and `breakpoint()` work.
-- Use PyTorch to prototype fast and for the HuggingFace ecosystem.
-- Use JAX when you have TPU access.
-- Use JAX for per-example gradients.
-- Use JAX for multi-device training at massive scale.
+- Dùng PyTorch trừ khi bạn có một lý do cụ thể để dùng JAX.
+- Dùng PyTorch để gỡ lỗi từng dòng. `print()`, `pdb` và `breakpoint()` hoạt động.
+- Dùng PyTorch để tạo nguyên mẫu nhanh và cho hệ sinh thái HuggingFace.
+- Dùng JAX khi bạn có quyền truy cập TPU.
+- Dùng JAX cho các gradient theo từng ví dụ.
+- Dùng JAX cho huấn luyện nhiều thiết bị ở quy mô khổng lồ.
 
 ## Questions
 type: qa
 from: phases/03-deep-learning-core/10-mini-framework/docs/en.md, phases/03-deep-learning-core/11-intro-to-pytorch/docs/en.md, phases/03-deep-learning-core/12-intro-to-jax/docs/en.md
 
-- **Why does JAX need pure functions?** JIT compilation requires them. Same inputs give the same outputs.
-- **Why is there no `zero_grad` in JAX?** `jax.grad` returns grads as values. Tensors store no graph.
-- **Why save `state_dict()`, not the model?** The model object uses pickle. Pickle breaks when you refactor.
-- **Why `torch.no_grad()` in eval?** It disables autograd. Memory use goes down.
-- **What maps from the mini framework?** `Sequential`, `Adam`, `zero_grad`, `backward`, `step`, `train`, `eval`.
+- **Tại sao JAX cần các hàm thuần?** Biên dịch JIT yêu cầu chúng. Cùng các đầu vào cho cùng các đầu ra.
+- **Tại sao không có `zero_grad` trong JAX?** `jax.grad` trả về các gradient dưới dạng các giá trị. Các tensor không lưu đồ thị.
+- **Tại sao lưu `state_dict()`, không phải mô hình?** Đối tượng mô hình dùng pickle. Pickle hỏng khi bạn refactor.
+- **Tại sao `torch.no_grad()` trong eval?** Nó vô hiệu hóa autograd. Mức dùng bộ nhớ giảm.
+- **Điều gì ánh xạ từ mini framework?** `Sequential`, `Adam`, `zero_grad`, `backward`, `step`, `train`, `eval`.

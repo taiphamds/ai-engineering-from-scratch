@@ -2,7 +2,7 @@
 id: information-numerics
 title: Information Theory and Numerical Stability
 code: IT
-subtitle: Entropy, cross-entropy and KL, stable softmax and log-sum-exp, float formats, PCA and distance choice.
+subtitle: Entropy, cross-entropy và KL, softmax ổn định và log-sum-exp, các định dạng float, PCA và lựa chọn khoảng cách.
 hue: 280
 sources: phases/01-math-foundations/09-information-theory, phases/01-math-foundations/10-dimensionality-reduction, phases/01-math-foundations/13-numerical-stability, phases/01-math-foundations/14-norms-and-distances
 source_hash: d0a4a6ec261cbebc
@@ -12,15 +12,15 @@ source_hash: d0a4a6ec261cbebc
 type: concepts
 from: phases/01-math-foundations/09-information-theory/docs/en.md
 
-- **Surprise**: $I(x) = -\log p(x)$. Base 2 gives bits. Base e gives nats.
-- **Entropy**: $H(P) = -\sum_x p(x) \log p(x)$. Fair coin 1 bit. A 99% coin 0.08 bits.
-- **Cross-entropy**: $H(P,Q) = -\sum_x p(x) \log q(x)$. A one-hot label gives $-\log q(\text{true class})$.
-- **KL divergence**: $D_{KL}(P \Vert Q) = H(P,Q) - H(P)$. It is not symmetric.
-- **Mutual information**: $I(X;Y) = H(X) + H(Y) - H(X,Y)$. Zero means independent.
-- **Conditional entropy**: $H(Y \mid X) = H(X,Y) - H(X)$. Decision tree splits minimize it.
-- **Perplexity**: $e^{H(P,Q)}$ in nats. Perplexity 50 is a uniform pick from 50 tokens.
-- **Label smoothing**: $(1-\epsilon)\,\text{hard} + \epsilon / K$. With 0.1 and 4 classes the true class gets 0.925.
-- **Units**: 1 nat is 1.4427 bits. PyTorch and TensorFlow use nats.
+- **Độ bất ngờ**: $I(x) = -\log p(x)$. Cơ số 2 cho bit. Cơ số e cho nat.
+- **Entropy**: $H(P) = -\sum_x p(x) \log p(x)$. Đồng xu công bằng 1 bit. Một đồng xu 99% là 0.08 bit.
+- **Cross-entropy**: $H(P,Q) = -\sum_x p(x) \log q(x)$. Một nhãn one-hot cho $-\log q(\text{true class})$.
+- **Phân kỳ KL**: $D_{KL}(P \Vert Q) = H(P,Q) - H(P)$. Nó không đối xứng.
+- **Thông tin tương hỗ**: $I(X;Y) = H(X) + H(Y) - H(X,Y)$. Bằng không nghĩa là độc lập.
+- **Entropy có điều kiện**: $H(Y \mid X) = H(X,Y) - H(X)$. Các phép chia cây quyết định tối thiểu hóa nó.
+- **Perplexity**: $e^{H(P,Q)}$ theo nat. Perplexity 50 là một lựa chọn đều từ 50 token.
+- **Làm trơn nhãn**: $(1-\epsilon)\,\text{hard} + \epsilon / K$. Với 0.1 và 4 lớp, lớp thật nhận 0.925.
+- **Các đơn vị**: 1 nat là 1.4427 bit. PyTorch và TensorFlow dùng nat.
 
 ## Stable loss path
 type: architecture
@@ -66,122 +66,122 @@ def cross_entropy_stable(true_class, logits):
 type: task-table
 from: phases/01-math-foundations/09-information-theory/code/information_theory.py, phases/01-math-foundations/13-numerical-stability/code/numerical.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Entropy in bits | `entropy(probs, base=2)` |
-| KL divergence | `kl_divergence(p, q, base=2)` |
-| Perplexity from mean CE | `perplexity(avg_cross_entropy, base="e")` |
-| Safe softmax | `softmax_stable(logits)` |
-| Numerical gradient | `numerical_gradient(f, x, h=1e-5)` |
-| Compare to backprop | `check_gradient(analytical, numerical)` |
-| Clip the gradient norm | `clip_by_norm(gradients, max_norm)` |
-| Variance with a large mean | `welford_variance(values)` |
+| Entropy theo bit | `entropy(probs, base=2)` |
+| Phân kỳ KL | `kl_divergence(p, q, base=2)` |
+| Perplexity từ CE trung bình | `perplexity(avg_cross_entropy, base="e")` |
+| Softmax an toàn | `softmax_stable(logits)` |
+| Gradient số | `numerical_gradient(f, x, h=1e-5)` |
+| So sánh với backprop | `check_gradient(analytical, numerical)` |
+| Cắt chuẩn gradient | `clip_by_norm(gradients, max_norm)` |
+| Phương sai với một trung bình lớn | `welford_variance(values)` |
 
 ## Float formats and limits
 type: defaults
 from: phases/01-math-foundations/13-numerical-stability/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| float64 max | 1.8e308 | 11 exponent bits, ~15-16 digits |
-| float32 max | 3.4028235e+38 | 8 exponent bits, ~7-8 digits |
-| float32 min normal | 1.175e-38 | Denormals reach 1.401e-45 |
-| float32 exp overflow | exp(89.0) | Gives inf. exp(88.7) still fits |
-| float32 exp underflow | exp(-104) | Gives 0.0 |
-| float16 max | 65,504 | Gradients below ~6e-8 become 0 |
-| bfloat16 max | 3.4e38 | 8 exponent bits, 7 mantissa bits |
-| float32 machine epsilon | 1.19e-7 | Smallest e with 1.0 + e != 1.0 |
+| float64 lớn nhất | 1.8e308 | 11 bit số mũ, ~15-16 chữ số |
+| float32 lớn nhất | 3.4028235e+38 | 8 bit số mũ, ~7-8 chữ số |
+| float32 chuẩn nhỏ nhất | 1.175e-38 | Các số dưới chuẩn đạt 1.401e-45 |
+| Tràn trên exp float32 | exp(89.0) | Cho inf. exp(88.7) vẫn vừa |
+| Tràn dưới exp float32 | exp(-104) | Cho 0.0 |
+| float16 lớn nhất | 65,504 | Các gradient dưới ~6e-8 trở thành 0 |
+| bfloat16 lớn nhất | 3.4e38 | 8 bit số mũ, 7 bit phần định trị |
+| Epsilon máy float32 | 1.19e-7 | e nhỏ nhất với 1.0 + e != 1.0 |
 
 ## Mixed precision with loss scaling
 type: flow
 from: phases/01-math-foundations/13-numerical-stability/docs/en.md
 
-1. **Master weights**: keep a float32 copy of the weights.
-2. **Forward pass**: run it in float16 for speed.
-3. **Loss**: compute it in float32 to prevent overflow.
-4. **Scale**: multiply the loss by a factor, for example 1024.
-5. **Backward pass**: run it in float16. Gradients are 1024x larger.
-6. **Unscale**: divide the gradients by 1024 before the update.
-7. **Update**: change the float32 master weights.
-8. **Dynamic scale**: start at 65536. Halve on inf. Double after N clean steps.
+1. **Các trọng số chính**: giữ một bản sao float32 của các trọng số.
+2. **Lượt lan truyền xuôi**: chạy nó ở float16 để có tốc độ.
+3. **Loss**: tính nó ở float32 để ngăn tràn trên.
+4. **Đổi tỷ lệ**: nhân loss với một hệ số, ví dụ 1024.
+5. **Lượt lan truyền ngược**: chạy nó ở float16. Các gradient lớn hơn 1024x.
+6. **Bỏ tỷ lệ**: chia các gradient cho 1024 trước cập nhật.
+7. **Cập nhật**: thay đổi các trọng số chính float32.
+8. **Thang động**: bắt đầu ở 65536. Giảm một nửa khi có inf. Tăng gấp đôi sau N bước sạch.
 
 ## Numerical bugs
 type: troubleshooting
 from: phases/01-math-foundations/13-numerical-stability/docs/en.md, phases/01-math-foundations/13-numerical-stability/code/numerical.py
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Loss is NaN after a few epochs | Logits too large, softmax overflowed | Stable softmax, lower LR, clip gradients |
-| Loss stuck at log(num_classes) | Near-uniform outputs, no learning | Check labels, loss and dead ReLUs |
-| Val accuracy 1-3% low | Mixed precision without loss scaling | Dynamic loss scaling or bfloat16 |
-| Gradient norm 0.0 in some layers | Dead ReLUs or float16 underflow | LeakyReLU or GELU, gradient scaling |
-| Results differ between GPUs | Float addition is not associative | `torch.use_deterministic_algorithms(True)` |
-| `exp()` returns inf in the loss | Raw logits without max subtraction | `torch.nn.functional.log_softmax()` |
-| Diverges after float16 switch | Grads below 6e-8, values above 65,504 | AMP with loss scaling, or bfloat16 |
-| Wrong variance for large values | Catastrophic cancellation | `welford_variance` or center the data |
+| Loss là NaN sau một vài epoch | Các logit quá lớn, softmax tràn trên | Softmax ổn định, LR thấp hơn, cắt các gradient |
+| Loss kẹt ở log(num_classes) | Các đầu ra gần đều, không học | Kiểm tra các nhãn, loss và các ReLU chết |
+| Độ chính xác xác thực thấp 1-3% | Độ chính xác hỗn hợp không có loss scaling | Loss scaling động hoặc bfloat16 |
+| Chuẩn gradient 0.0 trong một số lớp | Các ReLU chết hoặc tràn dưới float16 | LeakyReLU hoặc GELU, đổi tỷ lệ gradient |
+| Các kết quả khác nhau giữa các GPU | Phép cộng float không có tính kết hợp | `torch.use_deterministic_algorithms(True)` |
+| `exp()` trả về inf trong loss | Các logit thô không trừ cực đại | `torch.nn.functional.log_softmax()` |
+| Phân kỳ sau khi chuyển float16 | Các gradient dưới 6e-8, các giá trị trên 65,504 | AMP với loss scaling, hoặc bfloat16 |
+| Phương sai sai cho các giá trị lớn | Triệt tiêu thảm họa | `welford_variance` hoặc định tâm dữ liệu |
 
 ## Knobs and thresholds
 type: defaults
 from: phases/01-math-foundations/13-numerical-stability/docs/en.md, phases/01-math-foundations/10-dimensionality-reduction/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Gradient check `h` | 1e-5 | Typical range 1e-5 to 1e-7 |
-| Gradient check pass | 1e-7 | Above 1e-3 something is wrong |
-| `max_norm` | 1.0 | Transformers. 0.5 for RL, 5.0 for simple nets |
-| LayerNorm `epsilon` | 1e-5 | Prevents division by zero |
-| Epsilon in log and divide | 1e-8 | `log(x + 1e-8)` |
-| t-SNE perplexity | 5-50 | The lesson uses 30 |
-| UMAP `n_neighbors` | 15 | With `min_dist` 0.1 |
-| PCA cumulative variance | 0.95 | Or a 90-95% threshold |
+| Kiểm tra gradient `h` | 1e-5 | Khoảng thông thường từ 1e-5 đến 1e-7 |
+| Đạt kiểm tra gradient | 1e-7 | Trên 1e-3 có điều gì đó sai |
+| `max_norm` | 1.0 | Các transformer. 0.5 cho RL, 5.0 cho các mạng đơn giản |
+| LayerNorm `epsilon` | 1e-5 | Ngăn phép chia cho không |
+| Epsilon trong log và chia | 1e-8 | `log(x + 1e-8)` |
+| Perplexity t-SNE | 5-50 | Bài học dùng 30 |
+| UMAP `n_neighbors` | 15 | Với `min_dist` 0.1 |
+| Phương sai tích lũy PCA | 0.95 | Hoặc một ngưỡng 90-95% |
 
 ## Pick a distance
 type: command-table
 from: phases/01-math-foundations/14-norms-and-distances/docs/en.md, phases/01-math-foundations/14-norms-and-distances/code/distances.py
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `cosine_similarity(a, b)` | Text and embeddings. Ignores magnitude |
-| `dot_product(a, b)` | Recommendation. Magnitude encodes popularity |
-| `l2_distance(a, b)` | Pixels and spatial data at comparable scale |
-| `l1_distance(a, b)` | Sparse high-dim features. Robust to outliers |
-| `linf_distance(a, b)` | Worst-case deviation in one dimension |
-| `mahalanobis_distance(x, y, cov_matrix)` | Outliers with correlated features |
-| `jaccard_similarity(set_a, set_b)` | Sets and tags. IoU for segmentation |
-| `edit_distance(s1, s2)` | Strings. Insert, delete or substitute |
+| `cosine_similarity(a, b)` | Văn bản và các embedding. Bỏ qua độ lớn |
+| `dot_product(a, b)` | Đề xuất. Độ lớn mã hóa sự phổ biến |
+| `l2_distance(a, b)` | Các pixel và dữ liệu không gian ở thang tương đương |
+| `l1_distance(a, b)` | Các đặc trưng thưa nhiều chiều. Bền vững với các ngoại lệ |
+| `linf_distance(a, b)` | Độ lệch trường hợp xấu nhất trong một chiều |
+| `mahalanobis_distance(x, y, cov_matrix)` | Các ngoại lệ với các đặc trưng tương quan |
+| `jaccard_similarity(set_a, set_b)` | Các tập và thẻ. IoU cho phân đoạn |
+| `edit_distance(s1, s2)` | Các chuỗi. Chèn, xóa hoặc thay thế |
 
 ## Reduce dimensions
 type: concepts
 from: phases/01-math-foundations/10-dimensionality-reduction/docs/en.md, phases/01-math-foundations/10-dimensionality-reduction/code/dim_reduction.py
 
-- **Curse of dimensionality**: at 1000 dimensions the max/min distance ratio is ~1.02.
-- **PCA**: center, covariance, `np.linalg.eigh`, sort by eigenvalue, keep the top k.
-- **Explained ratio**: one eigenvalue divided by the sum of all eigenvalues.
-- **Pick k**: keep 90-95% of variance, find the elbow, or sweep k on the task.
-- **Reconstruction error**: the sum of the dropped eigenvalues. High error marks an outlier.
-- **t-SNE**: keeps local neighbors. Stochastic and $O(n^2)$. Cluster gaps mean nothing.
-- **UMAP**: faster than t-SNE. It keeps more global structure.
-- **Kernel PCA**: PCA in a kernel feature space. RBF separates concentric circles.
+- **Lời nguyền số chiều**: ở 1000 chiều tỷ lệ khoảng cách lớn nhất/nhỏ nhất là ~1.02.
+- **PCA**: định tâm, hiệp phương sai, `np.linalg.eigh`, sắp xếp theo trị riêng, giữ top k.
+- **Tỷ lệ được giải thích**: một trị riêng chia cho tổng mọi trị riêng.
+- **Chọn k**: giữ 90-95% phương sai, tìm điểm khuỷu, hoặc quét k trên tác vụ.
+- **Sai số tái tạo**: tổng của các trị riêng bị loại. Sai số cao đánh dấu một ngoại lệ.
+- **t-SNE**: giữ các láng giềng cục bộ. Ngẫu nhiên và $O(n^2)$. Các khoảng trống cụm không có ý nghĩa gì.
+- **UMAP**: nhanh hơn t-SNE. Nó giữ nhiều cấu trúc toàn cục hơn.
+- **Kernel PCA**: PCA trong một không gian đặc trưng kernel. RBF phân tách các đường tròn đồng tâm.
 
 ## Questions
 type: qa
 from: phases/01-math-foundations/13-numerical-stability/docs/en.md, phases/01-math-foundations/14-norms-and-distances/docs/en.md, phases/01-math-foundations/09-information-theory/docs/en.md
 
-- **Why subtract the max?** The largest term becomes exp(0) = 1. The sum is at least 1.
-- **Why bfloat16 for training?** It has the float32 range. Loss scaling is usually unnecessary.
-- **Why minimize cross-entropy?** It equals negative log-likelihood. H(P) is constant.
-- **Why is KL not a distance?** It is not symmetric and fails the triangle inequality.
-- **Why Wasserstein for GANs?** It gives gradients when distributions do not overlap.
-- **Why does L1 give sparse weights?** Loss contours touch the L1 diamond at a corner.
-- **Why centered differences?** The error is $O(h^2)$. Forward differences give $O(h)$.
+- **Tại sao trừ cực đại?** Số hạng lớn nhất trở thành exp(0) = 1. Tổng ít nhất là 1.
+- **Tại sao bfloat16 cho huấn luyện?** Nó có khoảng float32. Loss scaling thường không cần thiết.
+- **Tại sao tối thiểu hóa cross-entropy?** Nó bằng log-likelihood âm. H(P) là hằng số.
+- **Tại sao KL không phải một khoảng cách?** Nó không đối xứng và không thỏa bất đẳng thức tam giác.
+- **Tại sao Wasserstein cho các GAN?** Nó cho các gradient khi các phân phối không chồng lấp.
+- **Tại sao L1 cho các trọng số thưa?** Các đường đồng mức loss chạm hình thoi L1 tại một góc.
+- **Tại sao sai phân trung tâm?** Sai số là $O(h^2)$. Sai phân tiến cho $O(h)$.
 
 ## Tips
 type: tips
 from: phases/01-math-foundations/13-numerical-stability/docs/en.md, phases/01-math-foundations/14-norms-and-distances/docs/en.md
 
-- Do not compare floats with `==`. Use `math.isclose()`.
-- Check for nan and inf after each forward pass while you debug: `math.isfinite(x)`.
-- Clamp inputs to exp: `exp(clamp(x, -80, 80))`.
-- Clip by norm with `torch.nn.utils.clip_grad_norm_()`. It keeps the gradient direction.
-- Check each new layer or loss with `torch.autograd.gradcheck()`.
-- With L2-normalized embeddings, cosine and dot product give the same result.
+- Không so sánh các float bằng `==`. Dùng `math.isclose()`.
+- Kiểm tra nan và inf sau mỗi lượt lan truyền xuôi trong khi bạn gỡ lỗi: `math.isfinite(x)`.
+- Chặn các đầu vào cho exp: `exp(clamp(x, -80, 80))`.
+- Cắt theo chuẩn bằng `torch.nn.utils.clip_grad_norm_()`. Nó giữ hướng gradient.
+- Kiểm tra từng lớp hoặc loss mới bằng `torch.autograd.gradcheck()`.
+- Với các embedding được chuẩn hóa L2, cosine và tích vô hướng cho cùng kết quả.

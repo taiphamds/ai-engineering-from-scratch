@@ -2,7 +2,7 @@
 id: inference-optimization
 title: Inference Optimization: KV Cache, Quantization, Batching
 code: IO
-subtitle: KV cache, quantization, batching and speculation. Formulas, scheduler numbers and the mistakes that cost latency.
+subtitle: KV cache, lượng tử hóa, batching và suy đoán. Các công thức, số liệu scheduler và các lỗi làm tốn độ trễ.
 hue: 200
 sources: phases/07-transformers-deep-dive/12-kv-cache-flash-attention, phases/10-llms-from-scratch/11-quantization, phases/10-llms-from-scratch/12-inference-optimization, phases/17-infrastructure-and-production/04-vllm-serving-internals, phases/17-infrastructure-and-production/05-eagle3-speculative-decoding, phases/17-infrastructure-and-production/08-inference-metrics-goodput, phases/17-infrastructure-and-production/09-production-quantization
 source_hash: 24eabbf93445b948
@@ -31,10 +31,10 @@ edge | kv | dec | read
 type: flow
 from: phases/10-llms-from-scratch/12-inference-optimization/code/main.py
 
-1. **Write**: `kv_cache.update` stores the new K and V for each layer.
-2. **Read**: The cache returns the slices up to the current length.
-3. **Attend**: `scaled_dot_product_attention` runs over the cached prefix.
-4. **Advance**: On a one-token decode, `kv_cache.advance(1)` moves the length.
+1. **Ghi**: `kv_cache.update` lưu K và V mới cho từng lớp.
+2. **Đọc**: Cache trả về các lát cắt đến độ dài hiện tại.
+3. **Attention**: `scaled_dot_product_attention` chạy trên tiền tố được cache.
+4. **Tiến**: Trong một lần decode một token, `kv_cache.advance(1)` dịch độ dài.
 
 ## Core softmax update
 type: annotated-code
@@ -55,77 +55,77 @@ s = s * exp_old + sum(exp_new)               # running sum
 type: task-table
 from: phases/07-transformers-deep-dive/12-kv-cache-flash-attention/code/main.py, phases/10-llms-from-scratch/12-inference-optimization/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Count KV cache bytes | `kv_cache_bytes(N, n_layers, n_heads_kv, d_head, dtype=2)` |
-| Tiled attention output | `tiled_softmax_dot(q, Ks, Vs, tile=4)` |
-| Simulate batching | `simulate_continuous_batching(requests, batch_size)` |
-| Cache a shared prefix | `PrefixCache(max_entries=1000)` |
-| Speculate tokens | `speculative_decode(draft_model, target_model, context, num_speculative=5)` |
-| Check memory fit | `memory_budget(config, gpu_memory_gb)` |
+| Đếm các byte KV cache | `kv_cache_bytes(N, n_layers, n_heads_kv, d_head, dtype=2)` |
+| Đầu ra attention chia ô | `tiled_softmax_dot(q, Ks, Vs, tile=4)` |
+| Mô phỏng batching | `simulate_continuous_batching(requests, batch_size)` |
+| Cache một tiền tố dùng chung | `PrefixCache(max_entries=1000)` |
+| Suy đoán các token | `speculative_decode(draft_model, target_model, context, num_speculative=5)` |
+| Kiểm tra bộ nhớ chứa vừa | `memory_budget(config, gpu_memory_gb)` |
 
 ## Defaults
 type: defaults
 from: phases/07-transformers-deep-dive/12-kv-cache-flash-attention/code/main.py, phases/10-llms-from-scratch/12-inference-optimization/code/main.py, phases/17-infrastructure-and-production/04-vllm-serving-internals/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `dtype` in `kv_cache_bytes` | 2 | Bytes per value. fp16 or bf16 |
-| `tile` in `tiled_softmax_dot` | 4 | Keys per tile |
-| `max_entries` in `PrefixCache` | 1000 | Trie node limit |
-| `num_speculative` | 5 | Draft tokens per round |
-| `acceptance_rate` in `DraftModel` | 0.8 | Simulated accept rate |
-| `CHUNK_SIZE` | 512 | Prefill tokens per slice |
-| `KV_BLOCK_SIZE` | 16 | Tokens per KV block |
-| `KV_BLOCKS_AVAILABLE` | 1800 | Toy block budget |
+| `dtype` trong `kv_cache_bytes` | 2 | Byte mỗi giá trị. fp16 hoặc bf16 |
+| `tile` trong `tiled_softmax_dot` | 4 | Các key mỗi ô |
+| `max_entries` trong `PrefixCache` | 1000 | Giới hạn node trie |
+| `num_speculative` | 5 | Các token nháp mỗi vòng |
+| `acceptance_rate` trong `DraftModel` | 0.8 | Tỷ lệ chấp nhận mô phỏng |
+| `CHUNK_SIZE` | 512 | Các token prefill mỗi lát cắt |
+| `KV_BLOCK_SIZE` | 16 | Các token mỗi block KV |
+| `KV_BLOCKS_AVAILABLE` | 1800 | Ngân sách block minh họa |
 
 ## Formulas
 type: concepts
 from: phases/07-transformers-deep-dive/12-kv-cache-flash-attention/code/main.py, phases/10-llms-from-scratch/12-inference-optimization/code/main.py, phases/10-llms-from-scratch/11-quantization/code/main.py, phases/17-infrastructure-and-production/04-vllm-serving-internals/code/main.py
 
-- **KV cache bytes**: `2 * N * n_layers * n_heads_kv * d_head * dtype`.
-- **Per token KV**: two tensors times layers, KV heads, head size and item size.
-- **Running max softmax**: the output matches a full softmax. Only one tile is held.
-- **Block count**: ceiling of total tokens divided by the block size.
-- **Quantization scale**: abs max divided by the integer range maximum.
+- **Các byte KV cache**: `2 * N * n_layers * n_heads_kv * d_head * dtype`.
+- **KV mỗi token**: hai tensor nhân các lớp, các head KV, kích thước head và kích thước phần tử.
+- **Softmax với cực đại chạy**: đầu ra khớp một softmax đầy đủ. Chỉ một ô được giữ.
+- **Số block**: làm tròn lên của tổng token chia cho kích thước block.
+- **Thang lượng tử hóa**: giá trị tuyệt đối lớn nhất chia cho giá trị lớn nhất của khoảng số nguyên.
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/10-llms-from-scratch/12-inference-optimization/code/main.py, phases/17-infrastructure-and-production/04-vllm-serving-internals/code/main.py
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Prefix lookup returns 0 | First tokens differ, so the trie walk stops | Keep the shared prompt identical from token one |
-| Trie stops inserting | `max_entries` reached | Raise `max_entries` |
-| Batch slots sit idle | Static batch waits for the longest output | Use continuous batching |
-| Decode stalls on a long prompt | Prefill is not chunked | Set `chunked` so prefill uses `CHUNK_SIZE` |
-| Speculation is slower | Low acceptance rate | Measure the rate before enabling it |
-| Model does not fit | Weights exceed GPU memory | Quantize or add GPUs |
+| Tra cứu tiền tố trả về 0 | Các token đầu khác nhau, nên việc duyệt trie dừng | Giữ prompt dùng chung giống hệt từ token đầu tiên |
+| Trie ngừng chèn | Đã đạt `max_entries` | Tăng `max_entries` |
+| Các slot batch nhàn rỗi | Batch tĩnh chờ đầu ra dài nhất | Dùng continuous batching |
+| Decode đình trệ trên một prompt dài | Prefill không chia chunk | Đặt `chunked` để prefill dùng `CHUNK_SIZE` |
+| Suy đoán chậm hơn | Tỷ lệ chấp nhận thấp | Đo tỷ lệ trước khi bật nó |
+| Mô hình không vừa | Các trọng số vượt bộ nhớ GPU | Lượng tử hóa hoặc thêm các GPU |
 
 ## Glossary
 type: glossary
 from: phases/10-llms-from-scratch/12-inference-optimization/code/main.py, phases/17-infrastructure-and-production/04-vllm-serving-internals/code/main.py
 
-- **KV cache**: Stored keys and values for past tokens, so they are not recomputed.
-- **Prefill**: Processing the whole prompt before the first output token.
-- **Decode**: Producing one output token per step.
-- **TTFT**: Time to first token. Set when prefill ends.
-- **ITL**: Inter-token latency. Time between output tokens.
+- **KV cache**: Các key và value được lưu cho các token trước, để chúng không được tính lại.
+- **Prefill**: Xử lý toàn bộ prompt trước token đầu ra đầu tiên.
+- **Decode**: Tạo một token đầu ra mỗi bước.
+- **TTFT**: Thời gian đến token đầu tiên. Được đặt khi prefill kết thúc.
+- **ITL**: Độ trễ giữa các token. Thời gian giữa các token đầu ra.
 
 ## Questions
 type: qa
 from: phases/10-llms-from-scratch/12-inference-optimization/code/main.py, phases/17-infrastructure-and-production/04-vllm-serving-internals/code/main.py, phases/17-infrastructure-and-production/08-inference-metrics-goodput/code/main.py
 
-- **Why store K and V?** Each decode step reads them instead of recomputing the prefix.
-- **Why is static batching wasteful?** Every row waits for the largest output length.
-- **Why chunk prefill?** A long prompt would block the decode tokens of other requests.
-- **Why do benchmark tools disagree on TPOT?** One counts the TTFT time in the rate and the other does not.
+- **Tại sao lưu K và V?** Mỗi bước decode đọc chúng thay vì tính lại tiền tố.
+- **Tại sao batching tĩnh lãng phí?** Mỗi hàng chờ độ dài đầu ra lớn nhất.
+- **Tại sao chia chunk prefill?** Một prompt dài sẽ chặn các token decode của các yêu cầu khác.
+- **Tại sao các công cụ benchmark bất đồng về TPOT?** Một công cụ tính thời gian TTFT vào tốc độ còn công cụ kia thì không.
 
 ## Tips
 type: tips
 from: phases/17-infrastructure-and-production/08-inference-metrics-goodput/code/main.py, phases/17-infrastructure-and-production/04-vllm-serving-internals/code/main.py, phases/10-llms-from-scratch/12-inference-optimization/code/main.py
 
-- Report P99 latency, not the mean. Check each request against all three limits.
-- Derive the chunk size and block count from the scheduler constants.
-- Keep the shared prompt prefix identical across requests.
-- Check KV memory against the budget before raising the batch size.
+- Báo cáo độ trễ P99, không phải trung bình. Kiểm tra từng yêu cầu so với cả ba giới hạn.
+- Suy ra kích thước chunk và số block từ các hằng số scheduler.
+- Giữ tiền tố prompt dùng chung giống hệt giữa các yêu cầu.
+- Kiểm tra bộ nhớ KV so với ngân sách trước khi tăng kích thước batch.
