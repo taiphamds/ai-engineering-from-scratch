@@ -105,7 +105,7 @@ from: phases/14-agent-engineering/11-planning-htn-and-evolutionary/docs/en.md, p
 - **ChatHTN**: bộ lập kế hoạch ký hiệu hỏi LLM khi không có phương thức khớp.
 - **Hàm fitness**: điểm số xác định, có thể kiểm tra bằng máy trên các đầu ra.
 - **LLM tăng cường**: LLM cộng tìm kiếm, công cụ và bộ nhớ. Đơn vị nguyên tử.
-- **expected_outcome**: điều kiện thành công của bộ lập kế hoạch. Bộ thực thi không thực thi nó.
+- **expected_outcome**: điều kiện thành công của bộ lập kế hoạch. Bộ thực thi không áp đặt nó.
 - **Lập lại kế hoạch**: chuyển lỗi cho bộ lập kế hoạch. Điều này biến script thành agent.
 
 ## Defaults

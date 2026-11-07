@@ -58,7 +58,7 @@ Abbreviations: L11 = phases/14-agent-engineering/11-planning-htn-and-evolutionar
 - ChatHTN: L11/d:135
 - Hàm fitness: L11/d:137
 - LLM tăng cường: L12/d:108
-- expected_outcome không được thực thi: C24/d:47
+- expected_outcome không được áp đặt: C24/d:47
 - Lập lại kế hoạch biến script thành agent: C24/d:33
 
 ## Defaults (defaults, 6)

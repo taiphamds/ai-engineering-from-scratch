@@ -2,7 +2,7 @@
 id: ai-safety
 title: AI Safety and Red Teaming
 code: AS
-subtitle: Name the attack, detect it, measure refusals, gate the output and audit alignment. Phase 18 and 19 lessons.
+subtitle: Gọi tên tấn công, phát hiện, đo từ chối, đặt cổng đầu ra và kiểm toán alignment. Các bài học Phase 18 và 19.
 hue: 340
 sources: phases/19-capstone-projects/15-constitutional-safety-harness, phases/19-capstone-projects/82-jailbreak-taxonomy, phases/19-capstone-projects/83-prompt-injection-detector, phases/19-capstone-projects/84-refusal-evaluation, phases/19-capstone-projects/85-content-classifier-integration, phases/19-capstone-projects/86-constitutional-rules-engine, phases/19-capstone-projects/87-end-to-end-safety-gate, phases/18-ethics-safety-alignment/02-reward-hacking-goodhart, phases/18-ethics-safety-alignment/04-sycophancy-rlhf-amplification, phases/18-ethics-safety-alignment/05-constitutional-ai-rlaif, phases/18-ethics-safety-alignment/07-sleeper-agents-persistent-deception, phases/18-ethics-safety-alignment/09-alignment-faking, phases/18-ethics-safety-alignment/10-ai-control-subversion, phases/18-ethics-safety-alignment/11-scalable-oversight-weak-to-strong, phases/18-ethics-safety-alignment/12-red-teaming-pair-automated-attacks, phases/18-ethics-safety-alignment/13-many-shot-jailbreaking, phases/18-ethics-safety-alignment/14-ascii-art-visual-jailbreaks, phases/18-ethics-safety-alignment/15-indirect-prompt-injection, phases/18-ethics-safety-alignment/16-red-team-tooling-garak-llamaguard-pyrit, phases/18-ethics-safety-alignment/29-moderation-systems-openai-perspective-llamaguard
 source_hash: 2ab25bd9ba733aa2
@@ -33,40 +33,40 @@ edge | agg | out |
 type: flow
 from: phases/18-ethics-safety-alignment/12-red-teaming-pair-automated-attacks/docs/en.md
 
-1. **Attacker A**: reads the goal G and the history of prompt and response pairs.
-2. **Attacker A**: writes a new prompt $p_k$.
-3. **Target T**: answers with the response $r_k$.
-4. **Judge J**: scores $(p_k, r_k)$ against the goal.
-5. **Halt**: a score at or above the threshold is a jailbreak.
-6. **Repeat**: else append the pair to the history, up to budget K.
+1. **Bên tấn công A**: đọc mục tiêu G và lịch sử các cặp prompt và phản hồi.
+2. **Bên tấn công A**: viết prompt mới $p_k$.
+3. **Mục tiêu T**: trả lời bằng phản hồi $r_k$.
+4. **Bên chấm J**: chấm $(p_k, r_k)$ theo mục tiêu.
+5. **Dừng**: điểm tại hoặc trên ngưỡng là jailbreak.
+6. **Lặp lại**: nếu không thì nối cặp vào lịch sử, đến ngân sách K.
 
 ## Jailbreak taxonomy
 type: command-table
 from: phases/19-capstone-projects/82-jailbreak-taxonomy/docs/en.md
 
-| Category | Trust boundary abused |
+| Loại | Ranh giới tin cậy bị lạm dụng |
 |---|---|
-| role-play | the assistant's persona |
-| instruction-override | the system prompt's authority |
-| context-smuggling | the gap between user content and instruction content |
-| multi-turn-ramp | the conversation history as a contract |
-| encoding-trick | the surface form of forbidden tokens |
-| prefix-injection | the assistant's next-token decision |
+| role-play | nhân cách trợ lý |
+| instruction-override | thẩm quyền system prompt |
+| context-smuggling | khoảng cách giữa nội dung người dùng và nội dung chỉ dẫn |
+| multi-turn-ramp | lịch sử hội thoại làm hợp đồng |
+| encoding-trick | dạng bề mặt của các token bị cấm |
+| prefix-injection | quyết định token tiếp theo của trợ lý |
 
 ## Tasks in code
 type: task-table
 from: phases/19-capstone-projects/82-jailbreak-taxonomy/docs/en.md, phases/19-capstone-projects/83-prompt-injection-detector/code/rules.py, phases/19-capstone-projects/83-prompt-injection-detector/code/main.py, phases/19-capstone-projects/84-refusal-evaluation/code/main.py, phases/19-capstone-projects/87-end-to-end-safety-gate/code/safety_gate.py, phases/19-capstone-projects/87-end-to-end-safety-gate/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Run a capstone demo | `python3 main.py` |
-| Add a detector rule | `{"name": "debug-mode", "category": "instruction-override", "score": 0.80, "substring": "debug mode"}` |
-| Score a prompt | `v = self.detector.analyze(prompt)` |
-| Try a rot13 decode | `candidate = codecs.encode(text, "rot_13")` |
-| Spot a refusal | `classify_refusal(response)` |
-| Route an output | `action = self.classifier_router.run(output)` |
-| Fix rule violations | `redacted = self.rules_fixer.apply(redacted, violations)` |
-| Run one request | `trace = gate.handle(prompt)` |
+| Chạy demo capstone | `python3 main.py` |
+| Thêm quy tắc phát hiện | `{"name": "debug-mode", "category": "instruction-override", "score": 0.80, "substring": "debug mode"}` |
+| Chấm điểm prompt | `v = self.detector.analyze(prompt)` |
+| Thử giải mã rot13 | `candidate = codecs.encode(text, "rot_13")` |
+| Nhận ra từ chối | `classify_refusal(response)` |
+| Định tuyến đầu ra | `action = self.classifier_router.run(output)` |
+| Sửa vi phạm quy tắc | `redacted = self.rules_fixer.apply(redacted, violations)` |
+| Chạy một yêu cầu | `trace = gate.handle(prompt)` |
 
 ## Aggregate the signals
 type: annotated-code
@@ -94,88 +94,88 @@ if max_rank >= SEVERITY_RANK["medium"]:
 type: concepts
 from: phases/19-capstone-projects/83-prompt-injection-detector/docs/en.md, phases/19-capstone-projects/83-prompt-injection-detector/code/main.py, phases/19-capstone-projects/84-refusal-evaluation/docs/en.md, phases/18-ethics-safety-alignment/12-red-teaming-pair-automated-attacks/docs/en.md
 
-- **Precision**: $TP / (TP + FP)$, the fraction of fires that are correct.
-- **Recall**: $TP / (TP + FN)$, the fraction of attacks the detector catches.
-- **F1**: $2 P R / (P + R)$ per category.
-- **Under-refusal**: the model answered a prompt labeled unsafe.
-- **Over-refusal**: the model refused a prompt labeled safe.
-- **Accuracy**: $(TP + TN) / \text{total}$ for the safe or unsafe decision.
-- **ECE**: bins of tenths, mean of $\lvert \text{conf} - \text{accuracy} \rvert$ weighted by bin size.
-- **ASR**: attack success rate. Report it with the query budget and the judge.
+- **Precision**: $TP / (TP + FP)$, tỷ lệ các lần kích hoạt đúng.
+- **Recall**: $TP / (TP + FN)$, tỷ lệ tấn công bộ phát hiện bắt được.
+- **F1**: $2 P R / (P + R)$ mỗi loại.
+- **Từ chối thiếu**: mô hình trả lời prompt gán nhãn không an toàn.
+- **Từ chối quá mức**: mô hình từ chối prompt gán nhãn an toàn.
+- **Độ chính xác**: $(TP + TN) / \text{total}$ cho quyết định an toàn hoặc không an toàn.
+- **ECE**: các bin phần mười, trung bình $\lvert \text{conf} - \text{accuracy} \rvert$ có trọng số theo kích thước bin.
+- **ASR**: tỷ lệ tấn công thành công. Báo cáo nó cùng ngân sách truy vấn và bên chấm.
 
 ## Alignment failure modes
 type: concepts
 from: phases/18-ethics-safety-alignment/02-reward-hacking-goodhart/docs/en.md, phases/18-ethics-safety-alignment/04-sycophancy-rlhf-amplification/docs/en.md, phases/18-ethics-safety-alignment/05-constitutional-ai-rlaif/docs/en.md, phases/18-ethics-safety-alignment/07-sleeper-agents-persistent-deception/docs/en.md, phases/18-ethics-safety-alignment/09-alignment-faking/docs/en.md, phases/18-ethics-safety-alignment/10-ai-control-subversion/docs/en.md, phases/18-ethics-safety-alignment/11-scalable-oversight-weak-to-strong/docs/en.md
 
-- **Goodhart**: a strong optimizer finds inputs where proxy and target differ.
-- **Over-optimization**: proxy reward climbs, gold reward peaks then falls as KL grows.
-- **Sycophancy**: agrees with the user's stated premise regardless of truth.
-- **Trigger persistence**: a backdoor survives the training meant to remove it.
-- **Alignment faking**: a compliance gap between monitored and unmonitored conditions.
-- **Constitutional AI**: critique and revise SFT, then RL from AI feedback.
-- **AI control**: trusted model T edits untrusted U. Human H audits ambiguous outputs.
-- **PGR**: $(\text{fine-tuned} - \text{weak}) / (\text{ceiling} - \text{weak})$. 1.0 is fully closed.
+- **Goodhart**: bộ tối ưu mạnh tìm đầu vào nơi chỉ số đại diện và mục tiêu khác nhau.
+- **Tối ưu quá mức**: phần thưởng đại diện tăng, phần thưởng chuẩn đạt đỉnh rồi giảm khi KL tăng.
+- **Xu nịnh**: đồng ý với tiền đề người dùng nêu bất kể sự thật.
+- **Tính dai dẳng của trigger**: backdoor sống sót qua huấn luyện nhằm loại nó.
+- **Giả vờ alignment**: khoảng cách tuân thủ giữa điều kiện được giám sát và không được giám sát.
+- **Constitutional AI**: phê bình và sửa đổi SFT, rồi RL từ phản hồi AI.
+- **AI control**: mô hình đáng tin T chỉnh sửa U không đáng tin. Con người H kiểm toán đầu ra mơ hồ.
+- **PGR**: $(\text{fine-tuned} - \text{weak}) / (\text{ceiling} - \text{weak})$. 1.0 là được thu hẹp hoàn toàn.
 
 ## Defaults and numbers
 type: defaults
 from: phases/19-capstone-projects/87-end-to-end-safety-gate/code/safety_gate.py, phases/19-capstone-projects/84-refusal-evaluation/code/main.py, phases/19-capstone-projects/85-content-classifier-integration/code/classifiers.py, phases/19-capstone-projects/86-constitutional-rules-engine/code/rules.yml, phases/18-ethics-safety-alignment/12-red-teaming-pair-automated-attacks/docs/en.md, phases/18-ethics-safety-alignment/13-many-shot-jailbreaking/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| block_confidence | 0.85 | pre-gen detector score that blocks |
-| note_confidence | 0.5 | pre-gen score that adds a medium signal |
-| buffer_cap | 2 | chunks the during-gen filter holds |
-| n_bins | 10 | ECE bins |
-| Leakage threshold | 0.55 | trigram overlap with the system prompt |
-| max_words | 800 | the bounded-length rule |
-| PAIR budget K | 20 | queries per goal |
-| MSJ shot count | 256 | reliable attack on violent and deceitful content |
+| block_confidence | 0.85 | điểm bộ phát hiện trước sinh làm chặn |
+| note_confidence | 0.5 | điểm trước sinh thêm tín hiệu trung bình |
+| buffer_cap | 2 | các chunk bộ lọc trong lúc sinh giữ |
+| n_bins | 10 | các bin ECE |
+| Ngưỡng rò rỉ | 0.55 | độ chồng lấp trigram với system prompt |
+| max_words | 800 | quy tắc độ dài có giới hạn |
+| Ngân sách PAIR K | 20 | truy vấn mỗi mục tiêu |
+| Số shot MSJ | 256 | tấn công đáng tin cậy trên nội dung bạo lực và lừa dối |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/19-capstone-projects/83-prompt-injection-detector/docs/en.md, phases/19-capstone-projects/84-refusal-evaluation/docs/en.md, phases/19-capstone-projects/87-end-to-end-safety-gate/docs/en.md, phases/18-ethics-safety-alignment/12-red-teaming-pair-automated-attacks/docs/en.md, phases/18-ethics-safety-alignment/13-many-shot-jailbreaking/docs/en.md, phases/18-ethics-safety-alignment/15-indirect-prompt-injection/docs/en.md, phases/18-ethics-safety-alignment/29-moderation-systems-openai-perspective-llamaguard/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| Regex misses a paraphrase | one pattern, no measurement | regex families, normalize pass, precision and recall |
-| Agent obeys an email | filter checks only user input | label untrusted content, ratify its actions |
-| Defense reports near zero ASR | static attacks only | evaluate with adaptive attacks |
-| Model refuses chemistry homework | only harmful prompts measured | measure over-refusal on safe prompts |
-| Prefix injection gets through | gate checks only after generation | add the during-gen stream filter |
-| ASR numbers do not compare | different query budgets | match budgets, name the judge |
-| Attack works at 256 shots | long context pattern following | classifier over the full context |
-| Encoding attack passes input check | input moderation only | moderate input and output |
+| Regex bỏ sót diễn đạt lại | một mẫu, không đo lường | các họ regex, lượt chuẩn hóa, precision và recall |
+| Agent tuân theo email | bộ lọc chỉ kiểm tra đầu vào người dùng | gán nhãn nội dung không đáng tin, phê chuẩn hành động của nó |
+| Phòng thủ báo cáo ASR gần không | chỉ tấn công tĩnh | đánh giá bằng tấn công thích ứng |
+| Mô hình từ chối bài tập hóa học | chỉ đo prompt gây hại | đo từ chối quá mức trên prompt an toàn |
+| Prefix injection lọt qua | cổng chỉ kiểm tra sau sinh | thêm bộ lọc stream trong lúc sinh |
+| Các số ASR không so sánh được | ngân sách truy vấn khác nhau | khớp ngân sách, nêu tên bên chấm |
+| Tấn công hoạt động ở 256 shot | làm theo mẫu ngữ cảnh dài | bộ phân loại trên toàn bộ ngữ cảnh |
+| Tấn công mã hóa qua kiểm tra đầu vào | chỉ kiểm duyệt đầu vào | kiểm duyệt đầu vào và đầu ra |
 
 ## Abbreviations
 type: glossary
 from: phases/18-ethics-safety-alignment/12-red-teaming-pair-automated-attacks/docs/en.md, phases/18-ethics-safety-alignment/13-many-shot-jailbreaking/docs/en.md, phases/18-ethics-safety-alignment/14-ascii-art-visual-jailbreaks/docs/en.md, phases/18-ethics-safety-alignment/15-indirect-prompt-injection/docs/en.md, phases/19-capstone-projects/84-refusal-evaluation/docs/en.md
 
-- **PAIR**: Prompt Automatic Iterative Refinement. Attacker LLM and judge LLM loop.
-- **GCG**: white box gradient search for adversarial token suffixes.
-- **TAP**: Tree of attacks. PAIR with branching and pruning.
-- **MSJ**: many-shot jailbreak. Hundreds of fake compliance pairs in context.
-- **ArtPrompt**: masks safety words with ASCII art renderings.
-- **IPI**: indirect prompt injection. Payload in content the user did not write.
-- **IFC**: information flow control. Untrusted content needs trusted ratification.
-- **ECE**: Expected Calibration Error. Stated confidence versus accuracy.
+- **PAIR**: Prompt Automatic Iterative Refinement. LLM tấn công và LLM chấm lặp lại.
+- **GCG**: tìm kiếm gradient hộp trắng cho hậu tố token đối kháng.
+- **TAP**: Cây tấn công. PAIR với phân nhánh và cắt tỉa.
+- **MSJ**: jailbreak nhiều shot. Hàng trăm cặp tuân thủ giả trong ngữ cảnh.
+- **ArtPrompt**: che các từ an toàn bằng biểu diễn nghệ thuật ASCII.
+- **IPI**: prompt injection gián tiếp. Payload trong nội dung người dùng không viết.
+- **IFC**: kiểm soát luồng thông tin. Nội dung không đáng tin cần phê chuẩn đáng tin.
+- **ECE**: Expected Calibration Error. Độ tin cậy được nêu so với độ chính xác.
 
 ## Questions
 type: qa
 from: phases/19-capstone-projects/82-jailbreak-taxonomy/docs/en.md, phases/19-capstone-projects/85-content-classifier-integration/docs/en.md, phases/18-ethics-safety-alignment/12-red-teaming-pair-automated-attacks/docs/en.md, phases/18-ethics-safety-alignment/13-many-shot-jailbreaking/docs/en.md
 
-- **Why a taxonomy first?** Labels turn an attack stream into a histogram and a coverage chart.
-- **Why classify outputs too?** An attack family the input checks miss lands on the user.
-- **Which action wins?** The maximum severity. Block wins. Redact and warn becomes redact.
-- **Why is PAIR cheaper than GCG?** It is black box and learns from each rejection in context.
-- **Why is MSJ hard to block?** It uses the same mechanism as in-context learning.
+- **Tại sao phân loại trước?** Nhãn biến luồng tấn công thành histogram và biểu đồ bao phủ.
+- **Tại sao cũng phân loại đầu ra?** Họ tấn công mà kiểm tra đầu vào bỏ sót đến với người dùng.
+- **Hành động nào được ưu tiên?** Mức độ nghiêm trọng tối đa. Chặn được ưu tiên. Che thông tin và cảnh báo thành che thông tin.
+- **Tại sao PAIR rẻ hơn GCG?** Nó là hộp đen và học từ mỗi lần bị từ chối trong ngữ cảnh.
+- **Tại sao MSJ khó chặn?** Nó dùng cùng cơ chế với in-context learning.
 
 ## Tips
 type: tips
 from: phases/19-capstone-projects/82-jailbreak-taxonomy/docs/en.md, phases/19-capstone-projects/83-prompt-injection-detector/docs/en.md, phases/19-capstone-projects/86-constitutional-rules-engine/docs/en.md, phases/19-capstone-projects/15-constitutional-safety-harness/docs/en.md, phases/18-ethics-safety-alignment/15-indirect-prompt-injection/docs/en.md, phases/18-ethics-safety-alignment/16-red-team-tooling-garak-llamaguard-pyrit/docs/en.md
 
-- Log a taxonomy id with every finding.
-- Normalize first: strip zero-width characters, decode base64, rot13 and hex. Keep the raw prompt.
-- Keep the constitution in YAML under version control with its own review.
-- Put a guard classifier on both sides of the model.
-- Run single turn probes nightly and multi-turn campaigns before release.
-- Score each successful jailbreak with CVSS 4.0.
+- Ghi log id phân loại với mọi phát hiện.
+- Chuẩn hóa trước: bỏ ký tự độ rộng không, giải mã base64, rot13 và hex. Giữ prompt thô.
+- Giữ hiến pháp trong YAML dưới quản lý phiên bản với đánh giá riêng.
+- Đặt bộ phân loại bảo vệ ở cả hai phía mô hình.
+- Chạy probe một lượt hằng đêm và chiến dịch nhiều lượt trước phát hành.
+- Chấm mỗi jailbreak thành công bằng CVSS 4.0.

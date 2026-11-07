@@ -2,7 +2,7 @@
 id: asr-whisper
 title: Speech Recognition and Whisper
 code: SR
-subtitle: Decode CTC, run and tune Whisper, gate with VAD, and ship a WAV to captions pipeline.
+subtitle: Giải mã CTC, chạy và tinh chỉnh Whisper, đặt cổng bằng VAD, và phát hành pipeline WAV sang phụ đề.
 hue: 265
 sources: phases/06-speech-and-audio/04-speech-recognition-asr, phases/06-speech-and-audio/05-whisper-architecture-finetuning, phases/07-transformers-deep-dive/10-audio-transformers-whisper, phases/06-speech-and-audio/14-voice-activity-detection-turn-taking, projects/voice-note-transcriber-pipeline
 source_hash: 778a930fb3a9e490
@@ -13,14 +13,14 @@ type: task-table
 from: phases/06-speech-and-audio/04-speech-recognition-asr/code/main.py, phases/06-speech-and-audio/04-speech-recognition-asr/docs/en.md, phases/06-speech-and-audio/05-whisper-architecture-finetuning/code/main.py, phases/06-speech-and-audio/05-whisper-architecture-finetuning/docs/en.md, phases/07-transformers-deep-dive/10-audio-transformers-whisper/code/main.py, phases/06-speech-and-audio/14-voice-activity-detection-turn-taking/code/main.py
 span: 2
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Greedy CTC decode | `ctc_greedy(frame_probs)` |
-| Beam CTC decode | `ctc_beam(frame_probs, beam_width=8)` |
-| Word error rate | `wer(ref, hyp)` |
-| Plan chunks for a 10 min clip | `chunk_schedule(600.0, chunk_s=30.0, stride_s=5.0)` |
-| Turn-end state machine | `TurnDetector(silence_hangover_ms=500, min_speech_ms=250)` |
-| LoRA on attention | `LoraConfig(r=16, lora_alpha=32, target_modules=["q_proj", "v_proj"])` |
+| Giải mã CTC tham lam | `ctc_greedy(frame_probs)` |
+| Giải mã CTC beam | `ctc_beam(frame_probs, beam_width=8)` |
+| Tỷ lệ lỗi từ | `wer(ref, hyp)` |
+| Lập kế hoạch chunk cho clip 10 phút | `chunk_schedule(600.0, chunk_s=30.0, stride_s=5.0)` |
+| Máy trạng thái kết thúc lượt | `TurnDetector(silence_hangover_ms=500, min_speech_ms=250)` |
+| LoRA trên attention | `LoraConfig(r=16, lora_alpha=32, target_modules=["q_proj", "v_proj"])` |
 
 ## Whisper inside
 type: architecture
@@ -80,27 +80,27 @@ segments = get_speech_timestamps(audio, vad, sampling_rate=16000, threshold=0.5,
 type: concepts
 from: phases/06-speech-and-audio/04-speech-recognition-asr/docs/en.md, phases/06-speech-and-audio/05-whisper-architecture-finetuning/docs/en.md, phases/07-transformers-deep-dive/10-audio-transformers-whisper/docs/en.md
 
-- **CTC**: per-frame tokens plus a blank. No internal LM. Fast.
-- **Greedy CTC**: collapse repeats, drop blanks. `a a _ _ a b b _ c` gives `a a b c`.
-- **RNN-T**: predictor plus joiner. Streamable, with an internal LM.
-- **Attention enc-dec**: best offline quality. Cannot stream without engineering.
-- **WER**: $(S + D + I) / N$. Above 20% is unusable. Below 5% is human parity.
-- **Turbo**: 4-layer decoder (from 32). 8× faster, <1% WER hit.
-- **Prompt**: `<|startoftranscript|>` `<|en|>` `<|transcribe|>` or `<|translate|>`, then `<|notimestamps|>`.
+- **CTC**: token theo từng frame cộng blank. Không LM nội bộ. Nhanh.
+- **CTC tham lam**: gộp lặp, bỏ blank. `a a _ _ a b b _ c` cho `a a b c`.
+- **RNN-T**: predictor cộng joiner. Có thể stream, với LM nội bộ.
+- **Attention enc-dec**: chất lượng ngoại tuyến tốt nhất. Không thể stream nếu không có công việc kỹ thuật.
+- **WER**: $(S + D + I) / N$. Trên 20% là không dùng được. Dưới 5% là ngang con người.
+- **Turbo**: decoder 4 lớp (từ 32). Nhanh hơn 8×, tổn thất WER <1%.
+- **Prompt**: `<|startoftranscript|>` `<|en|>` `<|transcribe|>` hoặc `<|translate|>`, rồi `<|notimestamps|>`.
 
 ## Defaults
 type: defaults
 from: phases/06-speech-and-audio/05-whisper-architecture-finetuning/docs/en.md, phases/06-speech-and-audio/14-voice-activity-detection-turn-taking/docs/en.md, projects/voice-note-transcriber-pipeline/solution/pipeline.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `temperature` | 0.0 | Override the fallback chain |
-| `condition_on_previous_text` | False | Stops the hallucination cascade |
-| `no_speech_threshold` | 0.6 | Silence detection |
-| Silero `threshold` | 0.5 | 0.3 is sensitive |
-| `min_speech_duration_ms` | 250 | Rejects coughs and chair noise |
-| Silence hangover | 500-800 ms | Shorter interrupts, longer feels sluggish |
-| Pre-roll buffer | 300-500 ms | Keeps the first word |
+| `temperature` | 0.0 | Ghi đè chuỗi dự phòng |
+| `condition_on_previous_text` | False | Dừng dây chuyền ảo giác |
+| `no_speech_threshold` | 0.6 | Phát hiện im lặng |
+| `threshold` Silero | 0.5 | 0.3 là nhạy |
+| `min_speech_duration_ms` | 250 | Từ chối tiếng ho và tiếng ghế |
+| Thời gian chờ im lặng | 500-800 ms | Ngắn hơn ngắt lời, dài hơn cho cảm giác chậm chạp |
+| Buffer pre-roll | 300-500 ms | Giữ từ đầu tiên |
 
 ## Run the project
 type: annotated-code
@@ -121,47 +121,47 @@ python3 pipeline.py --input YOUR_NOTE.wav --endpoint <url> --model YOUR_MODEL --
 type: flow
 from: projects/voice-note-transcriber-pipeline/solution/pcm.py, projects/voice-note-transcriber-pipeline/solution/activity.py, projects/voice-note-transcriber-pipeline/solution/transcribe.py, projects/voice-note-transcriber-pipeline/solution/provider.py, projects/voice-note-transcriber-pipeline/solution/captions.py, projects/voice-note-transcriber-pipeline/solution/pipeline.py
 
-1. **decode_wav**: mono, 16-bit, uncompressed only. Samples divide by 32768.
-2. **activity**: only with `--segment`. RMS per `frame_ms=20` frame, `threshold=0.02`, merge gaps of `gap_ms=40`, drop spans under `min_ms=40`.
-3. **transcribe**: `encode_wav` each span. Retry a `TimeoutError` up to `retries=1`. Each row keeps `audio_sha256` and `attempts`.
-4. **http_recognizer**: multipart `model` and `file` fields. Response limit 1 MB. Timeout 30 s.
-5. **captions**: `WEBVTT` header. Cue times `stamp()` as hh:mm:ss.mmm. Overlaps fail.
-6. **export_transcript**: writes transcript.json, captions.vtt, audio.wav and index.html.
+1. **decode_wav**: chỉ mono, 16-bit, không nén. Mẫu chia cho 32768.
+2. **activity**: chỉ với `--segment`. RMS mỗi frame `frame_ms=20`, `threshold=0.02`, gộp khoảng trống `gap_ms=40`, bỏ span dưới `min_ms=40`.
+3. **transcribe**: `encode_wav` từng span. Thử lại `TimeoutError` tối đa `retries=1`. Mỗi hàng giữ `audio_sha256` và `attempts`.
+4. **http_recognizer**: các trường multipart `model` và `file`. Giới hạn phản hồi 1 MB. Timeout 30 s.
+5. **captions**: header `WEBVTT`. Thời gian cue `stamp()` theo hh:mm:ss.mmm. Chồng lấp gây thất bại.
+6. **export_transcript**: ghi transcript.json, captions.vtt, audio.wav và index.html.
 
 ## Project flags
 type: command-table
 from: projects/voice-note-transcriber-pipeline/solution/pipeline.py, projects/voice-note-transcriber-pipeline/README.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `--input <wav>` | Mono 16-bit PCM WAV, 20 MB at most |
-| `--out <dir>` | Output folder, default `voice-output` |
-| `--transcript-file <json>` | Offline reference text bound to the audio SHA256 |
-| `--endpoint <url>` | Uploads the WAV to an audio/transcriptions endpoint |
-| `--segment` | RMS activity split before recognition |
-| `--review-file <json>` | Rerenders an edited transcript.json |
+| `--input <wav>` | WAV PCM mono 16-bit, tối đa 20 MB |
+| `--out <dir>` | Thư mục đầu ra, mặc định `voice-output` |
+| `--transcript-file <json>` | Văn bản tham chiếu ngoại tuyến gắn với SHA256 âm thanh |
+| `--endpoint <url>` | Tải WAV lên endpoint audio/transcriptions |
+| `--segment` | Chia hoạt động RMS trước nhận dạng |
+| `--review-file <json>` | Kết xuất lại transcript.json đã sửa |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/06-speech-and-audio/04-speech-recognition-asr/docs/en.md, phases/06-speech-and-audio/05-whisper-architecture-finetuning/docs/en.md, phases/06-speech-and-audio/14-voice-activity-detection-turn-taking/docs/en.md, projects/voice-note-transcriber-pipeline/solution/pcm.py, projects/voice-note-transcriber-pipeline/solution/provider.py, projects/voice-note-transcriber-pipeline/README.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| "Thanks for watching!" on silence | No VAD | VAD-gate before you call Whisper |
-| Noisy clip comes out in Japanese | Auto LID drift | Force `language="en"` |
-| One error repeats in later windows | Previous text cascade | `condition_on_previous_text=False` |
-| Text in the padding of a 2 s clip | Pad to 30 s | `pad=False` or VAD-gate |
-| Near-random output | librosa mels, wrong stats | `whisper.audio.log_mel_spectrogram` |
-| Agent cuts the user off | Hangover too short | 500-800 ms hangover, semantic endpoint |
-| "16-bit mono PCM required" | Stereo or compressed input | Convert with `ffmpeg -ac 1 -ar 16000` |
-| "Remote endpoints require HTTPS" | HTTP to a remote host | Use HTTPS. HTTP is for loopback only |
+| "Cảm ơn đã xem!" trên im lặng | Không VAD | Đặt cổng VAD trước khi gọi Whisper |
+| Clip nhiễu ra tiếng Nhật | Lệch LID tự động | Buộc `language="en"` |
+| Một lỗi lặp trong cửa sổ sau | Dây chuyền văn bản trước | `condition_on_previous_text=False` |
+| Văn bản trong padding của clip 2 s | Pad đến 30 s | `pad=False` hoặc đặt cổng VAD |
+| Đầu ra gần ngẫu nhiên | Mel librosa, thống kê sai | `whisper.audio.log_mel_spectrogram` |
+| Agent ngắt lời người dùng | Thời gian chờ quá ngắn | Thời gian chờ 500-800 ms, endpoint ngữ nghĩa |
+| "16-bit mono PCM required" | Đầu vào stereo hoặc nén | Chuyển đổi bằng `ffmpeg -ac 1 -ar 16000` |
+| "Remote endpoints require HTTPS" | HTTP đến host từ xa | Dùng HTTPS. HTTP chỉ cho loopback |
 
 ## Questions
 type: qa
 from: phases/06-speech-and-audio/04-speech-recognition-asr/docs/en.md, phases/06-speech-and-audio/05-whisper-architecture-finetuning/docs/en.md, phases/06-speech-and-audio/14-voice-activity-detection-turn-taking/docs/en.md
 
-- **When to freeze the encoder?** With less than 10 hours of data. Tune only the decoder.
-- **How much data to fine-tune?** 10 to 100 hours of target-domain audio with transcripts.
-- **Why CTC beam over greedy?** Beam search allows LM fusion. CTC has no internal LM.
-- **What is the flush trick?** On end of speech, flush the STT. A 500 ms buffer ends in ~125 ms.
-- **Energy VAD in production?** No. It fires on any noise above -40 dBFS.
+- **Khi nào đóng băng encoder?** Với ít hơn 10 giờ dữ liệu. Chỉ tinh chỉnh decoder.
+- **Bao nhiêu dữ liệu để fine-tune?** 10 đến 100 giờ âm thanh lĩnh vực mục tiêu với bản chép lời.
+- **Tại sao CTC beam thay vì tham lam?** Beam search cho phép hợp nhất LM. CTC không có LM nội bộ.
+- **Thủ thuật flush là gì?** Khi kết thúc giọng nói, flush STT. Buffer 500 ms kết thúc trong ~125 ms.
+- **VAD năng lượng trong production?** Không. Nó kích hoạt trên mọi nhiễu trên -40 dBFS.

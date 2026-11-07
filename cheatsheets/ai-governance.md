@@ -2,7 +2,7 @@
 id: ai-governance
 title: Cards, Provenance, Regulation and Welfare
 code: CP
-subtitle: EU AI Act dates, four regimes, three cards, AB 2013 fields, welfare EV and the external evaluators.
+subtitle: Các ngày của EU AI Act, bốn chế độ, ba card, các trường AB 2013, EV phúc lợi và các bên đánh giá bên ngoài.
 hue: 30
 sources: phases/18-ethics-safety-alignment/19-model-welfare-research, phases/18-ethics-safety-alignment/24-regulatory-frameworks-eu-us-uk-korea, phases/18-ethics-safety-alignment/26-model-system-dataset-cards, phases/18-ethics-safety-alignment/27-data-provenance-training-governance, phases/18-ethics-safety-alignment/28-alignment-research-ecosystem
 source_hash: 96dcbbdf572f3a15
@@ -12,39 +12,39 @@ source_hash: 96dcbbdf572f3a15
 type: flow
 from: phases/18-ethics-safety-alignment/24-regulatory-frameworks-eu-us-uk-korea/docs/en.md, phases/18-ethics-safety-alignment/24-regulatory-frameworks-eu-us-uk-korea/code/main.py
 
-1. **1 August 2024**: the EU AI Act enters into force.
-2. **2 February 2025**: prohibited practices and AI literacy apply.
-3. **2 August 2025**: GPAI and governance obligations apply.
-4. **10 July 2025**: GPAI Code of Practice. 3 chapters, 12 commitments.
-5. **17 December 2025**: first draft of the Transparency Code for Article 50.
-6. **2 August 2026**: full applicability, Article 50 transparency and penalties.
-7. **2 August 2027**: legacy GPAI and embedded high-risk systems.
+1. **1 tháng Tám 2024**: EU AI Act có hiệu lực.
+2. **2 tháng Hai 2025**: các thực hành bị cấm và hiểu biết AI áp dụng.
+3. **2 tháng Tám 2025**: nghĩa vụ GPAI và quản trị áp dụng.
+4. **10 tháng Bảy 2025**: Bộ quy tắc thực hành GPAI. 3 chương, 12 cam kết.
+5. **17 tháng Mười Hai 2025**: dự thảo đầu tiên của Bộ quy tắc minh bạch cho Điều 50.
+6. **2 tháng Tám 2026**: áp dụng đầy đủ, minh bạch Điều 50 và hình phạt.
+7. **2 tháng Tám 2027**: GPAI hiện hữu và hệ thống rủi ro cao nhúng.
 
 ## Four regimes side by side
 type: comparison
 span: 2
 from: phases/18-ethics-safety-alignment/24-regulatory-frameworks-eu-us-uk-korea/docs/en.md
 
-| Factor | EU | US | UK | Korea |
+| Yếu tố | EU | US | UK | Hàn Quốc |
 |---|---|---|---|---|
-| Body or law | EU AI Act | CAISI under NIST | AI Security Institute | AI Framework Act |
-| Key date | In force 1 August 2024 | Renamed June 2025 | Renamed February 2025 | Effective January 2026 |
-| Posture | Strict, risk-tiered | Pro-growth | Narrow security focus | MSIT-led |
-| Main duty | Risk tiers, Article 50 labels | Standards and innovation | Frontier capability security | Local representatives for foreign AI companies |
-| Extra | Penalties up to 15M EUR or 3% | States fill federal gaps | Open-sourced Inspect | Consolidates 19 AI bills |
-| Signal | Benchmark for privacy-adjacent regulation | Less pre-deployment evaluation | Drops bias and free-speech framings | Article 12 AISI under MSIT |
+| Cơ quan hoặc luật | EU AI Act | CAISI thuộc NIST | AI Security Institute | AI Framework Act |
+| Ngày chính | Có hiệu lực 1 tháng Tám 2024 | Đổi tên tháng Sáu 2025 | Đổi tên tháng Hai 2025 | Có hiệu lực tháng Một 2026 |
+| Lập trường | Nghiêm ngặt, phân tầng rủi ro | Ủng hộ tăng trưởng | Tập trung an ninh hẹp | Do MSIT dẫn dắt |
+| Nghĩa vụ chính | Tầng rủi ro, nhãn Điều 50 | Tiêu chuẩn và đổi mới | An ninh năng lực tiên phong | Đại diện địa phương cho công ty AI nước ngoài |
+| Bổ sung | Phạt đến 15M EUR hoặc 3% | Các bang lấp khoảng trống liên bang | Mở mã nguồn Inspect | Hợp nhất 19 dự luật AI |
+| Tín hiệu | Chuẩn so sánh cho quy định liên quan quyền riêng tư | Ít đánh giá trước triển khai hơn | Bỏ cách định khung thiên kiến và tự do ngôn luận | AISI Điều 12 thuộc MSIT |
 
 ## EU AI Act risk tiers
 type: concepts
 from: phases/18-ethics-safety-alignment/24-regulatory-frameworks-eu-us-uk-korea/docs/en.md
 
-- **Prohibited (Article 5)**: social scoring, real-time remote biometric identification in public.
-- **High-risk (Annex III)**: employment, education, credit, law enforcement, justice, migration.
-- **High-risk duties**: conformity assessment, risk management, logging, transparency.
-- **GPAI**: all GPAI providers have obligations from 2 August 2025.
-- **Systemic-risk GPAI**: above 1e25 FLOP training compute. Estimated 5-15 companies.
-- **Limited-risk**: Article 50 labels for AI-generated content.
-- **Code chapters**: Transparency and Copyright bind all GPAI. Safety and Security binds systemic-risk GPAI.
+- **Bị cấm (Điều 5)**: chấm điểm xã hội, nhận dạng sinh trắc học từ xa thời gian thực ở nơi công cộng.
+- **Rủi ro cao (Phụ lục III)**: việc làm, giáo dục, tín dụng, thực thi pháp luật, tư pháp, di cư.
+- **Nghĩa vụ rủi ro cao**: đánh giá sự phù hợp, quản lý rủi ro, ghi log, minh bạch.
+- **GPAI**: mọi nhà cung cấp GPAI có nghĩa vụ từ 2 tháng Tám 2025.
+- **GPAI rủi ro hệ thống**: trên 1e25 FLOP tính toán huấn luyện. Ước tính 5-15 công ty.
+- **Rủi ro hạn chế**: nhãn Điều 50 cho nội dung do AI tạo.
+- **Các chương bộ quy tắc**: Minh bạch và Bản quyền ràng buộc mọi GPAI. An toàn và An ninh ràng buộc GPAI rủi ro hệ thống.
 
 ## Card scopes
 type: architecture
@@ -68,15 +68,15 @@ edge | reg | model | requires
 type: command-table
 from: phases/18-ethics-safety-alignment/19-model-welfare-research/code/main.py, phases/18-ethics-safety-alignment/24-regulatory-frameworks-eu-us-uk-korea/code/main.py, phases/18-ethics-safety-alignment/26-model-system-dataset-cards/code/main.py, phases/18-ethics-safety-alignment/27-data-provenance-training-governance/code/main.py, phases/18-ethics-safety-alignment/28-alignment-research-ecosystem/code/main.py
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python3 code/main.py` (L19) | Prints EV and INVEST or skip per intervention |
-| `python3 code/main.py` (L24) | Prints the regulatory `TIMELINE` |
-| `python3 code/main.py` (L26) | Prints a model card, a datasheet, a system card |
-| `python3 code/main.py` (L27) | Prints the 12-item AB 2013 summary |
-| `flag_followups(summary)` | Lists follow-up obligations that fields trigger |
-| `render_markdown(summary)` | Writes `(missing)` for an empty field |
-| `python3 code/main.py` (L28) | Prints the `ECOSYSTEM` map of five organisations |
+| `python3 code/main.py` (L19) | In EV và INVEST hoặc bỏ qua mỗi can thiệp |
+| `python3 code/main.py` (L24) | In `TIMELINE` quy định |
+| `python3 code/main.py` (L26) | In model card, datasheet, system card |
+| `python3 code/main.py` (L27) | In bản tóm tắt 12 mục AB 2013 |
+| `flag_followups(summary)` | Liệt kê nghĩa vụ tiếp nối mà các trường kích hoạt |
+| `render_markdown(summary)` | Ghi `(missing)` cho trường rỗng |
+| `python3 code/main.py` (L28) | In bản đồ `ECOSYSTEM` của năm tổ chức |
 
 ## AB 2013 Section 3111(a) fields
 type: annotated-code
@@ -120,63 +120,63 @@ Scenario("high moral-patienthood probability", 0.50)
 type: defaults
 from: phases/18-ethics-safety-alignment/19-model-welfare-research/code/main.py, phases/18-ethics-safety-alignment/26-model-system-dataset-cards/docs/en.md, phases/18-ethics-safety-alignment/27-data-provenance-training-governance/docs/en.md, phases/18-ethics-safety-alignment/28-alignment-research-ecosystem/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| End-conversation cost | 0.002 | USD per conversation in the L19 code |
-| Moral-patienthood p | 0.01 | Medium 0.10, high 0.50 |
-| Cards with ethical considerations | 0.3% | Hugging Face audit, Oreamuno et al. 2023 |
-| Download lift of detailed cards | up to 29% | Liang et al. 2024 |
-| AB 2013 posting date | January 1, 2026 | For systems released on or after January 1, 2022 |
-| Top sources with new restrictions | about 25% | 2023 -> 2024, Consent in Crisis |
-| MATS scale | 527+ researchers | 180+ papers, h-index 47 |
-| MATS alumni in safety | ~80% | Pre-2025 alumni |
+| Chi phí kết thúc hội thoại | 0.002 | USD mỗi hội thoại trong mã L19 |
+| p tư cách đối tượng đạo đức | 0.01 | Trung bình 0.10, cao 0.50 |
+| Card có cân nhắc đạo đức | 0.3% | Kiểm toán Hugging Face, Oreamuno và cộng sự 2023 |
+| Mức tăng tải xuống của card chi tiết | đến 29% | Liang và cộng sự 2024 |
+| Ngày đăng AB 2013 | ngày 1 tháng Một 2026 | Cho hệ thống được phát hành vào hoặc sau ngày 1 tháng Một 2022 |
+| Các nguồn hàng đầu có hạn chế mới | khoảng 25% | 2023 -> 2024, Consent in Crisis |
+| Quy mô MATS | 527+ nhà nghiên cứu | 180+ bài báo, h-index 47 |
+| Cựu thành viên MATS trong an toàn | ~80% | Cựu thành viên trước 2025 |
 
 ## Troubleshooting
 type: troubleshooting
 span: 2
 from: phases/18-ethics-safety-alignment/27-data-provenance-training-governance/docs/en.md, phases/18-ethics-safety-alignment/27-data-provenance-training-governance/code/main.py, phases/18-ethics-safety-alignment/26-model-system-dataset-cards/docs/en.md, phases/18-ethics-safety-alignment/19-model-welfare-research/docs/en.md, phases/18-ethics-safety-alignment/24-regulatory-frameworks-eu-us-uk-korea/docs/en.md, phases/18-ethics-safety-alignment/28-alignment-research-ecosystem/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| Erasure request for data in the weights | Surgical erasure is not possible | Comply at collection time. Unlearning is partial |
-| Dataset holds personal information | AB 2013 item 7 | Meet CPRA obligations |
-| Dataset holds copyright material | AB 2013 item 5 | Respect EU TDM opt-out signals |
-| Card claim has no proof | Card carries a claim only | Add a verifiable attestation (Laminator) |
-| Welfare self-report follows the question | Self-reports track user expectations | Use behaviour, model organisms and probes |
-| Lab evaluates its own model | Structural conflict of interest | Add external evaluators |
-| Deployment spans several jurisdictions | Rules differ by jurisdiction | Comply with the strictest, typically the EU AI Act |
-| Model card is placeholder-only | Weak sections | Add disaggregated quantitative analysis |
+| Yêu cầu xóa dữ liệu trong trọng số | Không thể xóa chính xác từng phần | Tuân thủ lúc thu thập. Unlearning chỉ một phần |
+| Tập dữ liệu chứa thông tin cá nhân | AB 2013 mục 7 | Đáp ứng nghĩa vụ CPRA |
+| Tập dữ liệu chứa tài liệu có bản quyền | AB 2013 mục 5 | Tôn trọng tín hiệu từ chối EU TDM |
+| Tuyên bố trong card không có chứng minh | Card chỉ mang tuyên bố | Thêm chứng thực xác minh được (Laminator) |
+| Tự báo cáo phúc lợi đi theo câu hỏi | Tự báo cáo đi theo kỳ vọng người dùng | Dùng hành vi, sinh vật mô hình và probe |
+| Phòng thí nghiệm đánh giá mô hình riêng | Xung đột lợi ích mang tính cấu trúc | Thêm các bên đánh giá bên ngoài |
+| Triển khai qua nhiều khu vực pháp lý | Quy tắc khác nhau theo khu vực pháp lý | Tuân thủ nghiêm ngặt nhất, thường là EU AI Act |
+| Model card chỉ có placeholder | Các mục yếu | Thêm phân tích định lượng phân tách |
 
 ## Use each card when
 type: tips
 from: phases/18-ethics-safety-alignment/26-model-system-dataset-cards/docs/en.md
 
-- Use a Model Card to document the model: intended use, factors, metrics, disaggregated analyses.
-- Use a Datasheet to document the data: motivation, composition, collection, labeling, uses, distribution, maintenance.
-- Use a Data Card when readers differ: telescopic for non-experts, microscopic for auditors.
-- Use a System Card for the deployment: security, prompt-injection protection, data-exfiltration detection, incident response.
-- Add sustainability fields for carbon, water and compute-energy footprint.
+- Dùng Model Card để ghi tài liệu mô hình: mục đích sử dụng, yếu tố, chỉ số, phân tích phân tách.
+- Dùng Datasheet để ghi tài liệu dữ liệu: động cơ, thành phần, thu thập, gán nhãn, cách dùng, phân phối, bảo trì.
+- Dùng Data Card khi người đọc khác nhau: telescopic cho người không chuyên, microscopic cho kiểm toán viên.
+- Dùng System Card cho triển khai: bảo mật, bảo vệ khỏi prompt injection, phát hiện rút trộm dữ liệu, ứng phó sự cố.
+- Thêm các trường bền vững cho carbon, nước và dấu chân năng lượng tính toán.
 
 ## Abbreviations
 type: glossary
 from: phases/18-ethics-safety-alignment/24-regulatory-frameworks-eu-us-uk-korea/docs/en.md, phases/18-ethics-safety-alignment/27-data-provenance-training-governance/docs/en.md, phases/18-ethics-safety-alignment/28-alignment-research-ecosystem/docs/en.md
 
-- **GPAI**: General-Purpose AI. Large foundation models.
-- **CAISI**: Center for AI Standards and Innovation. Renamed from the US AISI.
-- **MSIT**: Ministry of Science and ICT. Hosts the Korean AISI.
-- **TDM**: text-and-data-mining. EU Copyright Directive exception with opt-out.
-- **CPRA**: Privacy Rights Act. AB 2013 item 7 triggers it.
-- **MATS**: ML Alignment & Theory Scholars. Mentorship and talent pipeline.
-- **METR**: Model Evaluation and Threat Research. Task-based capability evaluations.
-- **Opt-out signal**: robots.txt, C2PA "No AI Training," TDM.Reservation.
+- **GPAI**: General-Purpose AI. Các mô hình nền tảng lớn.
+- **CAISI**: Center for AI Standards and Innovation. Đổi tên từ US AISI.
+- **MSIT**: Ministry of Science and ICT. Là nơi đặt AISI Hàn Quốc.
+- **TDM**: khai phá văn bản và dữ liệu. Ngoại lệ của Chỉ thị Bản quyền EU với quyền từ chối.
+- **CPRA**: Privacy Rights Act. AB 2013 mục 7 kích hoạt nó.
+- **MATS**: ML Alignment & Theory Scholars. Cố vấn và nguồn cung nhân tài.
+- **METR**: Model Evaluation and Threat Research. Đánh giá năng lực dựa trên tác vụ.
+- **Tín hiệu từ chối**: robots.txt, C2PA "No AI Training," TDM.Reservation.
 
 ## Questions
 type: qa
 from: phases/18-ethics-safety-alignment/19-model-welfare-research/docs/en.md, phases/18-ethics-safety-alignment/27-data-provenance-training-governance/docs/en.md, phases/18-ethics-safety-alignment/28-alignment-research-ecosystem/docs/en.md
 
-- **Is model welfare a consciousness claim?** No. It is an expected-value claim under moral uncertainty.
-- **What did Claude Opus 4 and 4.1 ship?** They can end a conversation in extreme edge cases.
-- **What is the spiritual bliss attractor?** Pairs of Claude instances converge on meditative euphoria.
-- **Does legitimate interest need consent?** No. Public first-party content with opt-out is enough in the 2025 DPA view.
-- **Who does what outside the labs?** Redwood: AI Control. Apollo: scheming evals. Eleos: welfare evals.
-- **Why external evaluation?** The multi-org structure is the quality control.
+- **Phúc lợi mô hình có phải tuyên bố ý thức không?** Không. Nó là tuyên bố giá trị kỳ vọng dưới bất định đạo đức.
+- **Claude Opus 4 và 4.1 đã phát hành gì?** Chúng có thể kết thúc hội thoại trong các trường hợp biên cực đoan.
+- **Điểm hút hạnh phúc tinh thần là gì?** Các cặp phiên bản Claude hội tụ vào hưng phấn thiền định.
+- **Lợi ích hợp pháp có cần đồng thuận không?** Không. Nội dung công khai của bên thứ nhất với quyền từ chối là đủ theo quan điểm DPA 2025.
+- **Ai làm gì ngoài các phòng thí nghiệm?** Redwood: AI Control. Apollo: eval mưu đồ. Eleos: eval phúc lợi.
+- **Tại sao đánh giá bên ngoài?** Cấu trúc đa tổ chức là kiểm soát chất lượng.
