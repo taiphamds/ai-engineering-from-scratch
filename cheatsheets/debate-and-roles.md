@@ -2,7 +2,7 @@
 id: debate-and-roles
 title: Debate, Roles and Review Panels
 code: DR
-subtitle: Run N agents for R rounds, split work into planner, executor, critic and verifier, and gate reviews with a quorum.
+subtitle: Chạy N agent trong R vòng, chia việc thành bộ lập kế hoạch, bộ thực thi, bên phê bình và bộ xác minh, đặt cổng đánh giá bằng quorum.
 hue: 285
 sources: phases/16-multi-agent-and-swarms/07-society-of-mind-debate, phases/16-multi-agent-and-swarms/08-role-specialization, phases/14-agent-engineering/25-multi-agent-debate, phases/19-capstone-projects/10-multi-agent-software-team, projects/multi-agent-code-review-panel
 source_hash: 5dd0d12b5d9d7748
@@ -12,38 +12,38 @@ source_hash: 5dd0d12b5d9d7748
 type: flow
 from: phases/16-multi-agent-and-swarms/07-society-of-mind-debate/docs/en.md, phases/14-agent-engineering/25-multi-agent-debate/docs/en.md
 
-1. **Each of N agents**: produces an initial answer to the question.
-2. **Round r = 2..R**: each agent reads the other agents' round r-1 answers.
-3. **Each agent**: critiques the peers and gives an updated answer.
-4. **Every round**: re-inject the question to stop topic drift.
-5. **After R rounds**: majority-vote the final answers.
-6. **Cost**: N agents × R rounds = N·R LLM calls with growing context.
+1. **Mỗi agent trong N agent**: tạo câu trả lời ban đầu cho câu hỏi.
+2. **Vòng r = 2..R**: mỗi agent đọc câu trả lời vòng r-1 của agent khác.
+3. **Mỗi agent**: phê bình bên ngang hàng và đưa câu trả lời cập nhật.
+4. **Mọi vòng**: chèn lại câu hỏi để dừng trôi chủ đề.
+5. **Sau R vòng**: bỏ phiếu đa số các câu trả lời cuối.
+6. **Chi phí**: N agent × R vòng = N·R lời gọi LLM với ngữ cảnh tăng.
 
 ## Debate topologies
 type: comparison
 from: phases/14-agent-engineering/25-multi-agent-debate/docs/en.md, phases/14-agent-engineering/25-multi-agent-debate/code/main.py
 
-| Factor | Full mesh | Sparse star |
+| Yếu tố | Lưới đầy đủ | Sao thưa |
 |---|---|---|
-| Who reads whom | Every debater reads every peer | Spokes read only the hub |
+| Ai đọc ai | Mỗi bên tranh luận đọc mọi bên ngang hàng | Các nhánh chỉ đọc hub |
 | Runner | `full_mesh_round` | `sparse_star_round` |
-| Ops per round | `ops += len(peers)` per debater | Spokes read only the hub |
-| N=5, R=3 | 60 critique ops | 12 critique ops |
-| Proposals at N=5, R=3 | 15 | 15 |
-| Main risk | Convergence collapse | Hub failure |
-| Fix for the risk | Required disagreement rounds | Rotate or use multiple hubs |
+| Thao tác mỗi vòng | `ops += len(peers)` mỗi bên tranh luận | Các nhánh chỉ đọc hub |
+| N=5, R=3 | 60 thao tác phê bình | 12 thao tác phê bình |
+| Đề xuất tại N=5, R=3 | 15 | 15 |
+| Rủi ro chính | Sụp đổ hội tụ | Hub thất bại |
+| Cách sửa rủi ro | Các vòng bất đồng bắt buộc | Luân phiên hoặc dùng nhiều hub |
 
 ## Four canonical roles
 type: concepts
 from: phases/16-multi-agent-and-swarms/08-role-specialization/docs/en.md
 
-- **Planner**: reads the goal. Output is a structured plan or spec.
-- **Executor**: reads one plan step at a time. Output is the artifact.
-- **Critic**: reads the artifact against the plan. Output is accept/reject with reasons.
-- **Verifier**: runs a deterministic check. Output is pass/fail with evidence.
-- **Critic vs verifier**: a critic is subjective and LLM-based. A verifier is code. They are not the same role.
-- **Communicative dehallucination**: the executor asks the relevant role by name when a detail is missing.
-- **SOP pattern**: `Code = SOP(Team)`. Each role has a strict input/output schema.
+- **Bộ lập kế hoạch**: đọc mục tiêu. Đầu ra là kế hoạch hoặc đặc tả có cấu trúc.
+- **Bộ thực thi**: đọc từng bước kế hoạch một. Đầu ra là artifact.
+- **Bên phê bình**: đọc artifact so với kế hoạch. Đầu ra là chấp nhận/từ chối với lý do.
+- **Bộ xác minh**: chạy kiểm tra xác định. Đầu ra là đạt/không đạt với bằng chứng.
+- **Bên phê bình so với bộ xác minh**: bên phê bình chủ quan và dựa trên LLM. Bộ xác minh là mã. Chúng không cùng vai trò.
+- **Khử ảo giác bằng giao tiếp**: bộ thực thi hỏi vai trò liên quan theo tên khi thiếu chi tiết.
+- **Mẫu SOP**: `Code = SOP(Team)`. Mỗi vai trò có schema đầu vào/đầu ra nghiêm ngặt.
 
 ## Role pipeline in code
 type: annotated-code
@@ -87,30 +87,30 @@ edge | test | pr | test_passed
 type: command-table
 from: phases/19-capstone-projects/10-multi-agent-software-team/code/main.py, phases/19-capstone-projects/10-multi-agent-software-team/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `plan_request` | Architect posts the plan with a DAG of subtasks |
-| `subtask` | Architect sends one subtask and its files to a coder |
-| `diff_ready` | Coder posts the patch to `merge_coord` |
-| `review_needed` | Merge coordinator sends the merged diffs to the reviewer |
-| `review_feedback` | Reviewer routes change requests back to the coder |
-| `approved` | Reviewer passes the diff to the tester |
-| `test_passed` | Tester tells `pr_opener` to open the PR |
-| `test_failed` | Tester sends stacktraces back to the coder |
+| `plan_request` | Architect đăng kế hoạch với DAG tác vụ con |
+| `subtask` | Architect gửi một tác vụ con và file của nó cho coder |
+| `diff_ready` | Coder đăng bản vá đến `merge_coord` |
+| `review_needed` | Điều phối viên gộp gửi diff đã gộp cho người đánh giá |
+| `review_feedback` | Người đánh giá định tuyến yêu cầu thay đổi về coder |
+| `approved` | Người đánh giá chuyển diff cho tester |
+| `test_passed` | Tester bảo `pr_opener` mở PR |
+| `test_failed` | Tester gửi stacktrace về coder |
 
 ## Review panel API
 type: task-table
 from: projects/multi-agent-code-review-panel/API.md, projects/multi-agent-code-review-panel/solution/main.ts, projects/multi-agent-code-review-panel/solution/cli.ts, projects/multi-agent-code-review-panel/README.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Reject fake locations | `validateFinding(raw, files)` |
-| Group by file, line, rule | `aggregate(reviews, files, quorum = 2)` |
-| Run reviewers with limits | `runPanel(reviewers, budget, timeoutMs = 1000)` |
-| Score against labels | `evaluate(predicted, expected)` |
-| Group key | `JSON.stringify([f.file, f.line, f.rule])` |
-| Run the demo | `node cli.ts --input samples/review.json` |
-| Import a PR report | `--pr-report /path/review.json` |
+| Từ chối vị trí giả | `validateFinding(raw, files)` |
+| Nhóm theo file, dòng, quy tắc | `aggregate(reviews, files, quorum = 2)` |
+| Chạy bên đánh giá có giới hạn | `runPanel(reviewers, budget, timeoutMs = 1000)` |
+| Chấm theo nhãn | `evaluate(predicted, expected)` |
+| Khóa nhóm | `JSON.stringify([f.file, f.line, f.rule])` |
+| Chạy demo | `node cli.ts --input samples/review.json` |
+| Nhập báo cáo PR | `--pr-report /path/review.json` |
 
 ## Quorum and budget code
 type: annotated-code
@@ -131,59 +131,59 @@ precision: p.size ? hits / p.size : 0,  // zero predictions give 0
 type: defaults
 from: phases/16-multi-agent-and-swarms/07-society-of-mind-debate/docs/en.md, phases/16-multi-agent-and-swarms/08-role-specialization/docs/en.md, phases/14-agent-engineering/25-multi-agent-debate/docs/en.md, projects/multi-agent-code-review-panel/solution/cli.ts, phases/19-capstone-projects/10-multi-agent-software-team/code/ts/src/coordinator.ts
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Debate rounds cap | 3 | 3 rounds capture most of the gain |
-| Debate agents cap | 5 | Beyond 5, context bloat and cost dominate |
-| Original Du et al. setup | N=3, R=2 | Chosen due to cost |
-| Critic revision rounds | 2 | Then escalate to human |
-| CLI `quorum` | 2 | Supporters needed for consensus |
-| CLI `budget` | 3 | Units of reviewer cost |
-| CLI `timeout` | 1000 | Milliseconds per reviewer |
-| `maxTurns` | 12 | Coordinator turn limit |
+| Giới hạn vòng tranh luận | 3 | 3 vòng thu phần lớn lợi ích |
+| Giới hạn agent tranh luận | 5 | Sau 5, phình ngữ cảnh và chi phí chi phối |
+| Thiết lập gốc Du và cộng sự | N=3, R=2 | Chọn do chi phí |
+| Vòng sửa đổi của bên phê bình | 2 | Rồi chuyển lên con người |
+| `quorum` CLI | 2 | Số bên ủng hộ cần cho đồng thuận |
+| `budget` CLI | 3 | Đơn vị chi phí bên đánh giá |
+| `timeout` CLI | 1000 | Mili giây mỗi bên đánh giá |
+| `maxTurns` | 12 | Giới hạn lượt điều phối viên |
 
 ## Failure modes
 type: troubleshooting
 from: phases/16-multi-agent-and-swarms/07-society-of-mind-debate/docs/en.md, phases/14-agent-engineering/25-multi-agent-debate/docs/en.md, phases/16-multi-agent-and-swarms/08-role-specialization/docs/en.md, phases/19-capstone-projects/10-multi-agent-software-team/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| All agents echo the loudest one | Sycophancy cascade | One agent must argue the counter-position |
-| Answers leave the question | Topic drift over many rounds | Re-inject the question every round |
-| Cost over 10× one CoT call | Compute blowup, N·R calls | Cap rounds at 3 and agents at 5 |
-| All agree on the same wrong answer | Same prompt and model for all | Use diverse prompts and models |
-| One bad agent corrupts all | Bad hub in a star topology | Rotate or use multiple hubs |
-| Plausible code ships with a bug | All-LLM pipeline, no verifier | Add a code-based pass/fail check |
-| Reviewer approves a known bug | False approval | Probe with an injected bug, tune below 5% |
+| Mọi agent lặp theo bên lớn tiếng nhất | Xu nịnh dây chuyền | Một agent phải lập luận lập trường đối lập |
+| Câu trả lời rời câu hỏi | Trôi chủ đề qua nhiều vòng | Chèn lại câu hỏi mọi vòng |
+| Chi phí trên 10× một lời gọi CoT | Bùng nổ tính toán, N·R lời gọi | Giới hạn vòng ở 3 và agent ở 5 |
+| Tất cả đồng ý cùng câu trả lời sai | Cùng prompt và mô hình cho tất cả | Dùng prompt và mô hình đa dạng |
+| Một agent xấu làm hỏng tất cả | Hub xấu trong cấu trúc sao | Luân phiên hoặc dùng nhiều hub |
+| Mã có vẻ hợp lý phát hành với lỗi | Pipeline toàn LLM, không bộ xác minh | Thêm kiểm tra đạt/không đạt dựa trên mã |
+| Người đánh giá duyệt lỗi đã biết | Phê duyệt sai | Thăm dò bằng lỗi được chèn, tinh chỉnh xuống dưới 5% |
 
 ## Numbers to remember
 type: concepts
 from: phases/16-multi-agent-and-swarms/07-society-of-mind-debate/docs/en.md, phases/16-multi-agent-and-swarms/08-role-specialization/docs/en.md, phases/19-capstone-projects/10-multi-agent-software-team/docs/en.md
 
-- **5 agents, 5 rounds**: 25 calls at growing context.
-- **NLSOM**: societies of 129 members.
-- **MAST**: 1642 failures traced. 21.3% were verification gaps.
-- **Validation loop**: accuracy from 10% to 70%. A 7× gain from one role.
-- **Token amplification**: a 40-turn single-agent run becomes 160 turns across four roles.
-- **Rubric**: 25 pass@1, 20 speedup, 20 review quality, 20 token efficiency, 15 coordination.
+- **5 agent, 5 vòng**: 25 lời gọi với ngữ cảnh tăng.
+- **NLSOM**: xã hội gồm 129 thành viên.
+- **MAST**: 1642 thất bại được truy vết. 21.3% là khoảng trống xác minh.
+- **Vòng lặp validation**: độ chính xác từ 10% lên 70%. Lợi ích 7× từ một vai trò.
+- **Khuếch đại token**: lượt chạy agent đơn 40 lượt thành 160 lượt qua bốn vai trò.
+- **Thang chấm**: 25 pass@1, 20 tăng tốc, 20 chất lượng đánh giá, 20 hiệu quả token, 15 phối hợp.
 
 ## Questions
 type: qa
 from: phases/16-multi-agent-and-swarms/07-society-of-mind-debate/docs/en.md, phases/14-agent-engineering/25-multi-agent-debate/docs/en.md, projects/multi-agent-code-review-panel/README.md, projects/multi-agent-code-review-panel/stages/02-agreement/docs/en.md
 
-- **Why debate over self-consistency?** Samples from one model share errors. Debate decorrelates them.
-- **Agents or rounds?** Each alone plateaus. Both together give the big jumps.
-- **When does debate hurt?** Latency-sensitive UX, cost-sensitive scale and simple lookups.
-- **Is consensus truth?** No. Consensus measures support, not truth.
-- **Five reports from one reviewer?** Support counts distinct reviewer ids, not reports.
+- **Tại sao tranh luận thay vì self-consistency?** Mẫu từ một mô hình dùng chung lỗi. Tranh luận khử tương quan chúng.
+- **Agent hay vòng?** Mỗi cái riêng đều đi ngang. Cả hai cùng nhau cho bước nhảy lớn.
+- **Khi nào tranh luận gây hại?** UX nhạy độ trễ, quy mô nhạy chi phí và tra cứu đơn giản.
+- **Đồng thuận có phải sự thật không?** Không. Đồng thuận đo sự ủng hộ, không phải sự thật.
+- **Năm báo cáo từ một người đánh giá?** Sự ủng hộ đếm id người đánh giá khác nhau, không đếm báo cáo.
 
 ## Ship checklist
 type: tips
 from: phases/16-multi-agent-and-swarms/07-society-of-mind-debate/docs/en.md, phases/16-multi-agent-and-swarms/08-role-specialization/docs/en.md, phases/19-capstone-projects/10-multi-agent-software-team/docs/en.md
 
-- Use at least two different base models in the debate pool.
-- Log every round. Hidden rounds cannot be debugged or audited.
-- Keep at least one deterministic verifier. Never all-LLM.
-- Run the critic first and the verifier second.
-- Freeze the plan once coders start. A replan is a separate event.
-- The reviewer cannot approve its own changes.
+- Dùng ít nhất hai mô hình cơ sở khác nhau trong pool tranh luận.
+- Ghi log mọi vòng. Vòng ẩn không thể gỡ lỗi hoặc kiểm toán.
+- Giữ ít nhất một bộ xác minh xác định. Không bao giờ toàn LLM.
+- Chạy bên phê bình trước và bộ xác minh sau.
+- Đóng băng kế hoạch khi coder bắt đầu. Lập lại kế hoạch là sự kiện riêng.
+- Người đánh giá không thể duyệt thay đổi của chính mình.

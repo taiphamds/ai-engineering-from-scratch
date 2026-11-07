@@ -2,7 +2,7 @@
 id: context-engineering
 title: Context Engineering and Agent Memory
 code: CE
-subtitle: Budget the window, order the context, page memory in and out, fuse memory stores and persist agent state.
+subtitle: Lập ngân sách cửa sổ, sắp thứ tự ngữ cảnh, phân trang bộ nhớ vào ra, hợp nhất kho bộ nhớ và lưu bền vững trạng thái agent.
 hue: 280
 sources: phases/11-llm-engineering/05-context-engineering, phases/14-agent-engineering/07-memory-virtual-context-memgpt, phases/14-agent-engineering/08-memory-blocks-sleep-time-compute, phases/14-agent-engineering/09-hybrid-memory-mem0, phases/14-agent-engineering/34-repo-memory-and-state, projects/memory-server
 source_hash: de3d6fbb8902e981
@@ -33,25 +33,25 @@ edge | gen | win | fits or truncates
 type: concepts
 from: phases/11-llm-engineering/05-context-engineering/docs/en.md
 
-- **Lost in the middle**: 85-90% accuracy with the document first or last. 60-70% at position 10 of 20.
-- **Low zone**: positions 40-70% of the context lose 10-20% accuracy.
-- **Curated beats dumped**: a 10K token context often beats a dumped 100K token context.
-- **Tool cost**: 50-200 tokens per tool. 50 tools at 150 tokens is 7,500 tokens.
-- **Tool pruning**: cuts tool tokens by 60-80%.
-- **History**: 50 turns at 200 tokens is 10,000 tokens.
-- **Summary**: 100 tokens replace 10 turns that took 2,000 tokens.
-- **Token estimate**: word count times 1.3 in `count_tokens`.
+- **Lạc ở giữa**: độ chính xác 85-90% với tài liệu ở đầu hoặc cuối. 60-70% tại vị trí 10 trong 20.
+- **Vùng thấp**: vị trí 40-70% ngữ cảnh mất 10-20% độ chính xác.
+- **Tuyển chọn thắng đổ đống**: ngữ cảnh 10K token thường đánh bại ngữ cảnh 100K token đổ đống.
+- **Chi phí công cụ**: 50-200 token mỗi công cụ. 50 công cụ ở 150 token là 7,500 token.
+- **Cắt tỉa công cụ**: cắt token công cụ 60-80%.
+- **Lịch sử**: 50 lượt ở 200 token là 10,000 token.
+- **Tóm tắt**: 100 token thay 10 lượt đã tốn 2,000 token.
+- **Ước lượng token**: số từ nhân 1.3 trong `count_tokens`.
 
 ## Assemble context per query
 type: flow
 from: phases/11-llm-engineering/05-context-engineering/docs/en.md, phases/11-llm-engineering/05-context-engineering/code/main.py
 
-1. **Classifier**: `classify_intent(query)` counts keyword hits per intent. No hit gives `["code"]`.
-2. **Tool selector**: `select_tools(query, token_budget=2000)` keeps tools whose category matches.
-3. **Retriever**: `score_relevance(query, documents)` scores word overlap. Docs below `threshold` drop out.
-4. **Reorder**: `reorder_lost_in_middle(items, scores)` puts the best items first and last.
-5. **History**: `ConversationManager` summarizes the oldest 2 turns while history is over the cap.
-6. **Budget**: `ContextBudget` truncates each component to its cap and to the space left.
+1. **Bộ phân loại**: `classify_intent(query)` đếm từ khóa khớp mỗi ý định. Không khớp cho `["code"]`.
+2. **Bộ chọn công cụ**: `select_tools(query, token_budget=2000)` giữ công cụ có loại khớp.
+3. **Bộ truy xuất**: `score_relevance(query, documents)` chấm chồng lấp từ. Tài liệu dưới `threshold` bị bỏ.
+4. **Sắp lại**: `reorder_lost_in_middle(items, scores)` đặt mục tốt nhất ở đầu và cuối.
+5. **Lịch sử**: `ConversationManager` tóm tắt 2 lượt cũ nhất khi lịch sử vượt giới hạn.
+6. **Ngân sách**: `ContextBudget` cắt từng thành phần theo giới hạn của nó và chỗ còn lại.
 
 ## ContextEngine.assemble
 type: annotated-code
@@ -73,97 +73,97 @@ print(budget.report())  # tokens and percent per component
 type: command-table
 from: phases/14-agent-engineering/07-memory-virtual-context-memgpt/docs/en.md, phases/14-agent-engineering/07-memory-virtual-context-memgpt/code/main.py, phases/14-agent-engineering/08-memory-blocks-sleep-time-compute/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `core_memory_append(section, text)` | Writes to a pinned section of the prompt |
-| `core_memory_replace(section, old, new)` | Edits a pinned section |
-| `archival_memory_insert(text)` | Writes to the searchable external store |
-| `archival_memory_search(query, top_k)` | Pages facts back into the next turn |
-| `conversation_search(query)` | Scans past turns, evicted turns too |
-| `block_append(label, text)` | Adds text to a memory block |
-| `block_replace(label, old, new)` | Edits a memory block |
-| `block_summarize(label)` | Condenses a block near its limit |
+| `core_memory_append(section, text)` | Ghi vào mục được ghim của prompt |
+| `core_memory_replace(section, old, new)` | Sửa mục được ghim |
+| `archival_memory_insert(text)` | Ghi vào kho ngoài có thể tìm kiếm |
+| `archival_memory_search(query, top_k)` | Phân trang dữ kiện trở lại lượt tiếp theo |
+| `conversation_search(query)` | Quét lượt trước, cả lượt bị đẩy ra |
+| `block_append(label, text)` | Thêm văn bản vào khối bộ nhớ |
+| `block_replace(label, old, new)` | Sửa khối bộ nhớ |
+| `block_summarize(label)` | Cô đọng khối gần giới hạn |
 
 ## Memory designs side by side
 type: comparison
 span: 2
 from: phases/14-agent-engineering/07-memory-virtual-context-memgpt/docs/en.md, phases/14-agent-engineering/08-memory-blocks-sleep-time-compute/docs/en.md, phases/14-agent-engineering/09-hybrid-memory-mem0/docs/en.md, phases/14-agent-engineering/34-repo-memory-and-state/docs/en.md
 
-| Factor | MemGPT two tiers | Letta blocks | Mem0 hybrid | Repo memory |
+| Yếu tố | MemGPT hai tầng | Khối Letta | Mem0 hỗn hợp | Bộ nhớ repo |
 |---|---|---|---|---|
-| Stores | Main context plus archival | Core, recall, archival | Vector, KV, graph | JSON files under a schema |
-| Write | Memory tool call | Block tools and sleep-time rewrites | `add(text, user_id, metadata)` to all three | Validate, then atomic write |
-| Read | `archival_memory_search` | Core blocks stay in the prompt | `search(query, user_id)` fuses scores | Load and validate |
-| Stale facts | Consolidation, invalidation | Sleep-time agent invalidates | Old edge marked invalid, not deleted | `schema_version` refuses unknown files |
-| Main risk | Memory rot, poisoning | Block bloat, silent drift | Embedding drift, graph explosion | Partial writes |
-| Use it when | Data is larger than the window | Some facts must stay in the prompt | Queries mix similarity, lookup, relations | State must outlive the chat |
+| Kho | Ngữ cảnh chính cộng lưu trữ | Core, recall, archival | Vector, KV, đồ thị | File JSON dưới schema |
+| Ghi | Lời gọi công cụ bộ nhớ | Công cụ khối và viết lại lúc ngủ | `add(text, user_id, metadata)` đến cả ba | Xác thực, rồi ghi nguyên tử |
+| Đọc | `archival_memory_search` | Khối core ở lại trong prompt | `search(query, user_id)` hợp nhất điểm | Tải và xác thực |
+| Dữ kiện cũ | Hợp nhất, vô hiệu hóa | Agent lúc ngủ vô hiệu hóa | Cạnh cũ đánh dấu không hợp lệ, không xóa | `schema_version` từ chối file không xác định |
+| Rủi ro chính | Mục nát bộ nhớ, đầu độc | Phình khối, trôi âm thầm | Trôi embedding, bùng nổ đồ thị | Ghi một phần |
+| Dùng khi | Dữ liệu lớn hơn cửa sổ | Một số dữ kiện phải ở lại trong prompt | Truy vấn trộn độ tương đồng, tra cứu, quan hệ | Trạng thái phải tồn tại lâu hơn chat |
 
 ## Tasks in code
 type: task-table
 from: phases/14-agent-engineering/08-memory-blocks-sleep-time-compute/code/main.py, phases/14-agent-engineering/09-hybrid-memory-mem0/code/main.py, phases/14-agent-engineering/34-repo-memory-and-state/code/main.py, phases/14-agent-engineering/34-repo-memory-and-state/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Create a block | `create(label, description, limit=300)` |
-| Test a block for summary | `block.near_limit()` |
-| Consolidate off the critical path | `sleep.run(contradictions=[...])` |
-| Soft delete a stale fact | `self.archival.invalidate(record.rid)` |
-| Write to all three stores | `mem.add(text, user_id=..., kv_triples=...)` |
-| Fused, scoped search | `mem.search(query, user_id=..., top_k=3)` |
-| Persist state safely | `atomic_write(path, content)` |
-| Refuse a bad write | `mgr.commit(state)` raises `SchemaError` |
+| Tạo khối | `create(label, description, limit=300)` |
+| Kiểm tra khối để tóm tắt | `block.near_limit()` |
+| Hợp nhất ngoài đường găng | `sleep.run(contradictions=[...])` |
+| Xóa mềm dữ kiện cũ | `self.archival.invalidate(record.rid)` |
+| Ghi vào cả ba kho | `mem.add(text, user_id=..., kv_triples=...)` |
+| Tìm kiếm hợp nhất, có phạm vi | `mem.search(query, user_id=..., top_k=3)` |
+| Lưu bền vững trạng thái an toàn | `atomic_write(path, content)` |
+| Từ chối lần ghi sai | `mgr.commit(state)` phát sinh `SchemaError` |
 
 ## Memory server project
 type: command-table
 span: 2
 from: projects/memory-server/README.md, projects/memory-server/solution/cli.ts
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python3 scripts/project_test.py memory-server --init <dir>` | Creates your workspace. A fresh starter fails |
-| `python3 scripts/project_test.py memory-server --all --path <dir> --strict` | Grades all four stages |
-| `node cli.ts --data-dir memory-data --put samples/memory.json` | Appends revision 1 of `cache-policy` |
-| `node cli.ts --data-dir memory-data --query "cache policy"` | Searches the `docs` namespace |
-| `node cli.ts --data-dir memory-data --put samples/memory-updated.json --revision 1` | Appends revision 2. Revision 0 again is a conflict |
-| `node cli.ts --data-dir memory-data --history cache-policy --html history.html` | Prints all revisions and writes a comparison table |
-| `node cli.ts --data-dir memory-data --serve --port 8788` | Serves REST and MCP. Set MEMORY_TOKEN first |
+| `python3 scripts/project_test.py memory-server --init <dir>` | Tạo workspace của bạn. Starter mới thất bại |
+| `python3 scripts/project_test.py memory-server --all --path <dir> --strict` | Chấm cả bốn giai đoạn |
+| `node cli.ts --data-dir memory-data --put samples/memory.json` | Nối revision 1 của `cache-policy` |
+| `node cli.ts --data-dir memory-data --query "cache policy"` | Tìm kiếm namespace `docs` |
+| `node cli.ts --data-dir memory-data --put samples/memory-updated.json --revision 1` | Nối revision 2. Revision 0 lần nữa là xung đột |
+| `node cli.ts --data-dir memory-data --history cache-policy --html history.html` | In mọi revision và ghi bảng so sánh |
+| `node cli.ts --data-dir memory-data --serve --port 8788` | Phục vụ REST và MCP. Đặt MEMORY_TOKEN trước |
 
 ## Defaults
 type: defaults
 from: phases/11-llm-engineering/05-context-engineering/code/main.py, phases/11-llm-engineering/05-context-engineering/docs/en.md, phases/14-agent-engineering/07-memory-virtual-context-memgpt/code/main.py, phases/14-agent-engineering/08-memory-blocks-sleep-time-compute/code/main.py, phases/14-agent-engineering/09-hybrid-memory-mem0/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `max_tokens` | 128000 | Minus `generation_reserve` 4000 |
-| `max_history_tokens` | 5000 | Summarize old turns above it |
-| `token_budget` | 2000 | Cap for tool definitions |
-| Relevance `threshold` | 0.05 | The docs version uses 0.1 |
-| `max_messages` | 4 | MemGPT main context. Older messages go to `evicted` |
-| Block `limit` | 300 | Characters. `near_limit` fires at 0.8 |
+| `max_tokens` | 128000 | Trừ `generation_reserve` 4000 |
+| `max_history_tokens` | 5000 | Tóm tắt lượt cũ khi vượt |
+| `token_budget` | 2000 | Giới hạn cho định nghĩa công cụ |
+| `threshold` độ liên quan | 0.05 | Phiên bản tài liệu dùng 0.1 |
+| `max_messages` | 4 | Ngữ cảnh chính MemGPT. Thông điệp cũ hơn vào `evicted` |
+| `limit` khối | 300 | Ký tự. `near_limit` kích hoạt tại 0.8 |
 | `w_relevance` | 0.6 | `w_importance` 0.2, `w_recency` 0.2 |
-| `recency_halflife_s` | 86400.0 | Recency is 0.5 per half-life |
+| `recency_halflife_s` | 86400.0 | Độ gần đây là 0.5 mỗi chu kỳ bán rã |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/11-llm-engineering/05-context-engineering/docs/en.md, phases/14-agent-engineering/07-memory-virtual-context-memgpt/docs/en.md, phases/14-agent-engineering/08-memory-blocks-sleep-time-compute/docs/en.md, phases/14-agent-engineering/09-hybrid-memory-mem0/docs/en.md, phases/14-agent-engineering/34-repo-memory-and-state/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| Model ignores a fact in the middle | Lost in the middle | Key facts first, query last. Repeat the key point at the end |
-| Tools fill the window | Every tool sent on every call | Classify intent and prune tools |
-| Retrieval drowns in stale facts | Memory rot | Consolidate and invalidate in a sleep pass |
-| Agent obeys an old injected note | Memory poisoning | Treat retrieved memory as untrusted text |
-| Agent recalls but cannot cite | Citation loss | Store session ID and turn ID with each write |
-| Block hits its cap | Block bloat | Summarize before the write that crosses the cap |
-| One user sees another user's facts | Scopes mixed | Pick one scope for each write |
-| Session resumes on corrupt state | Non-atomic write | Temp file, `fsync`, `os.replace` |
+| Mô hình bỏ qua dữ kiện ở giữa | Lạc ở giữa | Dữ kiện chính trước, truy vấn cuối. Lặp điểm chính ở cuối |
+| Công cụ lấp cửa sổ | Mọi công cụ được gửi trên mọi lời gọi | Phân loại ý định và cắt tỉa công cụ |
+| Truy xuất chìm trong dữ kiện cũ | Mục nát bộ nhớ | Hợp nhất và vô hiệu hóa trong lượt ngủ |
+| Agent tuân theo ghi chú cũ bị chèn | Đầu độc bộ nhớ | Xem bộ nhớ truy xuất là văn bản không đáng tin |
+| Agent nhớ nhưng không thể trích dẫn | Mất trích dẫn | Lưu ID phiên và ID lượt với mỗi lần ghi |
+| Khối chạm giới hạn | Phình khối | Tóm tắt trước lần ghi vượt giới hạn |
+| Người dùng thấy dữ kiện của người khác | Trộn phạm vi | Chọn một phạm vi cho mỗi lần ghi |
+| Phiên tiếp tục trên trạng thái hỏng | Ghi không nguyên tử | File tạm, `fsync`, `os.replace` |
 
 ## Questions
 type: qa
 from: phases/11-llm-engineering/05-context-engineering/docs/en.md, phases/14-agent-engineering/07-memory-virtual-context-memgpt/docs/en.md, phases/14-agent-engineering/08-memory-blocks-sleep-time-compute/docs/en.md, phases/14-agent-engineering/09-hybrid-memory-mem0/docs/en.md, phases/14-agent-engineering/34-repo-memory-and-state/docs/en.md
 
-- **Bigger window, no memory?** 128k-window baselines still miss long-horizon facts that a 4k-window agent with external memory catches.
-- **Why sleep-time compute?** Primary turns do not wait. The sleep agent can use a stronger, slower model.
-- **Why three stores?** A single store is wrong for two of three query classes.
-- **How does fusion rank?** A weighted sum of relevance, importance and recency. Weights change per product.
-- **What goes in repo memory?** Task id, touched files, assumptions, blockers, next action. Not raw chat transcripts.
+- **Cửa sổ lớn hơn, không bộ nhớ?** Mức cơ sở cửa sổ 128k vẫn bỏ sót dữ kiện chân trời dài mà agent cửa sổ 4k với bộ nhớ ngoài bắt được.
+- **Tại sao tính toán lúc ngủ?** Lượt chính không chờ. Agent ngủ có thể dùng mô hình mạnh hơn, chậm hơn.
+- **Tại sao ba kho?** Một kho đơn lẻ không phù hợp cho hai trong ba lớp truy vấn.
+- **Hợp nhất xếp hạng thế nào?** Tổng có trọng số của độ liên quan, tầm quan trọng và độ gần đây. Trọng số thay đổi mỗi sản phẩm.
+- **Điều gì vào bộ nhớ repo?** Id tác vụ, file đã chạm, giả định, trở ngại, hành động tiếp theo. Không phải bản ghi chat thô.

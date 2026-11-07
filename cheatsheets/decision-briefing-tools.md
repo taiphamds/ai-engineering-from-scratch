@@ -2,7 +2,7 @@
 id: decision-briefing-tools
 title: Decision, Change and Tutorial Tools
 code: DT
-subtitle: Four evidence tools. Score options, brief page changes, check API tutorials and compare local model runs.
+subtitle: Bốn công cụ bằng chứng. Chấm điểm các lựa chọn, tóm lược các thay đổi của trang, kiểm tra các hướng dẫn API và so sánh các lượt chạy mô hình cục bộ.
 hue: 205
 sources: projects/decision-tradeoff-explorer, projects/web-change-brief, projects/api-tutorial-runner, projects/local-model-eval-harness
 source_hash: 966cc7216fdac29d
@@ -13,41 +13,41 @@ type: comparison
 span: 3
 from: projects/decision-tradeoff-explorer/README.md, projects/decision-tradeoff-explorer/solution/cli.ts, projects/web-change-brief/README.md, projects/web-change-brief/solution/main.go, projects/api-tutorial-runner/README.md, projects/api-tutorial-runner/solution/cli.ts, projects/local-model-eval-harness/README.md, projects/local-model-eval-harness/solution/cli.py
 
-| Factor | Decision Tradeoff Explorer | Web Change Brief | API Tutorial Runner | Local Model Eval Harness |
+| Yếu tố | Decision Tradeoff Explorer | Web Change Brief | API Tutorial Runner | Local Model Eval Harness |
 |---|---|---|---|---|
-| Language | Node 22.18+ | Go 1.22 or newer | Node 22.18 or newer | Python 3.10+ |
-| Input | `criteria`, `options` | two HTML snapshots, or baseline and URL | `tutorial`, `fixture` or `endpoint` | `manifest`, `source`, `labels`, `records` |
-| Outputs | `criteria.csv`, `decision-record.json`, `index.html` | `index.html`, `changes.json`, `baseline.json` | `requests.json`, `results.json`, `junit.xml`, `report.html` | `scorecard.json`, `reliability.html` |
-| Gate | Chosen option must be eligible | `--accept` replaces the baseline | `--allow-network` for real endpoints | `--min-accuracy` exits 2 |
-| Never does | Decide for the user | Run JavaScript or fetch linked resources | Load testing | Download or start a model |
+| Ngôn ngữ | Node 22.18+ | Go 1.22 hoặc mới hơn | Node 22.18 hoặc mới hơn | Python 3.10+ |
+| Đầu vào | `criteria`, `options` | hai ảnh chụp HTML, hoặc đường cơ sở và URL | `tutorial`, `fixture` hoặc `endpoint` | `manifest`, `source`, `labels`, `records` |
+| Đầu ra | `criteria.csv`, `decision-record.json`, `index.html` | `index.html`, `changes.json`, `baseline.json` | `requests.json`, `results.json`, `junit.xml`, `report.html` | `scorecard.json`, `reliability.html` |
+| Cổng kiểm tra | Lựa chọn được chọn phải đủ điều kiện | `--accept` thay thế đường cơ sở | `--allow-network` cho các endpoint thực | `--min-accuracy` thoát với mã 2 |
+| Không bao giờ làm | Quyết định thay người dùng | Chạy JavaScript hoặc tìm nạp các tài nguyên được liên kết | Kiểm thử tải | Tải xuống hoặc khởi động một mô hình |
 
 ## Run the reference
 type: command-table
 span: 2
 from: projects/decision-tradeoff-explorer/README.md, projects/web-change-brief/README.md, projects/api-tutorial-runner/README.md, projects/local-model-eval-harness/README.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `node --experimental-strip-types cli.ts fixtures/exhibition.json /tmp/decision-board` | Writes the decision board |
-| `python3 -m http.server 8123 --directory /tmp/decision-board` | Serves it on localhost:8123. Stop it after use |
-| `go run . --before fixtures/before.html --after fixtures/after.html --url <url> --out ./web-change-output` | Compares two saved snapshots |
-| `go run . --fetch <url> --baseline ./web-change-output/baseline.json --out ./next-report` | Fetches one live page against the baseline |
-| `node cli.ts sample.json output` | Runs the tutorial on a loopback fixture |
-| `python3 cli.py samples/input.json --output scorecard.json --html reliability.html` | Scores the sample recording |
-| `python3 scripts/project_test.py <project> --all --solution --strict` | Grades the reference |
+| `node --experimental-strip-types cli.ts fixtures/exhibition.json /tmp/decision-board` | Ghi bảng quyết định |
+| `python3 -m http.server 8123 --directory /tmp/decision-board` | Phục vụ nó trên localhost:8123. Dừng nó sau khi sử dụng |
+| `go run . --before fixtures/before.html --after fixtures/after.html --url <url> --out ./web-change-output` | So sánh hai ảnh chụp đã lưu |
+| `go run . --fetch <url> --baseline ./web-change-output/baseline.json --out ./next-report` | Tìm nạp một trang trực tiếp so với đường cơ sở |
+| `node cli.ts sample.json output` | Chạy hướng dẫn trên một fixture loopback |
+| `python3 cli.py samples/input.json --output scorecard.json --html reliability.html` | Chấm điểm bản ghi mẫu |
+| `python3 scripts/project_test.py <project> --all --solution --strict` | Chấm điểm bản tham chiếu |
 
 ## Decision scoring rules
 type: concepts
 from: projects/decision-tradeoff-explorer/solution/main.ts, projects/decision-tradeoff-explorer/README.md
 
-- **Benefit**: `(v - c.min) / (c.max - c.min)`.
-- **Cost**: `(c.max - v) / (c.max - c.min)`.
-- **Score**: sum of normalized value times weight, divided by the total weight.
-- **Missing value**: the option is ineligible, also when that weight is 0.
-- **Limit**: a hard limit. A cost above it or a benefit below it fails.
-- **Ties**: ordered by option id.
-- **Dominated**: another option is as good on all criteria and better on one.
-- **Sensitivity**: sweeps one weight from 0 to 1 in `steps`.
+- **Lợi ích**: `(v - c.min) / (c.max - c.min)`.
+- **Chi phí**: `(c.max - v) / (c.max - c.min)`.
+- **Điểm số**: tổng của giá trị chuẩn hóa nhân trọng số, chia cho tổng trọng số.
+- **Giá trị thiếu**: lựa chọn không đủ điều kiện, kể cả khi trọng số đó bằng 0.
+- **Giới hạn**: một giới hạn cứng. Chi phí trên giới hạn hoặc lợi ích dưới giới hạn đều không đạt.
+- **Hòa**: sắp xếp theo id lựa chọn.
+- **Bị trội**: một lựa chọn khác tốt bằng trên tất cả tiêu chí và tốt hơn trên một tiêu chí.
+- **Độ nhạy**: quét một trọng số từ 0 đến 1 trong `steps`.
 
 ## Web change brief
 type: architecture
@@ -87,13 +87,13 @@ from: projects/api-tutorial-runner/solution/sample.json, projects/api-tutorial-r
 type: flow
 from: projects/api-tutorial-runner/solution/main.ts, projects/api-tutorial-runner/solution/cli.ts
 
-1. **extractRequests**: reads each request fence. It allows 20 steps at most.
-2. **CLI**: starts a loopback server from `fixture` when there is no `endpoint`.
-3. **runTutorial**: fills `{{name}}` from earlier captures. An undeclared name fails.
-4. **runTutorial**: sends the request with no redirects, a timeout and a byte limit.
-5. **runTutorial**: checks the status and each `assert` path, then stores captures.
-6. **runTutorial**: after one failure, it skips the next steps and sends nothing.
-7. **exportResults**: writes JUnit, HTML and `corrections.json` for each failure.
+1. **extractRequests**: đọc từng khối request có hàng rào. Nó cho phép tối đa 20 bước.
+2. **CLI**: khởi động một máy chủ loopback từ `fixture` khi không có `endpoint`.
+3. **runTutorial**: điền `{{name}}` từ các giá trị thu thập trước đó. Một tên chưa khai báo gây thất bại.
+4. **runTutorial**: gửi yêu cầu không chuyển hướng, với thời gian chờ và giới hạn byte.
+5. **runTutorial**: kiểm tra trạng thái và từng đường dẫn `assert`, rồi lưu các giá trị thu thập.
+6. **runTutorial**: sau một lần thất bại, nó bỏ qua các bước tiếp theo và không gửi gì.
+7. **exportResults**: ghi JUnit, HTML và `corrections.json` cho mỗi lần thất bại.
 
 ## Record and compare a local model
 type: annotated-code
@@ -114,59 +114,59 @@ python3 cli.py <recording> --min-accuracy <n>  # exit 2 below the gate
 type: concepts
 from: projects/local-model-eval-harness/solution/main.py, projects/local-model-eval-harness/solution/cli.py, projects/local-model-eval-harness/README.md
 
-- **accuracy**: exact answer after case folding and space cleanup, over all labels.
-- **coverage**: predictions divided by labels.
-- **ece**: confidence gap per bin, weighted by bin count.
-- **p50_ms, p95_ms**: nearest rank latency percentiles.
-- **dataset_sha256**: hash of the labels. A baseline must match it.
-- **manifest**: needs `model`, `model_revision`, `prompt_revision`, `hardware` and `confidence_method`.
+- **accuracy**: câu trả lời chính xác sau khi chuyển chữ hoa/thường và dọn khoảng trắng, trên tất cả nhãn.
+- **coverage**: số dự đoán chia cho số nhãn.
+- **ece**: khoảng cách độ tin cậy theo mỗi bin, có trọng số theo số lượng trong bin.
+- **p50_ms, p95_ms**: các phân vị độ trễ theo hạng gần nhất.
+- **dataset_sha256**: hàm băm của các nhãn. Một đường cơ sở phải khớp với nó.
+- **manifest**: cần `model`, `model_revision`, `prompt_revision`, `hardware` và `confidence_method`.
 
 ## Defaults and limits
 type: defaults
 from: projects/web-change-brief/solution/main.go, projects/api-tutorial-runner/solution/main.ts, projects/local-model-eval-harness/solution/main.py, projects/local-model-eval-harness/solution/cli.py, projects/decision-tradeoff-explorer/solution/main.ts
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `--out` | `web-change-output` | Web brief report folder |
-| `MaxHTMLBytes` | `2_000_000` | 2 MB per page |
-| `timeoutMs` | 1500 | Per request, 1 to 30000 |
-| `maxBytes` | 65536 | Response byte limit |
-| Request steps | 20 | At most per tutorial |
-| `bins` | 5 | Calibration bins |
-| `--min-accuracy` | 0 | Exit code 2 below it |
-| Sensitivity `steps` | 10 | 1 to 100 |
+| `--out` | `web-change-output` | Thư mục báo cáo tóm lược web |
+| `MaxHTMLBytes` | `2_000_000` | 2 MB mỗi trang |
+| `timeoutMs` | 1500 | Mỗi yêu cầu, 1 đến 30000 |
+| `maxBytes` | 65536 | Giới hạn byte phản hồi |
+| Các bước yêu cầu | 20 | Tối đa mỗi hướng dẫn |
+| `bins` | 5 | Các bin hiệu chuẩn |
+| `--min-accuracy` | 0 | Mã thoát 2 khi thấp hơn nó |
+| Độ nhạy `steps` | 10 | 1 đến 100 |
 
 ## Error messages and fixes
 type: troubleshooting
 from: projects/decision-tradeoff-explorer/solution/main.ts, projects/web-change-brief/solution/main.go, projects/web-change-brief/README.md, projects/api-tutorial-runner/solution/main.ts, projects/api-tutorial-runner/README.md, projects/local-model-eval-harness/solution/cli.py
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| `chosen option must be eligible` | Option has a missing value or breaks a limit | Choose a scored option |
-| `value outside declared range` | Value is not within `min` and `max` | Fix the value or the range |
-| `Snapshots must refer to the same canonical URL` | Two different URLs | Compare snapshots of one page |
-| `Live fetch requires --baseline JSON` | `--fetch` without a baseline | Run the saved-file mode first |
-| `Baseline checksum mismatch` | Baseline file was edited | Make a new baseline |
-| `Network endpoint requires explicit allowNetwork` | Endpoint is not loopback | Add `--allow-network` |
-| `Earlier step failed; no request sent` | A previous step failed | Fix the first failed step |
-| `cannot compare different datasets` | Labels differ from the baseline | Record the same cases again |
+| `chosen option must be eligible` | Lựa chọn có một giá trị thiếu hoặc vi phạm một giới hạn | Chọn một lựa chọn đã chấm điểm |
+| `value outside declared range` | Giá trị không nằm trong `min` và `max` | Sửa giá trị hoặc khoảng |
+| `Snapshots must refer to the same canonical URL` | Hai URL khác nhau | So sánh các ảnh chụp của một trang |
+| `Live fetch requires --baseline JSON` | `--fetch` không có đường cơ sở | Chạy chế độ tệp đã lưu trước |
+| `Baseline checksum mismatch` | Tệp đường cơ sở đã bị chỉnh sửa | Tạo một đường cơ sở mới |
+| `Network endpoint requires explicit allowNetwork` | Endpoint không phải loopback | Thêm `--allow-network` |
+| `Earlier step failed; no request sent` | Một bước trước đó thất bại | Sửa bước thất bại đầu tiên |
+| `cannot compare different datasets` | Các nhãn khác với đường cơ sở | Ghi lại cùng các trường hợp |
 
 ## Worked examples
 type: qa
 from: projects/decision-tradeoff-explorer/solution/fixtures/exhibition.json, projects/decision-tradeoff-explorer/solution/main.ts, projects/api-tutorial-runner/README.md, projects/api-tutorial-runner/solution/sample.json, projects/local-model-eval-harness/README.md
 
-- **Which option wins the exhibition sample?** `pods` with 0.68. `open` has 0.67.
-- **Why is `archive` not ranked?** Its `flow` value is null, so it is ineligible.
-- **When does `open` win?** In the `access` sweep, at weight 0.6 or more.
-- **Why does `read-loan` fail?** It asserts the stale field `bookName`.
-- **What does the eval sample score?** 2/3 accuracy, full coverage, p95 of 200 ms.
+- **Lựa chọn nào thắng trong mẫu triển lãm?** `pods` với 0.68. `open` có 0.67.
+- **Tại sao `archive` không được xếp hạng?** Giá trị `flow` của nó là null, nên nó không đủ điều kiện.
+- **Khi nào `open` thắng?** Trong lượt quét `access`, ở trọng số 0.6 hoặc cao hơn.
+- **Tại sao `read-loan` thất bại?** Nó xác nhận trường lỗi thời `bookName`.
+- **Mẫu đánh giá đạt điểm bao nhiêu?** Độ chính xác 2/3, độ bao phủ đầy đủ, p95 là 200 ms.
 
 ## Tips
 type: tips
 from: projects/web-change-brief/README.md, projects/decision-tradeoff-explorer/README.md, projects/local-model-eval-harness/README.md, projects/api-tutorial-runner/README.md
 
-- Use one filter policy for both snapshots. Filter phrases can hide changes.
-- The baseline stays untouched unless you pass `--accept`.
-- Weights are preferences, not probabilities.
-- Reported confidence is model self-report. ECE changes with bins and sample count.
-- The tutorial command succeeds after it writes evidence. Read the receipts.
+- Sử dụng một chính sách lọc cho cả hai ảnh chụp. Các cụm từ lọc có thể che giấu các thay đổi.
+- Đường cơ sở giữ nguyên trừ khi bạn truyền `--accept`.
+- Trọng số là các ưu tiên, không phải xác suất.
+- Độ tin cậy được báo cáo là tự báo cáo của mô hình. ECE thay đổi theo các bin và số lượng mẫu.
+- Lệnh hướng dẫn thành công sau khi nó ghi bằng chứng. Đọc các biên nhận.
