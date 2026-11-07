@@ -2,7 +2,7 @@
 id: agent-skills
 title: Agent Skills: Discovery, Invocation, Routing
 code: AR
-subtitle: Write, install, discover, invoke and route SKILL.md packages. Validators, catalogs, router and installer projects.
+subtitle: Viết, cài, khám phá, gọi và định tuyến gói SKILL.md. Bộ xác thực, catalog, các dự án router và installer.
 hue: 130
 sources: phases/13-tools-and-protocols/22-skills-and-agent-sdks, phases/13-tools-and-protocols/24-skill-discovery-and-progressive-disclosure, phases/13-tools-and-protocols/25-skill-invocation-and-routing, projects/skill-router, projects/skill-installer, projects/skill-validator
 source_hash: 42ff5f76dc9ee9e5
@@ -12,45 +12,45 @@ source_hash: 42ff5f76dc9ee9e5
 type: flow
 from: phases/13-tools-and-protocols/22-skills-and-agent-sdks/docs/en.md
 
-1. **Discovery**: finds packages in configured locations.
-2. **Validation**: rejects malformed or unsafe packages before the catalog.
-3. **Cataloging**: exposes only `name` and `description`.
-4. **Selection**: decides if the skill is relevant to the request.
-5. **Activation**: loads the body into model-visible context.
-6. **Disclosure**: reads references or assets only when a branch needs them.
-7. **Execution**: uses host tools under host permission and isolation rules.
-8. **Verification**: checks the artifact apart from the model's claim.
+1. **Khám phá**: tìm các gói trong vị trí được cấu hình.
+2. **Xác thực**: từ chối gói sai định dạng hoặc không an toàn trước catalog.
+3. **Lập catalog**: chỉ công khai `name` và `description`.
+4. **Lựa chọn**: quyết định skill có liên quan đến yêu cầu không.
+5. **Kích hoạt**: tải phần thân vào ngữ cảnh mô hình thấy được.
+6. **Tiết lộ**: chỉ đọc tham chiếu hoặc asset khi một nhánh cần chúng.
+7. **Thực thi**: dùng công cụ host theo quy tắc quyền và cô lập của host.
+8. **Xác minh**: kiểm tra artifact độc lập với tuyên bố của mô hình.
 
 ## Install, invoke, remove
 type: command-table
 span: 2
 from: phases/13-tools-and-protocols/22-skills-and-agent-sdks/docs/en.md, phases/13-tools-and-protocols/25-skill-invocation-and-routing/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `npx skills add rohitg00/ai-engineering-from-scratch --skill skill-contract-reviewer --full-depth` | Installs the nested bundle with references, script and asset |
-| `/skill-contract-reviewer <request>` | Explicit invocation in a host with `/skill-name` syntax |
-| `/skills` | Picks a skill by name in the Codex interface |
-| `python3 <SKILL_ROOT>/scripts/check_skill.py <TARGET_ROOT>/my-first-skill` | Runs the bundled validator. Show argv, cwd and exit code |
-| `npx skills remove skill-contract-reviewer` | Removes the bundle. Use the same host and scope |
-| `python3 scripts/install_skills.py /tmp/aiefs-skills --phase 13 --type skill` | Copies Phase 13 bundles and writes `manifest.json` |
-| `python3 -m unittest discover -s code/tests -v` | Runs a lesson test suite |
+| `npx skills add rohitg00/ai-engineering-from-scratch --skill skill-contract-reviewer --full-depth` | Cài bundle lồng nhau với tham chiếu, script và asset |
+| `/skill-contract-reviewer <request>` | Gọi tường minh trong host có cú pháp `/skill-name` |
+| `/skills` | Chọn skill theo tên trong giao diện Codex |
+| `python3 <SKILL_ROOT>/scripts/check_skill.py <TARGET_ROOT>/my-first-skill` | Chạy bộ xác thực kèm gói. Hiển thị argv, cwd và mã thoát |
+| `npx skills remove skill-contract-reviewer` | Gỡ bundle. Dùng cùng host và phạm vi |
+| `python3 scripts/install_skills.py /tmp/aiefs-skills --phase 13 --type skill` | Sao chép bundle Phase 13 và ghi `manifest.json` |
+| `python3 -m unittest discover -s code/tests -v` | Chạy bộ kiểm thử bài học |
 
 ## Project runs and grading
 type: task-table
 span: 2
 from: projects/skill-router/README.md, projects/skill-installer/README.md, projects/skill-installer/solution/cli.ts, projects/skill-validator/README.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Create a learner workspace | `python3 scripts/project_test.py skill-router --init learning-artifacts/skill-router` |
-| Grade one stage | `python3 scripts/project_test.py skill-router --stage 1 --path learning-artifacts/skill-router` |
-| Route the sample request | `node learning-artifacts/skill-router/cli.ts projects/skill-router/examples/skills projects/skill-router/examples/request.json` |
-| Dry run an install | `node learning-artifacts/skill-installer/cli.ts inspect projects/skill-installer/examples/orchard-release.json codex` |
-| Install for real | `cli.ts install bundle.json agent root expected-source-digest` |
-| Build the validator | `rustc --edition=2021 learning-artifacts/skill-validator/cli.rs -o learning-artifacts/skill-validator/validator` |
-| Validate and load in 2000 characters | `validator projects/skill-validator/examples/orchard-release 2000 --activate references/restore.md` |
-| Check a reference solution | `python3 scripts/project_test.py skill-validator --all --solution --strict` |
+| Tạo workspace người học | `python3 scripts/project_test.py skill-router --init learning-artifacts/skill-router` |
+| Chấm một giai đoạn | `python3 scripts/project_test.py skill-router --stage 1 --path learning-artifacts/skill-router` |
+| Định tuyến yêu cầu mẫu | `node learning-artifacts/skill-router/cli.ts projects/skill-router/examples/skills projects/skill-router/examples/request.json` |
+| Chạy thử cài đặt | `node learning-artifacts/skill-installer/cli.ts inspect projects/skill-installer/examples/orchard-release.json codex` |
+| Cài đặt thực | `cli.ts install bundle.json agent root expected-source-digest` |
+| Build bộ xác thực | `rustc --edition=2021 learning-artifacts/skill-validator/cli.rs -o learning-artifacts/skill-validator/validator` |
+| Xác thực và tải trong 2000 ký tự | `validator projects/skill-validator/examples/orchard-release 2000 --activate references/restore.md` |
+| Kiểm tra lời giải tham chiếu | `python3 scripts/project_test.py skill-validator --all --solution --strict` |
 
 ## Validate, catalog, disclose, route (lessons)
 type: annotated-code
@@ -91,60 +91,60 @@ await install(root, bundle, agent, expectedDigest);  // staged rename with backu
 type: comparison
 from: phases/13-tools-and-protocols/25-skill-invocation-and-routing/docs/en.md
 
-| Factor | Shared | Human-only | Model-only | Disabled |
+| Yếu tố | Dùng chung | Chỉ con người | Chỉ mô hình | Vô hiệu hóa |
 |---|---|---|---|---|
-| Human can invoke | Yes | Yes | No | No |
-| Model can invoke | Yes | No | Yes | No |
-| One host field | Default | `disable-model-invocation: true` | `user-invocable: false` | Not defined |
-| Example | Test planning | Publish preparation | Internal style guide | Deprecated package |
+| Con người có thể gọi | Có | Có | Không | Không |
+| Mô hình có thể gọi | Có | Không | Có | Không |
+| Một trường host | Mặc định | `disable-model-invocation: true` | `user-invocable: false` | Chưa định nghĩa |
+| Ví dụ | Lập kế hoạch kiểm thử | Chuẩn bị xuất bản | Hướng dẫn phong cách nội bộ | Gói đã ngừng dùng |
 
 ## Limits and defaults
 type: defaults
 from: phases/13-tools-and-protocols/22-skills-and-agent-sdks/code/main.py, phases/13-tools-and-protocols/24-skill-discovery-and-progressive-disclosure/code/main.py, phases/13-tools-and-protocols/25-skill-invocation-and-routing/code/main.py, projects/skill-router/solution/main.ts, projects/skill-installer/solution/main.ts
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `name` length | 64 | Lowercase words joined by hyphens |
-| `description` length | 1024 | Says what and when |
-| `compatibility` length | 500 | Optional core field |
-| `max_description_chars` | 240 | `CatalogBudget` per entry |
-| `max_catalog_chars` | 8_000 | `CatalogBudget` total |
-| `max_chars` | 12_000 | Body and reference loads |
-| `model_threshold` | 0.2 | Implicit selection floor |
-| Router `margin` | 1 | Smaller score gap is ambiguous |
+| Độ dài `name` | 64 | Các từ viết thường nối bằng dấu gạch nối |
+| Độ dài `description` | 1024 | Nói làm gì và khi nào |
+| Độ dài `compatibility` | 500 | Trường lõi tùy chọn |
+| `max_description_chars` | 240 | `CatalogBudget` mỗi mục |
+| `max_catalog_chars` | 8_000 | Tổng `CatalogBudget` |
+| `max_chars` | 12_000 | Tải phần thân và tham chiếu |
+| `model_threshold` | 0.2 | Sàn lựa chọn ngầm định |
+| `margin` của router | 1 | Khoảng cách điểm nhỏ hơn là mơ hồ |
 
 ## Failures and fixes
 type: troubleshooting
 from: projects/skill-router/solution/main.ts, projects/skill-installer/solution/main.ts, projects/skill-installer/solution/cli.ts, projects/skill-validator/solution/stage1.rs, projects/skill-installer/stages/04-upgrades/docs/en.md, phases/13-tools-and-protocols/22-skills-and-agent-sdks/docs/en.md, phases/13-tools-and-protocols/24-skill-discovery-and-progressive-disclosure/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| `no-match` | No keyword or path scored | Add `keywords` or `paths` in routing.json |
-| `ambiguous` | Top two scores differ by less than `margin` | Make the trigger boundaries distinct |
-| `blocked` with `permission denied` | Skill or a dependency needs more permissions | Allow it or pick another route |
-| `unsupported YAML syntax` | Tag, alias, multiline or flow value | Use a plain or double-quoted scalar |
-| `integrity mismatch` | Bundle digest differs from the expected digest | Run `inspect`, compare `source_digest` |
-| `modified installation` | A tracked file changed since install | Move the edit into the source bundle |
-| Skill unavailable after install | Host did not rescan its catalog | Start a new session or rescan, then retry |
-| Model never picks the skill | Vague description or budget cut it | Check the discovery log and catalog size |
+| `no-match` | Không từ khóa hoặc đường dẫn nào được điểm | Thêm `keywords` hoặc `paths` trong routing.json |
+| `ambiguous` | Hai điểm cao nhất khác nhau ít hơn `margin` | Làm ranh giới kích hoạt khác biệt |
+| `blocked` với `permission denied` | Skill hoặc dependency cần nhiều quyền hơn | Cho phép nó hoặc chọn route khác |
+| `unsupported YAML syntax` | Tag, alias, giá trị nhiều dòng hoặc flow | Dùng scalar thuần hoặc có nháy kép |
+| `integrity mismatch` | Digest bundle khác digest kỳ vọng | Chạy `inspect`, so sánh `source_digest` |
+| `modified installation` | File được theo dõi thay đổi từ khi cài | Chuyển chỉnh sửa vào bundle nguồn |
+| Skill không khả dụng sau cài đặt | Host chưa quét lại catalog | Bắt đầu phiên mới hoặc quét lại, rồi thử lại |
+| Mô hình không bao giờ chọn skill | Mô tả mơ hồ hoặc ngân sách cắt nó | Kiểm tra log khám phá và kích thước catalog |
 
 ## Writing rules
 type: tips
 from: phases/13-tools-and-protocols/24-skill-discovery-and-progressive-disclosure/docs/en.md, phases/13-tools-and-protocols/25-skill-invocation-and-routing/docs/en.md, phases/13-tools-and-protocols/22-skills-and-agent-sdks/docs/en.md
 
-- `name` must match the parent directory.
-- Description: one clause for the capability, one for the trigger boundary.
-- Add a negative boundary when two skills share words. Test near misses.
-- Filter by eligibility first. Then rank. Abstain when no score is strong enough.
-- Do not interpolate raw arguments into shell commands.
-- Name a dependency skill and a fallback. Stop when it is unavailable.
+- `name` phải khớp thư mục cha.
+- Mô tả: một mệnh đề cho khả năng, một cho ranh giới kích hoạt.
+- Thêm ranh giới phủ định khi hai skill dùng chung từ. Kiểm thử các trường hợp gần khớp.
+- Lọc theo điều kiện đủ trước. Rồi xếp hạng. Không chọn khi không điểm nào đủ mạnh.
+- Không nội suy đối số thô vào lệnh shell.
+- Nêu tên skill dependency và phương án dự phòng. Dừng khi nó không khả dụng.
 
 ## Questions
 type: qa
 from: phases/13-tools-and-protocols/22-skills-and-agent-sdks/docs/en.md, phases/13-tools-and-protocols/25-skill-invocation-and-routing/docs/en.md, projects/skill-router/README.md, projects/skill-installer/README.md
 
-- **Skill or hook?** A hook when every event must run. A skill for model judgment.
-- **Skill or MCP tool?** A tool for a typed external capability. A skill for procedure.
-- **Does an explicit name bypass policy?** No. It still passes every gate.
-- **Does the router run the skill?** No. It emits plans and explanations only.
-- **Does a successful install prove activation?** No. The agent must discover it.
+- **Skill hay hook?** Hook khi mọi sự kiện phải chạy. Skill cho phán đoán của mô hình.
+- **Skill hay công cụ MCP?** Công cụ cho khả năng bên ngoài có kiểu. Skill cho quy trình.
+- **Tên tường minh có bỏ qua chính sách không?** Không. Nó vẫn đi qua mọi cổng.
+- **Router có chạy skill không?** Không. Nó chỉ phát kế hoạch và giải thích.
+- **Cài đặt thành công có chứng minh kích hoạt không?** Không. Agent phải khám phá nó.

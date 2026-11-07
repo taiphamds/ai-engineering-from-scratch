@@ -2,7 +2,7 @@
 id: agent-reasoning-patterns
 title: ReAct, ReWOO, Reflexion and Tree of Thoughts
 code: RR
-subtitle: Pick, build and stop an agent reasoning loop. ReAct, ReWOO, Reflexion, ToT, LATS, Self-Refine, CRITIC and CoT.
+subtitle: Chọn, xây dựng và dừng vòng lặp suy luận agent. ReAct, ReWOO, Reflexion, ToT, LATS, Self-Refine, CRITIC và CoT.
 hue: 280
 sources: phases/14-agent-engineering/01-the-agent-loop, phases/14-agent-engineering/02-rewoo-plan-and-execute, phases/14-agent-engineering/03-reflexion-verbal-rl, phases/14-agent-engineering/04-tree-of-thoughts-lats, phases/14-agent-engineering/05-self-refine-and-critic, phases/11-llm-engineering/02-few-shot-cot
 source_hash: f39d998186f057e3
@@ -13,39 +13,39 @@ type: comparison
 span: 2
 from: phases/14-agent-engineering/01-the-agent-loop/docs/en.md, phases/14-agent-engineering/02-rewoo-plan-and-execute/docs/en.md, phases/14-agent-engineering/03-reflexion-verbal-rl/docs/en.md, phases/14-agent-engineering/04-tree-of-thoughts-lats/docs/en.md, phases/11-llm-engineering/02-few-shot-cot/docs/en.md
 
-| Factor | ReAct | ReWOO | Reflexion | ToT / LATS |
+| Yếu tố | ReAct | ReWOO | Reflexion | ToT / LATS |
 |---|---|---|---|---|
-| Roles | Thought, Action, Observation | Planner, Workers, Solver | Actor, Evaluator, Self-Reflector | Policy, value function, search |
-| LLM calls | One for each step | One plan, one solve | One run for each trial | One for each node |
-| Observations | In every step | Not in the planner | As reflections in the next trial | Mixed into the value function |
-| Token cost | Grows with depth | About 5x fewer on HotpotQA | Grows with the buffer | 100-1000x CoT |
-| Paper result | ALFWorld +34 points | HotpotQA +4 accuracy | Beats ReAct on ALFWorld | Game of 24: 4% to 74% |
-| Main failure | Loop length explosion | Static plan | Memory rot | Noisy evaluator |
+| Vai trò | Suy nghĩ, Hành động, Quan sát | Bộ lập kế hoạch, Worker, Bộ giải | Actor, Bộ đánh giá, Bộ tự phản tư | Chính sách, hàm giá trị, tìm kiếm |
+| Lời gọi LLM | Một cho mỗi bước | Một kế hoạch, một lần giải | Một lượt chạy cho mỗi lần thử | Một cho mỗi node |
+| Quan sát | Trong mọi bước | Không trong bộ lập kế hoạch | Dưới dạng phản tư trong lần thử tiếp theo | Trộn vào hàm giá trị |
+| Chi phí token | Tăng theo độ sâu | Ít hơn khoảng 5x trên HotpotQA | Tăng theo buffer | 100-1000x CoT |
+| Kết quả bài báo | ALFWorld +34 điểm | HotpotQA +4 độ chính xác | Đánh bại ReAct trên ALFWorld | Game of 24: 4% lên 74% |
+| Thất bại chính | Bùng nổ độ dài vòng lặp | Kế hoạch tĩnh | Mục nát bộ nhớ | Bộ đánh giá nhiễu |
 
 ## Use each pattern when
 type: concepts
 from: phases/14-agent-engineering/02-rewoo-plan-and-execute/docs/en.md, phases/14-agent-engineering/03-reflexion-verbal-rl/docs/en.md, phases/14-agent-engineering/04-tree-of-thoughts-lats/docs/en.md, phases/14-agent-engineering/05-self-refine-and-critic/docs/en.md
 
-- **ReAct**: short tasks, unknown environment, reactive exception handling.
-- **ReWOO**: structured tasks with known tools and parallel evidence.
-- **Plan-and-Execute**: like ReWOO, with replanning after partial execution.
-- **Plan-and-Act**: long horizon (>30 steps), web, mobile or computer use.
-- **Reflexion**: a clear failure signal and a task class that repeats.
-- **ToT / LATS**: a cheap, reliable value function. Correctness beats wall-clock.
-- **Self-Refine**: no external verifier. One model generates and critiques.
-- **CRITIC**: an external verifier exists: search, code, calculator, tests.
+- **ReAct**: tác vụ ngắn, môi trường chưa biết, xử lý ngoại lệ phản ứng.
+- **ReWOO**: tác vụ có cấu trúc với công cụ đã biết và bằng chứng song song.
+- **Plan-and-Execute**: như ReWOO, với lập lại kế hoạch sau thực thi một phần.
+- **Plan-and-Act**: chân trời dài (>30 bước), dùng web, di động hoặc máy tính.
+- **Reflexion**: tín hiệu thất bại rõ ràng và lớp tác vụ lặp lại.
+- **ToT / LATS**: hàm giá trị rẻ, đáng tin cậy. Tính đúng đắn quan trọng hơn thời gian thực.
+- **Self-Refine**: không có bộ xác minh bên ngoài. Một mô hình sinh và phê bình.
+- **CRITIC**: có bộ xác minh bên ngoài: tìm kiếm, mã, máy tính, kiểm thử.
 
 ## ReAct loop: AgentLoop.run
 type: flow
 from: phases/14-agent-engineering/01-the-agent-loop/code/main.py, phases/14-agent-engineering/01-the-agent-loop/docs/en.md
 
-1. **User**: the message goes into the history as a `user` turn.
-2. **LLM**: `respond(history)` returns a thought and an action, or `finish`.
-3. **ToolRegistry**: `dispatch(call)` runs the tool by name.
-4. **Formatter**: a bad tool or bad args returns an `error:` string, not a crash.
-5. **Loop**: the action turn and its observation go into the history. Go to step 2.
-6. **Stop**: `finish`, no tool calls, max turns, max tokens or a guardrail trip.
-7. **Budget**: after `max_turns` the loop returns "budget exhausted".
+1. **Người dùng**: thông điệp đi vào lịch sử dưới dạng lượt `user`.
+2. **LLM**: `respond(history)` trả về suy nghĩ và hành động, hoặc `finish`.
+3. **ToolRegistry**: `dispatch(call)` chạy công cụ theo tên.
+4. **Bộ định dạng**: công cụ sai hoặc đối số sai trả về chuỗi `error:`, không phải crash.
+5. **Vòng lặp**: lượt hành động và quan sát của nó đi vào lịch sử. Đến bước 2.
+6. **Dừng**: `finish`, không lời gọi công cụ, số lượt tối đa, token tối đa hoặc guardrail kích hoạt.
+7. **Ngân sách**: sau `max_turns`, vòng lặp trả về "hết ngân sách".
 
 ## ReWOO: plan, fetch, solve
 type: architecture
@@ -69,34 +69,34 @@ edge | e3 | solve | evidence
 type: flow
 from: phases/14-agent-engineering/03-reflexion-verbal-rl/code/main.py, phases/14-agent-engineering/03-reflexion-verbal-rl/docs/en.md
 
-1. **Actor**: `actor.act(memory)` returns a candidate trajectory.
-2. **Evaluator**: `binary_evaluator(attempt, TARGET)` returns success and delta.
-3. **Self-Reflector**: writes one line, for example "pick larger values".
-4. **EpisodicMemory**: `memory.add` stores it. The oldest drops past `max_len`.
-5. **Next trial**: starts fresh but sees the reflections. A success ends the run.
+1. **Actor**: `actor.act(memory)` trả về quỹ đạo ứng viên.
+2. **Bộ đánh giá**: `binary_evaluator(attempt, TARGET)` trả về thành công và delta.
+3. **Bộ tự phản tư**: viết một dòng, ví dụ "chọn giá trị lớn hơn".
+4. **EpisodicMemory**: `memory.add` lưu nó. Mục cũ nhất bị bỏ khi vượt `max_len`.
+5. **Lần thử tiếp theo**: bắt đầu mới nhưng thấy các phản tư. Thành công kết thúc lượt chạy.
 
 ## LATS: one MCTS iteration
 type: flow
 from: phases/14-agent-engineering/04-tree-of-thoughts-lats/docs/en.md, phases/14-agent-engineering/04-tree-of-thoughts-lats/code/main.py
 
-1. **Select**: walk from root to a leaf by `Q(s, a) + c * sqrt(ln N(s) / N(s, a))`.
-2. **Expand**: generate K children with the policy.
-3. **Simulate**: roll out from a child. Score the leaf with the value function.
-4. **Backpropagate**: add 1 to `visits` and the reward to `value_sum` on the path.
+1. **Chọn**: đi từ gốc đến lá theo `Q(s, a) + c * sqrt(ln N(s) / N(s, a))`.
+2. **Mở rộng**: sinh K con bằng chính sách.
+3. **Mô phỏng**: rollout từ một con. Chấm điểm lá bằng hàm giá trị.
+4. **Truyền ngược**: cộng 1 vào `visits` và phần thưởng vào `value_sum` trên đường đi.
 
 ## Tasks in code
 type: task-table
 from: phases/14-agent-engineering/01-the-agent-loop/code/main.py, phases/14-agent-engineering/02-rewoo-plan-and-execute/code/main.py, phases/14-agent-engineering/03-reflexion-verbal-rl/code/main.py, phases/14-agent-engineering/04-tree-of-thoughts-lats/code/main.py, phases/14-agent-engineering/05-self-refine-and-critic/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Register a tool | `tools.register("calculator", calculator)` |
-| Order a plan DAG | `topological(plan)` |
-| Fill #E references | `resolve_references(value, evidence)` |
-| Reflexion with memory | `run_reflexion(max_trials=4, use_memory=True)` |
-| ToT breadth first | `tot_bfs(root_tot)` |
-| LATS search | `mcts(root_lats, iterations=80, rng=rng)` |
-| CRITIC loop | `run_loop("world facts", use_critic=True)` |
+| Đăng ký công cụ | `tools.register("calculator", calculator)` |
+| Sắp thứ tự DAG kế hoạch | `topological(plan)` |
+| Điền tham chiếu #E | `resolve_references(value, evidence)` |
+| Reflexion với bộ nhớ | `run_reflexion(max_trials=4, use_memory=True)` |
+| ToT theo chiều rộng trước | `tot_bfs(root_tot)` |
+| Tìm kiếm LATS | `mcts(root_lats, iterations=80, rng=rng)` |
+| Vòng lặp CRITIC | `run_loop("world facts", use_critic=True)` |
 
 ## CoT escalation pipeline
 type: annotated-code
@@ -119,57 +119,57 @@ tot_answer, tot_reasoning = tree_of_thought_solve(
 type: comparison
 from: phases/11-llm-engineering/02-few-shot-cot/docs/en.md
 
-| Factor | Zero-Shot CoT | Few-Shot CoT | Self-Consistency (N=5) | Tree-of-Thought |
+| Yếu tố | Zero-Shot CoT | Few-Shot CoT | Self-Consistency (N=5) | Tree-of-Thought |
 |---|---|---|---|---|
-| API calls | 1 | 1 | 5 | 10-40+ |
-| Token overhead | 50-200 tokens | 300-600 tokens | 5x token cost | 10-40x token cost |
-| Accuracy | 97% | 98% | 98.5% | 74% on Game of 24 |
-| Best for | Quick reasoning boost | Maximum single-call accuracy | High-stakes reasoning | Search/planning problems |
+| Lời gọi API | 1 | 1 | 5 | 10-40+ |
+| Chi phí token bổ sung | 50-200 token | 300-600 token | Chi phí token 5x | Chi phí token 10-40x |
+| Độ chính xác | 97% | 98% | 98.5% | 74% trên Game of 24 |
+| Tốt nhất cho | Tăng suy luận nhanh | Độ chính xác tối đa một lời gọi | Suy luận hệ trọng | Bài toán tìm kiếm/lập kế hoạch |
 
 ## Defaults in the lesson code
 type: defaults
 from: phases/14-agent-engineering/01-the-agent-loop/code/main.py, phases/14-agent-engineering/03-reflexion-verbal-rl/code/main.py, phases/14-agent-engineering/04-tree-of-thoughts-lats/code/main.py, phases/14-agent-engineering/05-self-refine-and-critic/code/main.py, phases/11-llm-engineering/02-few-shot-cot/code/advanced_prompting.py, phases/11-llm-engineering/02-few-shot-cot/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `max_turns` | 12 | AgentLoop turn budget. The demo sets 10 |
-| `max_len` | 6 | EpisodicMemory size |
-| `max_iters` | 4 | Refine loop cap in `run_loop` |
-| `c` in `uct` | 1.4 | Exploration weight |
-| `max_expansions_per_level` | 8 | ToT BFS frontier width |
-| `max_depth` | 3 | ToT BFS depth |
-| `n_samples` | 5 | Self-consistency votes |
-| `temperature` | 0.7 | Sampled paths. At 0.0 all samples match |
+| `max_turns` | 12 | Ngân sách lượt AgentLoop. Demo đặt 10 |
+| `max_len` | 6 | Kích thước EpisodicMemory |
+| `max_iters` | 4 | Giới hạn vòng lặp refine trong `run_loop` |
+| `c` trong `uct` | 1.4 | Trọng số khám phá |
+| `max_expansions_per_level` | 8 | Chiều rộng biên ToT BFS |
+| `max_depth` | 3 | Độ sâu ToT BFS |
+| `n_samples` | 5 | Phiếu self-consistency |
+| `temperature` | 0.7 | Các đường đi lấy mẫu. Ở 0.0, mọi mẫu khớp |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/14-agent-engineering/01-the-agent-loop/docs/en.md, phases/14-agent-engineering/02-rewoo-plan-and-execute/code/main.py, phases/14-agent-engineering/03-reflexion-verbal-rl/docs/en.md, phases/14-agent-engineering/04-tree-of-thoughts-lats/docs/en.md, phases/14-agent-engineering/05-self-refine-and-critic/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| Agent hallucinates success on 400 errors | Error not fed back | Turn each error into an observation string |
-| A web page gives the agent orders | Trust boundary collapse | Only direct user instructions count as permission |
-| "cyclic plan or unresolved reference" | A step refers to a missing node | Fix the #E references in the plan |
-| Reruns get slower, stale advice | Memory rot | Compaction or TTL on reflections |
-| Reflection does not help | External failure, network down | Do not store one-off flaky runs |
-| Critique always says looks good | Rubber-stamp loop | Use structurally different prompts |
-| Search finds a good-scoring wrong answer | Noisy evaluator | Use search only with a reliable value function |
+| Agent ảo giác thành công trên lỗi 400 | Lỗi không được đưa trở lại | Biến mỗi lỗi thành chuỗi quan sát |
+| Trang web ra lệnh cho agent | Ranh giới tin cậy sụp đổ | Chỉ chỉ dẫn trực tiếp của người dùng được tính là quyền cho phép |
+| "cyclic plan or unresolved reference" | Bước tham chiếu node thiếu | Sửa tham chiếu #E trong kế hoạch |
+| Chạy lại chậm hơn, lời khuyên cũ | Mục nát bộ nhớ | Nén hoặc TTL trên phản tư |
+| Phản tư không hữu ích | Thất bại bên ngoài, mạng ngừng hoạt động | Không lưu các lượt chạy chập chờn đơn lẻ |
+| Phê bình luôn nói có vẻ tốt | Vòng lặp phê duyệt máy móc | Dùng prompt có cấu trúc khác nhau |
+| Tìm kiếm tìm câu trả lời sai đạt điểm tốt | Bộ đánh giá nhiễu | Chỉ dùng tìm kiếm với hàm giá trị đáng tin cậy |
 
 ## Questions
 type: qa
 from: phases/14-agent-engineering/02-rewoo-plan-and-execute/docs/en.md, phases/14-agent-engineering/04-tree-of-thoughts-lats/docs/en.md, phases/14-agent-engineering/05-self-refine-and-critic/docs/en.md, phases/11-llm-engineering/02-few-shot-cot/docs/en.md
 
-- **Why does ReWOO use fewer tokens?** ReAct prompts carry every prior step. ReWOO workers get only the tool call.
-- **Why can a 7B model plan?** The planner does not see observations. It learns from 175B teacher plans.
-- **What does LATS add to ToT?** MCTS. The LLM is policy, value function and self-reflector.
-- **Why does Self-Refine keep history?** Refine sees prior outputs and critiques. Without history, quality drops sharply.
-- **Why CRITIC over Self-Refine?** A hallucination often looks convincing to the model that produced it.
-- **Add CoT to a reasoning model?** No. The o-series and DeepSeek-R1 run CoT internally.
+- **Tại sao ReWOO dùng ít token hơn?** Prompt ReAct mang mọi bước trước. Worker ReWOO chỉ nhận lời gọi công cụ.
+- **Tại sao mô hình 7B có thể lập kế hoạch?** Bộ lập kế hoạch không thấy quan sát. Nó học từ kế hoạch giáo viên 175B.
+- **LATS thêm gì vào ToT?** MCTS. LLM là chính sách, hàm giá trị và bộ tự phản tư.
+- **Tại sao Self-Refine giữ lịch sử?** Refine thấy đầu ra và phê bình trước. Không có lịch sử, chất lượng giảm mạnh.
+- **Tại sao CRITIC thay vì Self-Refine?** Ảo giác thường trông thuyết phục với mô hình tạo ra nó.
+- **Thêm CoT vào mô hình suy luận?** Không. o-series và DeepSeek-R1 chạy CoT bên trong.
 
 ## Tips
 type: tips
 from: phases/14-agent-engineering/02-rewoo-plan-and-execute/docs/en.md, phases/14-agent-engineering/04-tree-of-thoughts-lats/outputs/skill-search-policy.md, phases/14-agent-engineering/05-self-refine-and-critic/docs/en.md
 
-- Start with the simplest pattern. One tool call plus a summary needs no ReWOO.
-- Stop a refine loop when the verifier passes. Also cap it with `max_iterations`.
-- Keep branching factor K at 3-5. K=10 explodes cost.
+- Bắt đầu bằng mẫu đơn giản nhất. Một lời gọi công cụ cộng tóm tắt không cần ReWOO.
+- Dừng vòng lặp refine khi bộ xác minh đạt. Đồng thời giới hạn nó bằng `max_iterations`.
+- Giữ hệ số phân nhánh K ở 3-5. K=10 làm chi phí bùng nổ.

@@ -2,7 +2,7 @@
 id: agent-workbench-ops
 title: Repo Memory, Init Scripts and Handoffs
 code: RM
-subtitle: Frame the task, keep state in schema-checked files, probe before start, and end each session with a handoff packet.
+subtitle: Định khung tác vụ, giữ trạng thái trong file được kiểm tra schema, thăm dò trước khởi động, và kết thúc mỗi phiên bằng gói chuyển giao.
 hue: 30
 sources: phases/14-agent-engineering/34-repo-memory-and-state, phases/14-agent-engineering/35-initialization-scripts, phases/14-agent-engineering/40-multi-session-handoff, phases/14-agent-engineering/41-workbench-for-real-repos, phases/14-agent-engineering/43-frame-the-task-before-code
 source_hash: 02eda89dcde22cea
@@ -12,30 +12,30 @@ source_hash: 02eda89dcde22cea
 type: flow
 from: phases/14-agent-engineering/41-workbench-for-real-repos/docs/en.md, phases/14-agent-engineering/43-frame-the-task-before-code/docs/en.md, phases/14-agent-engineering/35-initialization-scripts/docs/en.md, phases/14-agent-engineering/40-multi-session-handoff/docs/en.md
 
-1. **Frame**: write goal, facts, paths, acceptance and unknowns before any edit.
-2. **Init script**: probe the workbench. On a fail, halt and surface to the human.
-3. **Read**: load the scope contract and `agent_state.json`.
-4. **Edit**: change allowed files only.
-5. **Prove**: run the acceptance command through the feedback runner.
-6. **Judge**: run the verification gate, then the reviewer.
-7. **Clean up**: `clean_state.json` must hold an empty list.
-8. **Hand off**: generate `handoff.md` and `handoff.json`.
+1. **Định khung**: viết mục tiêu, dữ kiện, đường dẫn, chấp nhận và điều chưa biết trước mọi chỉnh sửa.
+2. **Script khởi tạo**: thăm dò workbench. Khi thất bại, dừng và báo cho con người.
+3. **Đọc**: tải hợp đồng phạm vi và `agent_state.json`.
+4. **Chỉnh sửa**: chỉ thay đổi file được phép.
+5. **Chứng minh**: chạy lệnh chấp nhận qua feedback runner.
+6. **Phán xét**: chạy cổng xác minh, rồi người đánh giá.
+7. **Dọn dẹp**: `clean_state.json` phải chứa danh sách rỗng.
+8. **Chuyển giao**: tạo `handoff.md` và `handoff.json`.
 
 ## Commands
 type: command-table
 span: 2
 from: phases/14-agent-engineering/34-repo-memory-and-state/docs/en.md, phases/14-agent-engineering/35-initialization-scripts/code/main.py, phases/14-agent-engineering/40-multi-session-handoff/docs/en.md, phases/14-agent-engineering/41-workbench-for-real-repos/docs/en.md, phases/14-agent-engineering/43-frame-the-task-before-code/docs/en.md, phases/14-agent-engineering/43-frame-the-task-before-code/code/main.py
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python3 code/main.py` | Runs the lesson demo. Each one writes its files next to the script |
-| `python3 code/main.py` in lesson 34 | Writes `workdir/agent_state.json` and `workdir/task_board.json` |
-| `python3 code/main.py --no-cache` | Lesson 35: ignore `prereqs.lock` and run every probe |
-| `python3 code/main.py --write-lkg` | Lesson 35: pin current HEAD as last-known-good |
-| `git diff --name-only <baseline> HEAD` | The command behind the `lkg_diff` probe |
-| `python3 code/main.py` in lesson 40 | Writes `handoff.md` and `handoff.json` |
-| `python3 -m unittest discover code/tests -v` | Lesson 43: tests the task frame validator |
-| `python3 -m unittest tests.test_accounts` | Acceptance command of the example frame |
+| `python3 code/main.py` | Chạy demo bài học. Mỗi demo ghi file của nó cạnh script |
+| `python3 code/main.py` trong bài học 34 | Ghi `workdir/agent_state.json` và `workdir/task_board.json` |
+| `python3 code/main.py --no-cache` | Bài học 35: bỏ qua `prereqs.lock` và chạy mọi thăm dò |
+| `python3 code/main.py --write-lkg` | Bài học 35: ghim HEAD hiện tại làm bản tốt cuối cùng đã biết |
+| `git diff --name-only <baseline> HEAD` | Lệnh phía sau thăm dò `lkg_diff` |
+| `python3 code/main.py` trong bài học 40 | Ghi `handoff.md` và `handoff.json` |
+| `python3 -m unittest discover code/tests -v` | Bài học 43: kiểm thử bộ xác thực khung tác vụ |
+| `python3 -m unittest tests.test_accounts` | Lệnh chấp nhận của khung ví dụ |
 
 ## Schema-first state
 type: annotated-code
@@ -58,55 +58,55 @@ os.replace(tmp_name, path)                  # atomic rename
 type: concepts
 from: phases/14-agent-engineering/35-initialization-scripts/code/main.py, phases/14-agent-engineering/35-initialization-scripts/docs/en.md
 
-- **`probe_runtime`**: fails below `REQUIRED_PYTHON`.
-- **`probe_dependencies`**: `importlib.util.find_spec` for each dep.
-- **`probe_test_command`**: `shutil.which` on the test command.
-- **`probe_env`**: fails on a missing env var.
-- **`probe_state_freshness`**: warn when the state is old or absent.
-- **`probe_lkg_diff`**: fail above the file diff budget.
-- **Probe**: returns `(name, status, detail)`.
-- **Report**: `init_report.json`. Exit 1 on any fail.
+- **`probe_runtime`**: thất bại dưới `REQUIRED_PYTHON`.
+- **`probe_dependencies`**: `importlib.util.find_spec` cho mỗi dependency.
+- **`probe_test_command`**: `shutil.which` trên lệnh kiểm thử.
+- **`probe_env`**: thất bại khi thiếu biến môi trường.
+- **`probe_state_freshness`**: cảnh báo khi trạng thái cũ hoặc không có.
+- **`probe_lkg_diff`**: thất bại khi vượt ngân sách diff file.
+- **Thăm dò**: trả về `(name, status, detail)`.
+- **Báo cáo**: `init_report.json`. Thoát 1 khi có bất kỳ thất bại nào.
 
 ## Defaults and numbers
 type: defaults
 from: phases/14-agent-engineering/35-initialization-scripts/code/main.py, phases/14-agent-engineering/34-repo-memory-and-state/code/main.py, phases/14-agent-engineering/40-multi-session-handoff/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `REQUIRED_PYTHON` | (3, 10) | Runtime probe floor |
-| `STATE_FRESHNESS_SECONDS` | 24 * 60 * 60 | Older state gives a warn |
-| `LOCK_TTL_SECONDS` | 24 * 60 * 60 | Fresh lock skips the probes |
-| `PROBE_BUDGET_SECONDS` | 3.0 | Slower pass becomes warn |
-| `LKG_FILE_DIFF_BUDGET` | 50 | More changed files is a fail |
-| `schema_version` | 1 | Only allowed enum value |
-| `TAIL_K` | 5 | Feedback records kept in the handoff |
-| Review total risk | 7 | Below it the handoff adds a warn |
+| `REQUIRED_PYTHON` | (3, 10) | Sàn thăm dò runtime |
+| `STATE_FRESHNESS_SECONDS` | 24 * 60 * 60 | Trạng thái cũ hơn cho cảnh báo |
+| `LOCK_TTL_SECONDS` | 24 * 60 * 60 | Lock mới bỏ qua các thăm dò |
+| `PROBE_BUDGET_SECONDS` | 3.0 | Đạt chậm hơn trở thành cảnh báo |
+| `LKG_FILE_DIFF_BUDGET` | 50 | Nhiều file thay đổi hơn là thất bại |
+| `schema_version` | 1 | Giá trị enum duy nhất được phép |
+| `TAIL_K` | 5 | Các bản ghi phản hồi giữ trong chuyển giao |
+| Tổng rủi ro đánh giá | 7 | Dưới mức đó, chuyển giao thêm cảnh báo |
 
 ## Seven handoff fields
 type: concepts
 from: phases/14-agent-engineering/40-multi-session-handoff/docs/en.md, phases/14-agent-engineering/40-multi-session-handoff/code/main.py
 
-- **`summary`**: one paragraph of what was done.
-- **`changed_files`**: the diff at a glance.
-- **`commands_run`**: what was actually executed.
-- **`failed_attempts`**: what was tried and why it failed.
-- **`open_risks`**: what can bite next session, with severity.
-- **`next_action`**: the first concrete step. The load-bearing field.
-- **`verdict_pointer`**: `outputs/verification/<task_id>.json` and the review.
-- **`feedback_tail`**: last `TAIL_K` records plus every nonzero exit.
+- **`summary`**: một đoạn về những gì đã làm.
+- **`changed_files`**: diff nhìn lướt.
+- **`commands_run`**: những gì thực sự được thực thi.
+- **`failed_attempts`**: những gì đã thử và tại sao thất bại.
+- **`open_risks`**: những gì có thể gây hại phiên tiếp theo, với mức độ nghiêm trọng.
+- **`next_action`**: bước cụ thể đầu tiên. Trường then chốt.
+- **`verdict_pointer`**: `outputs/verification/<task_id>.json` và đánh giá.
+- **`feedback_tail`**: các bản ghi `TAIL_K` cuối cộng mọi lần thoát khác không.
 
 ## Prompt-only versus workbench
 type: comparison
 from: phases/14-agent-engineering/41-workbench-for-real-repos/code/main.py, phases/14-agent-engineering/41-workbench-for-real-repos/docs/en.md
 
-| Outcome | Prompt-only | Workbench-guided |
+| Kết quả | Chỉ prompt | Được workbench hướng dẫn |
 |---|---|---|
 | `tests_actually_run` | False | True |
 | `acceptance_met` | False | True |
 | `files_outside_scope` | 2 | 0 |
-| `handoff_quality` | missing | full packet |
+| `handoff_quality` | thiếu | gói đầy đủ |
 | `reviewer_total` | 3 | 9 |
-| Steps | Read, edit, claim done | 8 steps, init to handoff |
+| Các bước | Đọc, sửa, tuyên bố hoàn thành | 8 bước, khởi tạo đến chuyển giao |
 
 ## Task frame
 type: annotated-code
@@ -130,45 +130,45 @@ render(frame)                     # Markdown, Status: READY or BLOCKED
 type: concepts
 from: phases/14-agent-engineering/43-frame-the-task-before-code/docs/en.md
 
-- **Discoverable**: the repository or running system can answer it. Continue.
-- **Decidable**: the task contract gives the agent authority. Continue.
-- **Human**: changes product behavior, cost, risk or public compatibility. Pause.
-- **Deferred**: outside this slice. Put it in non-goals.
+- **Có thể khám phá**: repository hoặc hệ thống đang chạy có thể trả lời. Tiếp tục.
+- **Có thể quyết định**: hợp đồng tác vụ trao quyền cho agent. Tiếp tục.
+- **Con người**: thay đổi hành vi sản phẩm, chi phí, rủi ro hoặc tương thích công khai. Tạm dừng.
+- **Trì hoãn**: ngoài phần này. Đặt nó vào những điều không phải mục tiêu.
 
 ## Troubleshooting
 type: troubleshooting
 span: 2
 from: phases/14-agent-engineering/34-repo-memory-and-state/docs/en.md, phases/14-agent-engineering/34-repo-memory-and-state/code/main.py, phases/14-agent-engineering/35-initialization-scripts/docs/en.md, phases/14-agent-engineering/35-initialization-scripts/code/main.py, phases/14-agent-engineering/40-multi-session-handoff/code/main.py, phases/14-agent-engineering/43-frame-the-task-before-code/code/main.py
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| Next session redoes finished work | State lived in chat, not the repo | Keep state in schema-checked JSON in the repo |
-| Session resumes on corrupt state | `write_text()` with silenced exceptions | Use `atomic_write`: `mkstemp`, `fsync`, `os.replace` |
-| `does not match` on `T-bogus` | Task id breaks the pattern | Use ids like T-001 |
-| `init failed; refuse to launch agent` | A probe has status fail | Fix the probe. Do not start the agent |
-| `lkg_diff` fail, files changed above budget | More than 50 files since the last-known-good | A human ratifies the baseline with `--write-lkg` |
-| Probe pass turns to warn with `slow:` | Probe above the 3 second budget | Move it out of init or cache its result |
-| `no next_action recorded; needs human` | State has no `next_action` | Set `next_action` before the handoff |
-| Frame `Status: BLOCKED` | `validate` found issues | Fix each line under Blocking issues |
+| Phiên tiếp theo làm lại công việc đã xong | Trạng thái nằm trong chat, không trong repo | Giữ trạng thái trong JSON được kiểm tra schema trong repo |
+| Phiên tiếp tục trên trạng thái hỏng | `write_text()` với ngoại lệ bị che | Dùng `atomic_write`: `mkstemp`, `fsync`, `os.replace` |
+| `does not match` trên `T-bogus` | Id tác vụ vi phạm mẫu | Dùng id như T-001 |
+| `init failed; refuse to launch agent` | Thăm dò có trạng thái fail | Sửa thăm dò. Không khởi động agent |
+| `lkg_diff` thất bại, file thay đổi vượt ngân sách | Hơn 50 file kể từ bản tốt cuối cùng đã biết | Con người phê chuẩn mốc bằng `--write-lkg` |
+| Thăm dò đạt chuyển thành cảnh báo với `slow:` | Thăm dò vượt ngân sách 3 giây | Đưa nó khỏi khởi tạo hoặc cache kết quả |
+| `no next_action recorded; needs human` | Trạng thái không có `next_action` | Đặt `next_action` trước chuyển giao |
+| Khung `Status: BLOCKED` | `validate` tìm thấy vấn đề | Sửa từng dòng dưới Blocking issues |
 
 ## Questions
 type: qa
 from: phases/14-agent-engineering/34-repo-memory-and-state/docs/en.md, phases/14-agent-engineering/35-initialization-scripts/docs/en.md, phases/14-agent-engineering/40-multi-session-handoff/docs/en.md, phases/14-agent-engineering/43-frame-the-task-before-code/docs/en.md
 
-- **What goes in repo memory?** Data useful three months from now in a CI rerun.
-- **Two init runs in a row?** The second is a no-op except a fresh timestamp.
-- **Handoff without `next_action`?** It is a status report, not a handoff.
-- **`handoff.md` and `handoff.json` differ?** The JSON wins.
-- **When to stop reading the repo?** When each decision has evidence, is delegated, or is an unknown.
-- **When to wrap up?** At 50-75% of the context budget, not at 95%.
+- **Điều gì vào bộ nhớ repo?** Dữ liệu hữu ích ba tháng nữa trong lần chạy lại CI.
+- **Hai lượt khởi tạo liên tiếp?** Lượt thứ hai là no-op trừ timestamp mới.
+- **Chuyển giao không có `next_action`?** Nó là báo cáo trạng thái, không phải chuyển giao.
+- **`handoff.md` và `handoff.json` khác nhau?** JSON được ưu tiên.
+- **Khi nào dừng đọc repo?** Khi mỗi quyết định có bằng chứng, được giao quyền, hoặc là điều chưa biết.
+- **Khi nào kết thúc?** Ở 50-75% ngân sách ngữ cảnh, không phải ở 95%.
 
 ## Tips
 type: tips
 from: phases/14-agent-engineering/34-repo-memory-and-state/docs/en.md, phases/14-agent-engineering/40-multi-session-handoff/docs/en.md, phases/14-agent-engineering/43-frame-the-task-before-code/docs/en.md, phases/14-agent-engineering/35-initialization-scripts/docs/en.md
 
-- Keep large artifacts out of `agent_state.json`. Store only the path.
-- Log each tool call ID to `pending_calls.jsonl` before execution.
-- Append each mutation to `state.events.jsonl`. Snapshot to `state.json`.
-- Keep one active handoff per branch and topic.
-- Give each fact a receipt: a file path and line.
-- Init has no network and no LLM calls.
+- Giữ artifact lớn ngoài `agent_state.json`. Chỉ lưu đường dẫn.
+- Ghi log mỗi ID lời gọi công cụ vào `pending_calls.jsonl` trước thực thi.
+- Nối mỗi thay đổi vào `state.events.jsonl`. Chụp snapshot vào `state.json`.
+- Giữ một chuyển giao đang hoạt động trên mỗi nhánh và chủ đề.
+- Cho mỗi dữ kiện bằng chứng: đường dẫn file và dòng.
+- Khởi tạo không có mạng và không lời gọi LLM.

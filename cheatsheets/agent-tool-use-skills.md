@@ -2,7 +2,7 @@
 id: agent-tool-use-skills
 title: Agent Tool Use and Skill Libraries
 code: AT
-subtitle: Define, validate, dispatch and secure tool calls. Store skills as code, retrieve, compose and refine them.
+subtitle: Định nghĩa, xác thực, điều phối và bảo mật lời gọi công cụ. Lưu skill dưới dạng mã, truy xuất, kết hợp và tinh chỉnh chúng.
 hue: 160
 sources: phases/14-agent-engineering/06-tool-use-and-function-calling, phases/14-agent-engineering/10-skill-libraries-voyager, phases/11-llm-engineering/09-function-calling
 source_hash: 38005f151c51ea9a
@@ -46,28 +46,28 @@ type: comparison
 span: 2
 from: phases/11-llm-engineering/09-function-calling/docs/en.md, phases/14-agent-engineering/06-tool-use-and-function-calling/docs/en.md
 
-| Factor | OpenAI | Anthropic | Google |
+| Yếu tố | OpenAI | Anthropic | Google |
 |---|---|---|---|
-| Tools parameter | `tools` | `tools` | `function_declarations` |
-| Call format | `tool_calls[].function` | `content[].type="tool_use"` | `functionCall` |
-| Schema field | `function.parameters` | `input_schema` | JSON Schema |
-| Forced call | `tool_choice="required"` | `tool_choice={"type":"any"}` | `function_calling_config` |
-| Result goes back as | `{"role": "tool", "tool_call_id": ...}` | `type: "tool_result"` in a user message | Not in the lesson table |
+| Tham số công cụ | `tools` | `tools` | `function_declarations` |
+| Định dạng lời gọi | `tool_calls[].function` | `content[].type="tool_use"` | `functionCall` |
+| Trường schema | `function.parameters` | `input_schema` | JSON Schema |
+| Lời gọi bắt buộc | `tool_choice="required"` | `tool_choice={"type":"any"}` | `function_calling_config` |
+| Kết quả được gửi lại dưới dạng | `{"role": "tool", "tool_call_id": ...}` | `type: "tool_result"` trong thông điệp người dùng | Không có trong bảng bài học |
 
 ## Tasks in code
 type: task-table
 from: phases/14-agent-engineering/06-tool-use-and-function-calling/code/main.py, phases/14-agent-engineering/10-skill-libraries-voyager/code/main.py, phases/11-llm-engineering/09-function-calling/code/function_calling.py, phases/14-agent-engineering/06-tool-use-and-function-calling/docs/en.md, phases/14-agent-engineering/10-skill-libraries-voyager/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Register a tool | `reg.register(ToolDef(...))` |
-| Show the catalog to the model | `reg.catalog()` |
-| Run calls of one turn | `reg.dispatch_many(calls)` |
-| Check args against a schema | `validate(args, schema)` |
-| Run the loop with a cap | `run_function_calling_loop(user_message, max_iterations=5)` |
-| Find skills for a task | `lib.search("I need a pickaxe")` |
-| Run a skill with its deps | `lib.execute("craft_iron_pickaxe")` |
-| Run the demo | `python3 code/main.py` |
+| Đăng ký công cụ | `reg.register(ToolDef(...))` |
+| Hiển thị catalog cho mô hình | `reg.catalog()` |
+| Chạy các lời gọi của một lượt | `reg.dispatch_many(calls)` |
+| Kiểm tra đối số theo schema | `validate(args, schema)` |
+| Chạy vòng lặp có giới hạn | `run_function_calling_loop(user_message, max_iterations=5)` |
+| Tìm skill cho tác vụ | `lib.search("I need a pickaxe")` |
+| Chạy skill với các dependency | `lib.execute("craft_iron_pickaxe")` |
+| Chạy demo | `python3 code/main.py` |
 
 ## Registry with structured errors
 type: annotated-code
@@ -108,67 +108,67 @@ lib.register(Skill(..., fn=_craft_iron_pick_v2))  # same name: v2
 type: flow
 from: phases/14-agent-engineering/10-skill-libraries-voyager/docs/en.md
 
-1. **Curriculum**: proposes a task just above current capability.
-2. **Library**: returns top-k skills by query-to-description similarity.
-3. **Agent**: writes or composes a skill as executable code.
-4. **Environment**: runs the skill and returns `success`, `error` or `self-verification failure`.
-5. **Agent**: rewrites the skill with the signal as context.
-6. **Library**: stores the new version. The loop stops at success or max rounds.
+1. **Chương trình học**: đề xuất tác vụ nhỉnh hơn khả năng hiện tại.
+2. **Thư viện**: trả về top-k skill theo độ tương đồng truy vấn-mô tả.
+3. **Agent**: viết hoặc kết hợp skill dưới dạng mã thực thi được.
+4. **Môi trường**: chạy skill và trả về `success`, `error` hoặc `self-verification failure`.
+5. **Agent**: viết lại skill với tín hiệu làm ngữ cảnh.
+6. **Thư viện**: lưu phiên bản mới. Vòng lặp dừng khi thành công hoặc đạt số vòng tối đa.
 
 ## Validation failures and fixes
 type: troubleshooting
 from: phases/14-agent-engineering/06-tool-use-and-function-calling/code/main.py, phases/14-agent-engineering/06-tool-use-and-function-calling/docs/en.md, phases/14-agent-engineering/10-skill-libraries-voyager/docs/en.md, phases/11-llm-engineering/09-function-calling/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
-| `error: unknown tool 'subtract'` | Model calls a tool that does not exist | Return the error. Add a no-op tool to refuse |
-| `missing required: <name>` | Required field absent | Send the error back. The model retries |
-| `'in_progress' not in [...]` | Value outside the enum | Reject with a descriptive error |
-| Wrong tool picked | Bad tool description | Say what the tool does and when to use it |
-| Results routed to wrong calls | Swapped `tool_use_id` values | Correlate each result by its ID |
-| Retrieval gets worse | Library past a few hundred skills | Add tag filters and hard constraints |
+| `error: unknown tool 'subtract'` | Mô hình gọi công cụ không tồn tại | Trả về lỗi. Thêm công cụ no-op để từ chối |
+| `missing required: <name>` | Thiếu trường bắt buộc | Gửi lại lỗi. Mô hình thử lại |
+| `'in_progress' not in [...]` | Giá trị ngoài enum | Từ chối với lỗi có mô tả |
+| Chọn sai công cụ | Mô tả công cụ kém | Nói công cụ làm gì và khi nào dùng nó |
+| Kết quả định tuyến đến lời gọi sai | Các giá trị `tool_use_id` bị đổi chỗ | Tương quan từng kết quả theo ID của nó |
+| Truy xuất kém đi | Thư viện vượt vài trăm skill | Thêm bộ lọc tag và ràng buộc cứng |
 
 ## Defaults in the lesson code
 type: defaults
 from: phases/14-agent-engineering/06-tool-use-and-function-calling/code/main.py, phases/14-agent-engineering/10-skill-libraries-voyager/code/main.py, phases/11-llm-engineering/09-function-calling/code/function_calling.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `timeout_s` | `5.0` | Per tool in `ToolDef` |
-| `version` | `1` | New `Skill` |
-| `dedup` | `True` | Same name refines the skill |
-| `top_k` | `3` | Skill search results |
-| `tag_filter` | `None` | Set it to limit search to one tag |
+| `timeout_s` | `5.0` | Mỗi công cụ trong `ToolDef` |
+| `version` | `1` | `Skill` mới |
+| `dedup` | `True` | Cùng tên tinh chỉnh skill |
+| `top_k` | `3` | Kết quả tìm kiếm skill |
+| `tag_filter` | `None` | Đặt để giới hạn tìm kiếm vào một tag |
 | `max_iterations` | `5` | `run_function_calling_loop` |
 
 ## Numbers that matter
 type: concepts
 from: phases/14-agent-engineering/06-tool-use-and-function-calling/docs/en.md, phases/14-agent-engineering/10-skill-libraries-voyager/docs/en.md, phases/11-llm-engineering/09-function-calling/docs/en.md
 
-- **BFCL V4**: 40% agentic, 30% multi-turn, 10% live, 10% non-live, 10% hallucination.
-- **Parallel calls**: cut round trips from 2 to 1.
-- **Parallel latency**: 60-80% less for 5-10 tool calls per query.
-- **Call budget**: 10-20 calls per conversation is reasonable.
-- **Voyager**: 3.3x more unique items, 8.5x faster stone tools, 6.4x faster iron tools.
-- **Toolformer**: keep a tool call only when its result reduces next-token loss.
+- **BFCL V4**: 40% agentic, 30% nhiều lượt, 10% trực tiếp, 10% không trực tiếp, 10% ảo giác.
+- **Lời gọi song song**: giảm lượt đi về từ 2 xuống 1.
+- **Độ trễ song song**: ít hơn 60-80% cho 5-10 lời gọi công cụ mỗi truy vấn.
+- **Ngân sách lời gọi**: 10-20 lời gọi mỗi hội thoại là hợp lý.
+- **Voyager**: nhiều hơn 3.3x vật phẩm duy nhất, công cụ đá nhanh hơn 8.5x, công cụ sắt nhanh hơn 6.4x.
+- **Toolformer**: chỉ giữ lời gọi công cụ khi kết quả của nó giảm next-token loss.
 
 ## Security rules
 type: tips
 from: phases/11-llm-engineering/09-function-calling/docs/en.md, phases/11-llm-engineering/09-function-calling/code/function_calling.py, phases/14-agent-engineering/06-tool-use-and-function-calling/docs/en.md
 
-- Never pass model-generated SQL directly to a database. Parameterize it.
-- Allowlist functions. Expose only the tools the user needs.
-- Validate every argument for type, range and format.
-- Sanitize tool results. Remove API keys, PII and internal errors.
-- `run_code` parses the code with `ast.parse` and blocks imports and dunder access.
-- Run untrusted code in a separate process or container.
+- Không bao giờ truyền SQL do mô hình sinh trực tiếp vào cơ sở dữ liệu. Tham số hóa nó.
+- Đưa hàm vào allowlist. Chỉ công khai công cụ người dùng cần.
+- Xác thực mọi đối số về kiểu, khoảng và định dạng.
+- Làm sạch kết quả công cụ. Loại bỏ khóa API, PII và lỗi nội bộ.
+- `run_code` phân tích mã bằng `ast.parse` và chặn import cùng truy cập dunder.
+- Chạy mã không đáng tin cậy trong tiến trình hoặc container riêng.
 
 ## Questions
 type: qa
 from: phases/11-llm-engineering/09-function-calling/docs/en.md, phases/14-agent-engineering/06-tool-use-and-function-calling/docs/en.md, phases/14-agent-engineering/10-skill-libraries-voyager/docs/en.md
 
-- **Who executes the tool?** Your code. The model only decides what to call.
-- **Structured outputs or function calling?** Structured outputs for data extraction. Function calling to act on external systems.
-- **Why return errors as results?** Models self-correct from structured errors. They fail on empty or generic errors.
-- **What is a skill?** A named chunk of code plus a description, retrievable by similarity.
-- **Why version skills?** A parent pinned to v1 does not pick up v3 of a child.
+- **Ai thực thi công cụ?** Mã của bạn. Mô hình chỉ quyết định gọi gì.
+- **Structured output hay function calling?** Structured output để trích xuất dữ liệu. Function calling để tác động lên hệ thống bên ngoài.
+- **Tại sao trả lỗi dưới dạng kết quả?** Mô hình tự sửa từ lỗi có cấu trúc. Chúng thất bại với lỗi rỗng hoặc chung chung.
+- **Skill là gì?** Một khối mã có tên cộng mô tả, có thể truy xuất theo độ tương đồng.
+- **Tại sao đặt phiên bản cho skill?** Cha ghim ở v1 không nhận v3 của con.
