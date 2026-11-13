@@ -2,7 +2,7 @@
 id: python-dev-environment
 title: Python Dev Environment for AI
 code: PD
-subtitle: Install uv, make one venv per project, pin with lockfiles, check the route, set up VS Code and avoid silent Python bugs.
+subtitle: Cài uv, tạo một venv mỗi dự án, ghim với lockfile, kiểm tra lộ trình, thiết lập VS Code và tránh các lỗi Python âm thầm.
 hue: 210
 sources: phases/00-setup-and-tooling/01-dev-environment, phases/00-setup-and-tooling/06-python-environments, phases/00-setup-and-tooling/08-editor-setup, phases/00-setup-and-tooling/13-python-for-ai-engineering
 source_hash: c1902990e64b40be
@@ -27,31 +27,31 @@ type: command-table
 from: phases/00-setup-and-tooling/01-dev-environment/docs/en.md
 span: 2
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `xcode-select --install` | macOS build tools and git |
-| `sudo apt install -y build-essential git curl wget unzip` | Ubuntu or Debian base tools |
-| `wsl --install -d Ubuntu-24.04` | Windows: use WSL2 |
-| `curl -LsSf https://astral.sh/uv/install.sh \| sh` | Install uv |
-| `uv python install 3.12` | Install Python 3.12 |
-| `fnm install 22` then `fnm use 22` | Node.js 22 for TypeScript lessons |
-| `npm install -g pnpm` | Install pnpm |
+| `xcode-select --install` | Các công cụ build và git macOS |
+| `sudo apt install -y build-essential git curl wget unzip` | Các công cụ cơ sở Ubuntu hoặc Debian |
+| `wsl --install -d Ubuntu-24.04` | Windows: sử dụng WSL2 |
+| `curl -LsSf https://astral.sh/uv/install.sh \| sh` | Cài uv |
+| `uv python install 3.12` | Cài Python 3.12 |
+| `fnm install 22` rồi `fnm use 22` | Node.js 22 cho các bài học TypeScript |
+| `npm install -g pnpm` | Cài pnpm |
 
 ## Make an environment
 type: task-table
 from: phases/00-setup-and-tooling/06-python-environments/docs/en.md
 span: 2
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| uv venv (recommended) | `uv venv` then `source .venv/bin/activate` |
-| New project with pyproject.toml | `uv init my-ai-project` then `uv add torch numpy matplotlib` |
-| Built-in venv | `python3 -m venv .venv` |
-| Activate on Windows | `.venv\Scripts\activate` |
-| Conda env | `conda create -n myproject python=3.12` then `conda activate myproject` |
-| Install an extra group | `uv pip install -e ".[torch,llm]"` |
-| Make a lockfile | `uv pip compile pyproject.toml -o requirements.lock` |
-| Install from the lockfile | `uv pip install -r requirements.lock` |
+| uv venv (khuyến nghị) | `uv venv` rồi `source .venv/bin/activate` |
+| Dự án mới với pyproject.toml | `uv init my-ai-project` rồi `uv add torch numpy matplotlib` |
+| Venv tích hợp | `python3 -m venv .venv` |
+| Kích hoạt trên Windows | `.venv\Scripts\activate` |
+| Môi trường Conda | `conda create -n myproject python=3.12` rồi `conda activate myproject` |
+| Cài một nhóm bổ sung | `uv pip install -e ".[torch,llm]"` |
+| Tạo một lockfile | `uv pip compile pyproject.toml -o requirements.lock` |
+| Cài từ lockfile | `uv pip install -r requirements.lock` |
 
 ## pyproject.toml with extras
 type: annotated-code
@@ -78,15 +78,15 @@ llm = ["anthropic>=0.39", "openai>=1.50"]     # uv pip install -e ".[llm]"
 type: command-table
 from: phases/00-setup-and-tooling/01-dev-environment/docs/en.md, phases/00-setup-and-tooling/01-dev-environment/code/verify.py, phases/00-setup-and-tooling/06-python-environments/docs/en.md, phases/00-setup-and-tooling/06-python-environments/code/env_setup.sh
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `verify.py --route beginner` | Default route. Requires python and git |
-| `--route ml-foundations` | Also requires numpy |
-| `--route agent-skills` | Requires python, git, node and npx |
-| `--route llm-engineering`, `agents`, `mcp`, `certification` | Require python and git |
-| `--show-later` | Also checks optional and later tools |
-| `[PASS]`, `[FAIL]`, `[LATER]` | Status of each probe. Exit code 1 on a FAIL |
-| `bash .../code/env_setup.sh` | Makes `.venv` at the repo root and verifies it |
+| `verify.py --route beginner` | Lộ trình mặc định. Yêu cầu python và git |
+| `--route ml-foundations` | Cũng yêu cầu numpy |
+| `--route agent-skills` | Yêu cầu python, git, node và npx |
+| `--route llm-engineering`, `agents`, `mcp`, `certification` | Yêu cầu python và git |
+| `--show-later` | Cũng kiểm tra các công cụ tùy chọn và về sau |
+| `[PASS]`, `[FAIL]`, `[LATER]` | Trạng thái mỗi phép thăm dò. Mã thoát 1 khi FAIL |
+| `bash .../code/env_setup.sh` | Tạo `.venv` tại gốc repo và xác minh nó |
 
 ## Install PyTorch and check the GPU
 type: annotated-code
@@ -106,31 +106,31 @@ which python                                  # must show .venv/bin/python
 type: defaults
 from: phases/00-setup-and-tooling/08-editor-setup/docs/en.md, phases/00-setup-and-tooling/08-editor-setup/code/vscode/settings.json
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `python.analysis.typeCheckingMode` | `"basic"` | Catches wrong argument types before a run |
-| `editor.formatOnSave` | `true` | Black formats each save |
-| `black-formatter.args` | `["--line-length", "88"]` | Black wraps at 88 |
-| `editor.rulers` | `[88, 120]` | 120 marks long docstrings |
-| `notebook.output.scrolling` | `true` | Long training output stays small |
-| `files.autoSave` | `"afterDelay"` | `files.autoSaveDelay` is 1000 |
-| `terminal.integrated.scrollback` | 10000 | Lines kept in the terminal |
-| `ruff.lint.run` | `"onSave"` | Ruff lints each save |
+| `python.analysis.typeCheckingMode` | `"basic"` | Phát hiện các kiểu đối số sai trước một lần chạy |
+| `editor.formatOnSave` | `true` | Black định dạng mỗi lần lưu |
+| `black-formatter.args` | `["--line-length", "88"]` | Black ngắt dòng tại 88 |
+| `editor.rulers` | `[88, 120]` | 120 đánh dấu các docstring dài |
+| `notebook.output.scrolling` | `true` | Đầu ra huấn luyện dài giữ nhỏ gọn |
+| `files.autoSave` | `"afterDelay"` | `files.autoSaveDelay` là 1000 |
+| `terminal.integrated.scrollback` | 10000 | Số dòng giữ trong terminal |
+| `ruff.lint.run` | `"onSave"` | Ruff lint mỗi lần lưu |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/00-setup-and-tooling/01-dev-environment/docs/en.md, phases/00-setup-and-tooling/06-python-environments/docs/en.md, phases/00-setup-and-tooling/08-editor-setup/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Packages missing at run | Venv not active | `source .venv/bin/activate` |
-| `which python` shows `/usr/bin/python` | Global install | Activate, then install again |
-| Conda env breaks | `pip install` mixed into conda | Conda first, pip packages last |
-| GPU not used | PyTorch CUDA above driver CUDA | PyTorch CUDA must be <= driver CUDA |
-| Torch install fails on a Mac | `--index-url .../cuXXX` wheels | Install the plain build |
-| `Not installing fnm due to missing dependencies.` | No `unzip` | `sudo apt install -y unzip` |
-| `Cannot install under Rosetta 2` | Terminal runs as `i386` | `arch -arm64 brew install fnm` |
-| `code` not found on macOS | Shell command not in PATH | "Install 'code' command in PATH" |
+| Thiếu các package khi chạy | Venv chưa hoạt động | `source .venv/bin/activate` |
+| `which python` hiển thị `/usr/bin/python` | Cài toàn cục | Kích hoạt, rồi cài lại |
+| Môi trường Conda hỏng | `pip install` trộn vào conda | Conda trước, các package pip cuối |
+| GPU không được sử dụng | CUDA PyTorch trên CUDA driver | CUDA PyTorch phải <= CUDA driver |
+| Cài Torch thất bại trên Mac | Các wheel `--index-url .../cuXXX` | Cài bản build thông thường |
+| `Not installing fnm due to missing dependencies.` | Không có `unzip` | `sudo apt install -y unzip` |
+| `Cannot install under Rosetta 2` | Terminal chạy như `i386` | `arch -arm64 brew install fnm` |
+| Không tìm thấy `code` trên macOS | Lệnh shell không trong PATH | "Install 'code' command in PATH" |
 
 ## Silent Python bugs
 type: annotated-code
@@ -154,31 +154,31 @@ if __name__ == "__main__":                   # tests import without the demo
 type: qa
 from: phases/00-setup-and-tooling/06-python-environments/docs/en.md, phases/00-setup-and-tooling/13-python-for-ai-engineering/docs/en.md, phases/00-setup-and-tooling/01-dev-environment/docs/en.md
 
-- **One env for the whole course?** No. Phases need conflicting dependencies. Use a per-phase strategy.
-- **When conda?** For a CUDA toolkit without a system install, or on a shared cluster.
-- **Commit `.venv`?** No. Add `.venv/` to `.gitignore`. Commit `pyproject.toml` and the lockfile.
-- **No CUDA on a Mac?** That is expected. MPS is the Apple GPU backend.
-- **Why does `(3, 2)` with `(3,)` fail?** The trailing 2 and 3 differ. Use `keepdims=True`.
+- **Một môi trường cho toàn bộ khóa học?** Không. Các phase cần các dependency xung đột. Sử dụng một chiến lược theo phase.
+- **Khi nào conda?** Cho một CUDA toolkit không cài hệ thống, hoặc trên một cluster dùng chung.
+- **Commit `.venv`?** Không. Thêm `.venv/` vào `.gitignore`. Commit `pyproject.toml` và lockfile.
+- **Không có CUDA trên Mac?** Đó là điều được dự kiến. MPS là backend GPU Apple.
+- **Tại sao `(3, 2)` với `(3,)` thất bại?** Các chiều cuối 2 và 3 khác nhau. Sử dụng `keepdims=True`.
 
 ## Tips
 type: tips
 from: phases/00-setup-and-tooling/01-dev-environment/docs/en.md, phases/00-setup-and-tooling/06-python-environments/docs/en.md, phases/00-setup-and-tooling/13-python-for-ai-engineering/docs/en.md
 
-- Run every lesson command from the repository root.
-- Fix the first failed preflight line before you read the next one.
-- Install later tools when a lesson asks for them.
-- Give `encoding="utf-8"` to each file open. Open CSV files with `newline=""`.
-- Split the data before standardization. Fit statistics on the train split only.
+- Chạy mọi lệnh bài học từ gốc repository.
+- Sửa dòng preflight thất bại đầu tiên trước khi bạn đọc dòng tiếp theo.
+- Cài các công cụ về sau khi một bài học yêu cầu chúng.
+- Cung cấp `encoding="utf-8"` cho mỗi lần mở file. Mở các file CSV với `newline=""`.
+- Chia dữ liệu trước chuẩn hóa. Chỉ fit các thống kê trên phần chia huấn luyện.
 
 ## Editor and SSH commands
 type: command-table
 from: phases/00-setup-and-tooling/08-editor-setup/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `code --install-extension <id>` | Install one extension by ID |
-| `code --list-extensions` | List installed extension IDs |
-| `ssh-keygen -t ed25519 -C "<email>"` | Make an SSH key |
-| `ssh-copy-id user@your-gpu-box-ip` | Passwordless login to the GPU box |
-| `Remote-SSH: Connect to Host` | Open the remote folder as local |
-| `watch -n 1 nvidia-smi` | Watch the GPU in a split terminal |
+| `code --install-extension <id>` | Cài một extension theo ID |
+| `code --list-extensions` | Liệt kê các ID extension đã cài |
+| `ssh-keygen -t ed25519 -C "<email>"` | Tạo một khóa SSH |
+| `ssh-copy-id user@your-gpu-box-ip` | Đăng nhập không mật khẩu vào máy GPU |
+| `Remote-SSH: Connect to Host` | Mở thư mục từ xa như cục bộ |
+| `watch -n 1 nvidia-smi` | Theo dõi GPU trong một terminal chia đôi |

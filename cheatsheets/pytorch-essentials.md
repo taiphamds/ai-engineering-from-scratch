@@ -2,7 +2,7 @@
 id: pytorch-essentials
 title: PyTorch Essentials
 code: PT
-subtitle: Tensors, autograd, nn.Module, the training loop, DataLoader and devices, from the lessons.
+subtitle: Tensor, autograd, nn.Module, vòng lặp huấn luyện, DataLoader và các thiết bị, từ các bài học.
 hue: 60
 sources: phases/03-deep-learning-core/11-intro-to-pytorch, phases/03-deep-learning-core/13-debugging-neural-networks, phases/00-setup-and-tooling/03-gpu-setup-and-cloud, phases/00-setup-and-tooling/12-debugging-and-profiling
 source_hash: 37c75e06555d8bf9
@@ -12,28 +12,28 @@ source_hash: 37c75e06555d8bf9
 type: task-table
 from: phases/03-deep-learning-core/11-intro-to-pytorch/docs/en.md, phases/00-setup-and-tooling/03-gpu-setup-and-cloud/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Pick a device | `device = torch.device("cuda" if torch.cuda.is_available() else "cpu")` |
-| Make a tensor on it | `x = torch.randn(3, 4, device=device)` |
-| Move model and batch | `model = model.to(device)` |
-| Count parameters | `sum(p.numel() for p in model.parameters())` |
-| Save weights | `torch.save(model.state_dict(), "model.pt")` |
-| Load weights | `model.load_state_dict(torch.load("model.pt", weights_only=True))` |
-| Evaluate without graph | `model.eval()` then `with torch.no_grad():` |
-| Check the GPU | `torch.cuda.get_device_name(0)` |
+| Chọn một thiết bị | `device = torch.device("cuda" if torch.cuda.is_available() else "cpu")` |
+| Tạo một tensor trên nó | `x = torch.randn(3, 4, device=device)` |
+| Di chuyển mô hình và batch | `model = model.to(device)` |
+| Đếm các tham số | `sum(p.numel() for p in model.parameters())` |
+| Lưu các trọng số | `torch.save(model.state_dict(), "model.pt")` |
+| Tải các trọng số | `model.load_state_dict(torch.load("model.pt", weights_only=True))` |
+| Đánh giá không có đồ thị | `model.eval()` rồi `with torch.no_grad():` |
+| Kiểm tra GPU | `torch.cuda.get_device_name(0)` |
 
 ## Training step
 type: flow
 from: phases/03-deep-learning-core/11-intro-to-pytorch/docs/en.md
 
-1. **DataLoader**: yields a batch of inputs and targets.
-2. **Device**: `inputs.to(device), targets.to(device)` moves the batch.
-3. **Optimizer**: `optimizer.zero_grad()` clears old gradients.
-4. **Model**: `outputs = model(inputs)` runs the forward pass.
-5. **Loss fn**: `criterion(outputs, targets)` gives one scalar.
-6. **Autograd**: `loss.backward()` replays the tape in reverse.
-7. **Optimizer**: `optimizer.step()` updates the parameters.
+1. **DataLoader**: trả ra một batch đầu vào và mục tiêu.
+2. **Thiết bị**: `inputs.to(device), targets.to(device)` di chuyển batch.
+3. **Optimizer**: `optimizer.zero_grad()` xóa các gradient cũ.
+4. **Mô hình**: `outputs = model(inputs)` chạy lượt truyền xuôi.
+5. **Hàm loss**: `criterion(outputs, targets)` cho một giá trị vô hướng.
+6. **Autograd**: `loss.backward()` phát lại băng theo chiều ngược.
+7. **Optimizer**: `optimizer.step()` cập nhật các tham số.
 
 ## Training pipeline
 type: architecture
@@ -103,93 +103,93 @@ for inputs, targets in loader:
 type: command-table
 from: phases/03-deep-learning-core/11-intro-to-pytorch/docs/en.md, phases/03-deep-learning-core/13-debugging-neural-networks/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `x.view(2, 12)` | Reshape. Tensor must be contiguous |
-| `x.reshape(6, 4)` | Reshape. Works always |
-| `x.permute(2, 0, 1)` | Reorders dimensions |
-| `x.unsqueeze(0)` | Adds a dimension, `(1, 2, 3, 4)` |
-| `x.squeeze()` | Removes size 1 dimensions |
-| `x.to("cuda")` / `x.cpu()` | Moves the tensor between devices |
-| `.detach()` | Cuts the tensor from the graph |
-| `labels.long()` | Casts labels for cross-entropy |
+| `x.view(2, 12)` | Đổi shape. Tensor phải liên tục |
+| `x.reshape(6, 4)` | Đổi shape. Luôn hoạt động |
+| `x.permute(2, 0, 1)` | Sắp xếp lại các chiều |
+| `x.unsqueeze(0)` | Thêm một chiều, `(1, 2, 3, 4)` |
+| `x.squeeze()` | Loại bỏ các chiều kích thước 1 |
+| `x.to("cuda")` / `x.cpu()` | Di chuyển tensor giữa các thiết bị |
+| `.detach()` | Cắt tensor khỏi đồ thị |
+| `labels.long()` | Ép kiểu các nhãn cho cross-entropy |
 
 ## Modules
 type: command-table
 from: phases/03-deep-learning-core/11-intro-to-pytorch/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `nn.Linear(in, out)` | $Wx + b$, in*out + out parameters |
-| `nn.Conv2d(in_ch, out_ch, k)` | 2D convolution |
-| `nn.BatchNorm1d(features)` | Normalizes activations, 2 * features |
-| `nn.LayerNorm(dim)` | Per sample normalization, 2 * dim |
-| `nn.Dropout(p)` | Random zeroing, 0 parameters |
+| `nn.Linear(in, out)` | $Wx + b$, in*out + out tham số |
+| `nn.Conv2d(in_ch, out_ch, k)` | Tích chập 2D |
+| `nn.BatchNorm1d(features)` | Chuẩn hóa các activation, 2 * features |
+| `nn.LayerNorm(dim)` | Chuẩn hóa mỗi mẫu, 2 * dim |
+| `nn.Dropout(p)` | Đặt bằng không ngẫu nhiên, 0 tham số |
 | `nn.ReLU()` | $\max(0, x)$ |
-| `nn.Embedding(vocab, dim)` | Lookup table, vocab * dim |
-| `nn.Sequential(...)` | Runs modules in order |
+| `nn.Embedding(vocab, dim)` | Bảng tra cứu, vocab * dim |
+| `nn.Sequential(...)` | Chạy các mô-đun theo thứ tự |
 
 ## Defaults and numbers
 type: defaults
 from: phases/03-deep-learning-core/11-intro-to-pytorch/docs/en.md, phases/03-deep-learning-core/13-debugging-neural-networks/docs/en.md, phases/00-setup-and-tooling/03-gpu-setup-and-cloud/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Tensor dtype | float32 | default training precision |
-| LLM training dtype | bfloat16 | float32 range, less precision |
-| Adam learning rate | 1e-3 | default start point |
-| SGD start learning rate | 1e-2 | or 1e-1, per the debug lesson |
-| DataLoader batch_size | 64 | lesson train loader |
-| num_workers | 4 | parallel load processes |
-| Dropout in MNIST MLP | 0.2 | after each hidden ReLU |
-| fp16 bytes per parameter | 2 | divide GPU memory by 2, keep a margin |
+| Dtype tensor | float32 | độ chính xác huấn luyện mặc định |
+| Dtype huấn luyện LLM | bfloat16 | phạm vi float32, độ chính xác thấp hơn |
+| Learning rate Adam | 1e-3 | điểm bắt đầu mặc định |
+| Learning rate bắt đầu SGD | 1e-2 | hoặc 1e-1, theo bài học gỡ lỗi |
+| DataLoader batch_size | 64 | loader huấn luyện bài học |
+| num_workers | 4 | các tiến trình tải song song |
+| Dropout trong MLP MNIST | 0.2 | sau mỗi ReLU ẩn |
+| fp16 byte mỗi tham số | 2 | chia bộ nhớ GPU cho 2, giữ một khoảng dự phòng |
 
 ## Key concepts
 type: concepts
 from: phases/03-deep-learning-core/11-intro-to-pytorch/docs/en.md
 
-- **Tensor**: array with a shape, a dtype and a device.
-- **Same device rule**: every operation needs all tensors on one device.
-- **Autograd**: records operations on a tape, then replays it in reverse.
-- **Leaf tensor**: only leaves with `requires_grad=True` accumulate gradients.
-- **Accumulation**: gradients add up by default. Call `zero_grad` each step.
-- **Registration**: modules and `nn.Parameter` set in `__init__` are found by `parameters()`.
-- **state_dict**: names mapped to tensors. Portable across code changes.
-- **Mixed precision**: float16 forward and backward, float32 master weights.
+- **Tensor**: mảng với một shape, một dtype và một thiết bị.
+- **Quy tắc cùng thiết bị**: mọi phép toán cần tất cả các tensor trên một thiết bị.
+- **Autograd**: ghi lại các phép toán trên một băng, rồi phát lại nó theo chiều ngược.
+- **Tensor lá**: chỉ các lá với `requires_grad=True` tích lũy các gradient.
+- **Tích lũy**: các gradient mặc định cộng dồn. Gọi `zero_grad` mỗi bước.
+- **Đăng ký**: các mô-đun và `nn.Parameter` được đặt trong `__init__` được `parameters()` tìm thấy.
+- **state_dict**: các tên ánh xạ đến các tensor. Có thể chuyển qua các thay đổi mã.
+- **Độ chính xác hỗn hợp**: truyền xuôi và truyền ngược float16, các trọng số chính float32.
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/03-deep-learning-core/13-debugging-neural-networks/docs/en.md, phases/03-deep-learning-core/11-intro-to-pytorch/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| `RuntimeError: expected CUDA tensor` | model and data on different devices | `.to(device)` on model and data |
-| `RuntimeError: modified by in-place operation` | in-place op breaks autograd | replace `x += 1` with `x = x + 1` |
-| Loss oscillates | no `optimizer.zero_grad()` | call it before `loss.backward()` |
-| Test accuracy varies between runs | no `model.eval()` at test time | add `model.eval()` and `torch.no_grad()` |
-| Out of memory | graph not freed | `.detach()` or `torch.no_grad()` |
-| Cross-entropy dtype error | labels are Float | cast with `labels.long()` |
-| Wrong gradients, no error | softmax output passed to `CrossEntropyLoss` | pass raw logits |
-| Loss jumps to NaN | exploding gradients | `torch.nn.utils.clip_grad_norm_` or lower LR |
+| `RuntimeError: expected CUDA tensor` | mô hình và dữ liệu trên các thiết bị khác nhau | `.to(device)` trên mô hình và dữ liệu |
+| `RuntimeError: modified by in-place operation` | phép toán tại chỗ phá autograd | thay `x += 1` bằng `x = x + 1` |
+| Loss dao động | không có `optimizer.zero_grad()` | gọi nó trước `loss.backward()` |
+| Độ chính xác kiểm thử thay đổi giữa các lần chạy | không có `model.eval()` tại thời điểm kiểm thử | thêm `model.eval()` và `torch.no_grad()` |
+| Hết bộ nhớ | đồ thị chưa được giải phóng | `.detach()` hoặc `torch.no_grad()` |
+| Lỗi dtype cross-entropy | các nhãn là Float | ép kiểu với `labels.long()` |
+| Các gradient sai, không có lỗi | đầu ra softmax được truyền vào `CrossEntropyLoss` | truyền các logit thô |
+| Loss nhảy đến NaN | bùng nổ gradient | `torch.nn.utils.clip_grad_norm_` hoặc LR thấp hơn |
 
 ## Debug probes
 type: task-table
 from: phases/03-deep-learning-core/13-debugging-neural-networks/docs/en.md, phases/00-setup-and-tooling/12-debugging-and-profiling/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Find the op that made NaN | `with torch.autograd.detect_anomaly():` |
-| Check loss for NaN | `torch.isnan(loss)` |
-| Read the grad norm | `torch.nn.utils.clip_grad_norm_(model.parameters(), float("inf"))` |
-| Read GPU memory | `torch.cuda.memory_allocated() / 1e9` |
+| Tìm phép toán tạo NaN | `with torch.autograd.detect_anomaly():` |
+| Kiểm tra NaN trong loss | `torch.isnan(loss)` |
+| Đọc norm gradient | `torch.nn.utils.clip_grad_norm_(model.parameters(), float("inf"))` |
+| Đọc bộ nhớ GPU | `torch.cuda.memory_allocated() / 1e9` |
 
 ## Tips
 type: tips
 from: phases/03-deep-learning-core/13-debugging-neural-networks/docs/en.md, phases/03-deep-learning-core/11-intro-to-pytorch/docs/en.md
 
-- Run the overfit-one-batch test first. If it fails, the setup is broken.
-- Try 3 learning rates, 10x apart, before you look for other bugs.
-- Print shapes after every operation. Broadcasting hides shape bugs.
-- Normalize inputs to mean 0 and std 1.
-- A loss stuck at -log(1/num_classes) means uniform predictions.
-- Use `num_workers` on disk bound data. It can double speed.
+- Chạy kiểm thử overfit một batch trước. Nếu nó thất bại, thiết lập bị hỏng.
+- Thử 3 learning rate, cách nhau 10x, trước khi bạn tìm các lỗi khác.
+- In các shape sau mỗi phép toán. Broadcasting che giấu các lỗi shape.
+- Chuẩn hóa các đầu vào về trung bình 0 và độ lệch chuẩn 1.
+- Một loss kẹt tại -log(1/num_classes) nghĩa là các dự đoán đồng đều.
+- Sử dụng `num_workers` trên dữ liệu phụ thuộc đĩa. Nó có thể tăng gấp đôi tốc độ.
