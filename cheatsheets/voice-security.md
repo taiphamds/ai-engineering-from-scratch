@@ -2,7 +2,7 @@
 id: voice-security
 title: Speaker Verification, Spoofing and Watermarks
 code: SV
-subtitle: Enroll, score and threshold speakers, detect spoofed audio, and mark every generation with a watermark and C2PA.
+subtitle: Đăng ký, chấm điểm và đặt ngưỡng người nói, phát hiện âm thanh giả mạo và đánh dấu mọi lần sinh bằng watermark và C2PA.
 hue: 0
 sources: phases/06-speech-and-audio/06-speaker-recognition-verification, phases/06-speech-and-audio/16-anti-spoofing-audio-watermarking, phases/18-ethics-safety-alignment/23-watermarking-synthid-stable-signature-c2pa
 source_hash: 724639f70381c5ae
@@ -34,16 +34,16 @@ type: task-table
 from: phases/06-speech-and-audio/06-speaker-recognition-verification/docs/en.md, phases/06-speech-and-audio/16-anti-spoofing-audio-watermarking/docs/en.md, phases/18-ethics-safety-alignment/23-watermarking-synthid-stable-signature-c2pa/code/main.py
 span: 2
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Verify a speaker | `verify(enroll, test, threshold=0.75)` |
-| EER and its threshold | `eer(same_scores, diff_scores)` |
-| Diarize a meeting | `Pipeline.from_pretrained("pyannote/speaker-diarization-3.1")` |
-| Load the watermark generator | `AudioSeal.load_generator("audioseal_wm_16bits")` |
-| Detect a watermark | `detector.detect_watermark(watermarked, sample_rate=16000)` |
-| Toy spoof feature | `spectral_rolloff(spec, percentile=0.85)` |
-| Toy text watermark | `watermarked_sample(n, seed_prefix, bias=0.9)` |
-| Green-token z-score | `detect(tokens)` |
+| Xác minh người nói | `verify(enroll, test, threshold=0.75)` |
+| EER và ngưỡng của nó | `eer(same_scores, diff_scores)` |
+| Phân tách người nói trong cuộc họp | `Pipeline.from_pretrained("pyannote/speaker-diarization-3.1")` |
+| Tải bộ sinh watermark | `AudioSeal.load_generator("audioseal_wm_16bits")` |
+| Phát hiện watermark | `detector.detect_watermark(watermarked, sample_rate=16000)` |
+| Đặc trưng giả mạo đồ chơi | `spectral_rolloff(spec, percentile=0.85)` |
+| Watermark văn bản đồ chơi | `watermarked_sample(n, seed_prefix, bias=0.9)` |
+| z-score token xanh | `detect(tokens)` |
 
 ## Verify with ECAPA
 type: annotated-code
@@ -78,95 +78,95 @@ result, decoded_payload = detector.detect_watermark(watermarked, sample_rate=160
 type: flow
 from: phases/06-speech-and-audio/16-anti-spoofing-audio-watermarking/docs/en.md
 
-1. **Consent**: with a clone reference, `verify_consent(user_id, clone_reference)` first.
-2. **Synthesize**: `tts_model.synthesize(text, voice)`.
+1. **Sự đồng ý**: với tham chiếu nhân bản, `verify_consent(user_id, clone_reference)` trước.
+2. **Tổng hợp**: `tts_model.synthesize(text, voice)`.
 3. **Watermark**: `audioseal_embed(audio, payload=build_payload(user_id, model_id))`.
-4. **Sign**: `c2pa_sign(audio_with_wm, user_id, timestamp=now())` gives the manifest.
-5. **Log**: keep a retention-policy-compliant audit log.
-6. **Check**: run the detector in your CI.
+4. **Ký**: `c2pa_sign(audio_with_wm, user_id, timestamp=now())` cho manifest.
+5. **Ghi log**: giữ audit log tuân thủ chính sách lưu giữ.
+6. **Kiểm tra**: chạy bộ phát hiện trong CI của bạn.
 
 ## Formulas
 type: concepts
 from: phases/06-speech-and-audio/06-speaker-recognition-verification/docs/en.md, phases/18-ethics-safety-alignment/23-watermarking-synthid-stable-signature-c2pa/docs/en.md, phases/18-ethics-safety-alignment/23-watermarking-synthid-stable-signature-c2pa/code/main.py, phases/06-speech-and-audio/16-anti-spoofing-audio-watermarking/docs/en.md
 
-- **EER**: the threshold where False Accept Rate equals False Reject Rate.
-- **AAM-softmax**: $\cos(\theta + m)$ for the correct class. Typical $m = 0.2$, $s = 30$.
-- **Verification**: 1:1. Identification: 1:N. Open-set: unenrolled speakers in the test set.
-- **Green list**: hash the previous K tokens, add $\delta$ to green logits.
-- **z-score**: (green count - expected) / $\sqrt{n p (1 - p)}$, $p = 0.5$.
-- **Bit Recovery Accuracy**: fraction of payload bits recovered after an attack.
+- **EER**: ngưỡng mà Tỷ lệ Chấp nhận Sai bằng Tỷ lệ Từ chối Sai.
+- **AAM-softmax**: $\cos(\theta + m)$ cho lớp đúng. Điển hình $m = 0.2$, $s = 30$.
+- **Xác minh**: 1:1. Nhận dạng: 1:N. Open-set: người nói chưa đăng ký trong tập kiểm thử.
+- **Danh sách xanh**: hash K token trước, thêm $\delta$ vào logit xanh.
+- **z-score**: (số lượng xanh - kỳ vọng) / $\sqrt{n p (1 - p)}$, $p = 0.5$.
+- **Độ chính xác Khôi phục Bit**: tỷ lệ bit payload được khôi phục sau tấn công.
 
 ## Watermark families
 type: concepts
 from: phases/06-speech-and-audio/16-anti-spoofing-audio-watermarking/docs/en.md, phases/18-ethics-safety-alignment/23-watermarking-synthid-stable-signature-c2pa/docs/en.md
 
-- **AudioSeal**: localized, per frame. Survives MP3, AAC, EQ, ±10% speed, +10 dB SNR noise.
-- **WavMark**: 32 bits/sec. Gaussian noise or MP3 compression removes it.
-- **WaveVerify**: FiLM generator, Mixture-of-Experts detector. Handles reversal and speed.
-- **Stable Signature**: fine-tuned image decoder. Decoder fine-tuning removes it.
-- **SynthID-text**: biased next-token sampling. Paraphrase destroys it.
-- **Pitch shift**: Bit Recovery Accuracy below 0.6 for all watermarks.
+- **AudioSeal**: định vị cục bộ, mỗi khung. Sống sót qua MP3, AAC, EQ, tốc độ ±10%, nhiễu SNR +10 dB.
+- **WavMark**: 32 bit/giây. Nhiễu Gaussian hoặc nén MP3 loại bỏ nó.
+- **WaveVerify**: bộ sinh FiLM, bộ phát hiện Mixture-of-Experts. Xử lý đảo ngược và tốc độ.
+- **Stable Signature**: decoder ảnh đã fine-tune. Fine-tune decoder loại bỏ nó.
+- **SynthID-text**: lấy mẫu token tiếp theo có độ chệch. Diễn đạt lại phá hủy nó.
+- **Dịch cao độ**: Độ chính xác Khôi phục Bit dưới 0.6 cho tất cả watermark.
 
 ## Numbers
 type: defaults
 from: phases/06-speech-and-audio/06-speaker-recognition-verification/docs/en.md, phases/06-speech-and-audio/16-anti-spoofing-audio-watermarking/docs/en.md, phases/18-ethics-safety-alignment/23-watermarking-synthid-stable-signature-c2pa/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| ECAPA embedding | 192-d | WavLM-large is 256-d |
-| ECAPA threshold | 0.25 | SpeechBrain typical, tune it |
-| Enrollment samples | 3-5 | Clean samples, averaged |
-| ECAPA on VoxCeleb1-O | 0.87% | EER, 15 M params |
-| ASVspoof 5 SOTA | ~7.23% | EER. In the wild expect 5-10% |
-| AudioSeal payload | 16-bit | Per-frame at 16 kHz |
-| AudioSeal detector | 485× realtime | 1000× faster than WavMark |
-| Text watermark z | 4 | z >= 4 is very strong evidence |
+| Embedding ECAPA | 192-d | WavLM-large là 256-d |
+| Ngưỡng ECAPA | 0.25 | Điển hình SpeechBrain, điều chỉnh nó |
+| Mẫu đăng ký | 3-5 | Mẫu sạch, lấy trung bình |
+| ECAPA trên VoxCeleb1-O | 0.87% | EER, 15 M tham số |
+| ASVspoof 5 SOTA | ~7.23% | EER. Trong thực tế kỳ vọng 5-10% |
+| Payload AudioSeal | 16-bit | Mỗi khung ở 16 kHz |
+| Bộ phát hiện AudioSeal | 485× thời gian thực | Nhanh hơn WavMark 1000× |
+| z watermark văn bản | 4 | z >= 4 là bằng chứng rất mạnh |
 
 ## Abbreviations
 type: glossary
 from: phases/06-speech-and-audio/06-speaker-recognition-verification/docs/en.md, phases/06-speech-and-audio/16-anti-spoofing-audio-watermarking/docs/en.md, phases/18-ethics-safety-alignment/23-watermarking-synthid-stable-signature-c2pa/docs/en.md
 
-- **ECAPA-TDNN**: 1D conv, squeeze-excitation, attention pooling to 192-d.
-- **PLDA**: Probabilistic LDA. Likelihood-ratio scoring on top of cosine.
-- **AS-norm**: normalizes each score against an imposter cohort.
-- **CM**: countermeasure. Real speech or synthetic.
-- **SASV**: speaker verification plus CM in one biometric system.
-- **AASIST**: graph attention on spectral features. Anti-spoofing SOTA.
-- **C2PA**: cryptographically signed, tamper-evident provenance metadata.
-- **SynthID**: watermark for text, image, audio and video.
+- **ECAPA-TDNN**: conv 1D, squeeze-excitation, attention pooling thành 192-d.
+- **PLDA**: LDA Xác suất. Chấm điểm tỷ số khả năng trên cosine.
+- **AS-norm**: chuẩn hóa mỗi điểm so với một nhóm kẻ mạo danh.
+- **CM**: biện pháp đối phó. Lời nói thật hoặc tổng hợp.
+- **SASV**: xác minh người nói cộng CM trong một hệ thống sinh trắc học.
+- **AASIST**: graph attention trên đặc trưng phổ. SOTA chống giả mạo.
+- **C2PA**: metadata nguồn gốc được ký bằng mật mã, có dấu hiệu phát hiện can thiệp.
+- **SynthID**: watermark cho văn bản, ảnh, âm thanh và video.
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/06-speech-and-audio/06-speaker-recognition-verification/docs/en.md, phases/06-speech-and-audio/16-anti-spoofing-audio-watermarking/docs/en.md, phases/18-ethics-safety-alignment/23-watermarking-synthid-stable-signature-c2pa/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| EER rises on phone calls | Trained on VoxCeleb web video | Evaluate on the target channel |
-| EER degrades sharply | Test audio under 3 seconds | Get longer test audio |
-| Anchor fails for one speaker | One noisy enrollment | Average 3 or more clean samples |
-| Magnitude dominates the score | Embeddings not normalized | L2-normalize first |
-| Detector fails in the real world | AASIST overfits ASVspoof LA | Calibrate on your domain |
-| Watermark gone after an edit | Aggressive pitch shift | Keep a detection fallback |
-| Manifest missing on a rehost | Metadata strip and re-encode | Add a watermark too |
-| Text watermark gone | Paraphrase | Do not rely on it alone |
+| EER tăng trên cuộc gọi điện thoại | Huấn luyện trên video web VoxCeleb | Đánh giá trên kênh mục tiêu |
+| EER suy giảm mạnh | Âm thanh kiểm thử dưới 3 giây | Lấy âm thanh kiểm thử dài hơn |
+| Anchor thất bại cho một người nói | Một lần đăng ký nhiễu | Lấy trung bình 3 mẫu sạch trở lên |
+| Độ lớn chi phối điểm | Embedding chưa chuẩn hóa | Chuẩn hóa L2 trước |
+| Bộ phát hiện thất bại trong thực tế | AASIST overfit ASVspoof LA | Hiệu chuẩn trên miền của bạn |
+| Watermark mất sau chỉnh sửa | Dịch cao độ mạnh | Giữ phương án phát hiện dự phòng |
+| Manifest thiếu khi lưu trữ lại | Gỡ metadata và mã hóa lại | Thêm cả watermark |
+| Watermark văn bản mất | Diễn đạt lại | Đừng chỉ dựa vào nó |
 
 ## Use X when
 type: tips
 from: phases/06-speech-and-audio/06-speaker-recognition-verification/docs/en.md, phases/06-speech-and-audio/16-anti-spoofing-audio-watermarking/docs/en.md
 
-- Closed-set 1:1 on edge: ECAPA-TDNN plus a cosine threshold.
-- Open-set in the cloud: WavLM-SV plus AS-norm.
-- Meetings and podcasts: `pyannote/speaker-diarization-3.1`.
-- Shipping TTS or cloning: AudioSeal on every output.
-- Voice unlock: AASIST and ECAPA ensemble plus a liveness challenge.
-- Call-center fraud: AASIST on a 20% sample of calls.
+- Closed-set 1:1 trên edge: ECAPA-TDNN cộng ngưỡng cosine.
+- Open-set trên cloud: WavLM-SV cộng AS-norm.
+- Cuộc họp và podcast: `pyannote/speaker-diarization-3.1`.
+- Phát hành TTS hoặc nhân bản: AudioSeal trên mọi đầu ra.
+- Mở khóa bằng giọng nói: ensemble AASIST và ECAPA cộng thử thách xác thực trực tiếp.
+- Gian lận tổng đài: AASIST trên mẫu 20% cuộc gọi.
 
 ## Questions
 type: qa
 from: phases/06-speech-and-audio/16-anti-spoofing-audio-watermarking/docs/en.md, phases/18-ethics-safety-alignment/23-watermarking-synthid-stable-signature-c2pa/docs/en.md, phases/06-speech-and-audio/06-speaker-recognition-verification/docs/en.md
 
-- **Watermark or detector?** Both. Pitch shift removes most watermarks.
-- **Does a liveness phrase stop clones?** It stops replay, not real-time cloning.
-- **No SynthID signal means real?** No. Other models do not add it.
-- **Why C2PA and a watermark?** Metadata is rich but strippable. Watermarks persist but carry bits.
-- **What do you report with EER?** The EER and the threshold at the EER.
+- **Watermark hay bộ phát hiện?** Cả hai. Dịch cao độ loại bỏ hầu hết watermark.
+- **Cụm từ xác thực trực tiếp có chặn nhân bản không?** Nó chặn phát lại, không chặn nhân bản thời gian thực.
+- **Không có tín hiệu SynthID nghĩa là thật?** Không. Các mô hình khác không thêm nó.
+- **Tại sao C2PA và watermark?** Metadata phong phú nhưng có thể bị gỡ. Watermark tồn tại nhưng mang bit.
+- **Bạn báo cáo gì cùng EER?** EER và ngưỡng tại EER.

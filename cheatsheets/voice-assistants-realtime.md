@@ -2,7 +2,7 @@
 id: voice-assistants-realtime
 title: Real-Time Voice Assistants
 code: RT
-subtitle: VAD, turn detection, barge-in, latency budgets and full-duplex speech for a voice agent that answers in time.
+subtitle: VAD, phát hiện lượt, barge-in, ngân sách độ trễ và giọng nói song công đầy đủ cho agent giọng nói trả lời kịp thời.
 hue: 285
 sources: phases/06-speech-and-audio/11-real-time-audio-processing, phases/06-speech-and-audio/12-voice-assistant-pipeline, phases/06-speech-and-audio/14-voice-activity-detection-turn-taking, phases/06-speech-and-audio/15-streaming-speech-to-speech-moshi-hibiki, phases/14-agent-engineering/22-voice-agents-pipecat-livekit, phases/19-capstone-projects/03-realtime-voice-assistant
 source_hash: bd10481585db3e17
@@ -35,44 +35,44 @@ edge | vad | tts | barge-in cancel
 type: flow
 from: phases/19-capstone-projects/03-realtime-voice-assistant/code/ts/src/orchestrator.ts, phases/19-capstone-projects/03-realtime-voice-assistant/code/main.py
 
-1. **IDLE**: the first speech frame moves the state to LISTENING.
-2. **LISTENING**: each silent frame adds 20 ms to `silenceRunMs`.
-3. **LISTENING**: at 500 ms of silence, `turnCompletionScore` reads the last partial.
-4. **WAITING**: a score of 0.6 or more commits the turn and sets `turnCompleteMs`.
-5. **THINKING**: the tool call fires. At 300 ms the agent says "one second, let me check".
-6. **THINKING**: the tool returns at 420 ms. The first LLM token comes 140 ms later.
-7. **SPEAKING**: the first audio out comes 180 ms after the first LLM token.
-8. **Barge-in**: speech in THINKING or SPEAKING cancels TTS and re-arms ASR.
+1. **IDLE**: khung lời nói đầu tiên chuyển trạng thái sang LISTENING.
+2. **LISTENING**: mỗi khung im lặng thêm 20 ms vào `silenceRunMs`.
+3. **LISTENING**: tại 500 ms im lặng, `turnCompletionScore` đọc bản chép lời một phần cuối cùng.
+4. **WAITING**: điểm từ 0.6 trở lên chốt lượt và đặt `turnCompleteMs`.
+5. **THINKING**: lời gọi công cụ được kích hoạt. Tại 300 ms agent nói "một giây, để tôi kiểm tra".
+6. **THINKING**: công cụ trả về tại 420 ms. Token LLM đầu tiên đến 140 ms sau.
+7. **SPEAKING**: âm thanh đầu tiên xuất ra 180 ms sau token LLM đầu tiên.
+8. **Barge-in**: lời nói trong THINKING hoặc SPEAKING hủy TTS và kích hoạt lại ASR.
 
 ## Latency budget per turn
 type: defaults
 from: phases/06-speech-and-audio/11-real-time-audio-processing/docs/en.md, phases/06-speech-and-audio/12-voice-assistant-pipeline/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Mic to buffer | 20 ms | One frame |
-| VAD | 10 ms | Silero runs under 1 ms per frame |
-| ASR (streaming) | 150 ms | Partial transcripts |
-| LLM (first token) | 100 ms | Stream the tokens |
-| TTS (first chunk) | 100 ms | Start before the full reply |
-| Render to speaker | 20 ms | One frame |
-| Total | ~400 ms | Above 500 ms feels robotic |
-| First TTS audio, laptop CPU | 800 ms | Phase 6 capstone target |
+| Mic đến buffer | 20 ms | Một khung |
+| VAD | 10 ms | Silero chạy dưới 1 ms mỗi khung |
+| ASR (streaming) | 150 ms | Bản chép lời một phần |
+| LLM (token đầu tiên) | 100 ms | Stream các token |
+| TTS (chunk đầu tiên) | 100 ms | Bắt đầu trước phản hồi đầy đủ |
+| Render đến loa | 20 ms | Một khung |
+| Tổng cộng | ~400 ms | Trên 500 ms tạo cảm giác máy móc |
+| Âm thanh TTS đầu tiên, CPU laptop | 800 ms | Mục tiêu capstone Giai đoạn 6 |
 
 ## VAD and turn settings
 type: defaults
 from: phases/06-speech-and-audio/14-voice-activity-detection-turn-taking/docs/en.md, phases/06-speech-and-audio/11-real-time-audio-processing/docs/en.md, phases/19-capstone-projects/03-realtime-voice-assistant/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Silero threshold | 0.5 | 0.3 is sensitive. Fewer first-word clips |
-| Minimum speech | 250 ms | Rejects coughs and chair noise |
-| Silence hangover | 500-800 ms | Too short cuts the user off |
-| Pre-roll buffer | 300-500 ms | Keeps the first word |
-| Energy gate | -40 dBFS | Fires on any noise above it |
-| Frame size | 20 ms | 320 samples at 16 kHz |
-| Ring buffer | 32,000 samples | 2 s at 16 kHz |
-| Turn commit (capstone) | 0.6 | Plus 500ms of VAD silence |
+| Ngưỡng Silero | 0.5 | 0.3 nhạy. Ít cắt từ đầu tiên hơn |
+| Lời nói tối thiểu | 250 ms | Loại tiếng ho và tiếng ghế |
+| Silence hangover | 500-800 ms | Quá ngắn cắt ngang người dùng |
+| Buffer pre-roll | 300-500 ms | Giữ từ đầu tiên |
+| Cổng năng lượng | -40 dBFS | Kích hoạt với mọi tiếng ồn trên nó |
+| Kích thước khung | 20 ms | 320 mẫu ở 16 kHz |
+| Ring buffer | 32,000 mẫu | 2 s ở 16 kHz |
+| Chốt lượt (capstone) | 0.6 | Cộng 500ms im lặng VAD |
 
 ## Silero VAD segments
 type: annotated-code
@@ -119,73 +119,73 @@ def flush_on_end(stt_client, audio_buffer):
 type: command-table
 from: phases/06-speech-and-audio/11-real-time-audio-processing/code/main.py, phases/06-speech-and-audio/12-voice-assistant-pipeline/docs/en.md, phases/19-capstone-projects/03-realtime-voice-assistant/code/main.py, phases/19-capstone-projects/03-realtime-voice-assistant/code/ts/README.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python3 code/main.py` | Runs the simulator of a lesson |
-| `python main.py` | Capstone scheduler, clean and barge-in calls |
-| `pip install silero-vad` | Real VAD in place of the stub |
-| `npm install` | Installs the TypeScript client |
-| `npm start` | Two offline sessions and a ws probe, exits 0 |
-| `npm start -- --serve` | Keeps the ws server up |
-| `npm test` | node --test runner via tsx |
-| `npm run typecheck` | Runs `tsc --noEmit` |
+| `python3 code/main.py` | Chạy bộ mô phỏng của một bài học |
+| `python main.py` | Bộ lập lịch capstone, các cuộc gọi sạch và barge-in |
+| `pip install silero-vad` | VAD thực thay cho stub |
+| `npm install` | Cài đặt client TypeScript |
+| `npm start` | Hai phiên ngoại tuyến và một phép thăm dò ws, thoát 0 |
+| `npm start -- --serve` | Giữ máy chủ ws hoạt động |
+| `npm test` | Trình chạy node --test qua tsx |
+| `npm run typecheck` | Chạy `tsc --noEmit` |
 
 ## Core terms
 type: concepts
 from: phases/06-speech-and-audio/11-real-time-audio-processing/docs/en.md, phases/06-speech-and-audio/14-voice-activity-detection-turn-taking/docs/en.md, phases/19-capstone-projects/03-realtime-voice-assistant/docs/en.md, phases/14-agent-engineering/22-voice-agents-pipecat-livekit/docs/en.md
 
-- **Ring buffer**: fixed circular buffer. No allocations in the hot path.
-- **Jitter buffer**: reorders late packets. Too small gives gaps. Too large adds latency.
-- **Pre-roll**: audio kept before VAD fires. It prevents the first-word clip.
-- **Silence hangover**: the wait after VAD returns to 0, before end of turn.
-- **Semantic endpoint**: a classifier that reads the words, not only the silence.
-- **Flush trick**: flush the STT at end of speech. 500 ms of look-ahead ends in ~125 ms.
-- **Filler**: a short phrase when a tool takes more than 300ms.
-- **DOWNSTREAM**: Pipecat frames from source to sink, audio in and speech out.
-- **UPSTREAM**: Pipecat control frames, such as cancel, metrics and barge-in.
+- **Ring buffer**: buffer vòng cố định. Không cấp phát trong hot path.
+- **Jitter buffer**: sắp xếp lại các gói đến muộn. Quá nhỏ gây khoảng trống. Quá lớn thêm độ trễ.
+- **Pre-roll**: âm thanh được giữ trước khi VAD kích hoạt. Nó ngăn việc cắt từ đầu tiên.
+- **Silence hangover**: thời gian chờ sau khi VAD trở về 0, trước khi kết thúc lượt.
+- **Điểm kết thúc ngữ nghĩa**: bộ phân loại đọc các từ, không chỉ sự im lặng.
+- **Thủ thuật flush**: flush STT khi kết thúc lời nói. 500 ms nhìn trước kết thúc trong ~125 ms.
+- **Câu lấp khoảng chờ**: cụm từ ngắn khi công cụ mất hơn 300ms.
+- **DOWNSTREAM**: khung Pipecat từ nguồn đến đích, âm thanh vào và lời nói ra.
+- **UPSTREAM**: khung điều khiển Pipecat, như hủy, metric và barge-in.
 
 ## Full-duplex Moshi, one 80 ms step
 type: flow
 from: phases/06-speech-and-audio/15-streaming-speech-to-speech-moshi-hibiki/docs/en.md, phases/06-speech-and-audio/15-streaming-speech-to-speech-moshi-hibiki/code/main.py
 
-1. **Mimi**: encodes user audio at 12.5 Hz with 8 codebooks.
-2. **Temporal Transformer**: 7B parameters. Reads the user tokens and its own last tokens.
-3. **Temporal Transformer**: emits the next text token, the inner monologue.
-4. **Depth Transformer**: 2 layers. Predicts the 8 codebooks one after the other.
-5. **Client**: `decode_audio_mimi` turns the tokens into audio and plays it.
-6. **Budget**: 80 ms frame plus 80 ms acoustic delay is 160 ms. 200 ms on one L4 GPU.
+1. **Mimi**: mã hóa âm thanh người dùng ở 12.5 Hz với 8 codebook.
+2. **Temporal Transformer**: 7B tham số. Đọc token người dùng và các token cuối của chính nó.
+3. **Temporal Transformer**: phát token văn bản tiếp theo, độc thoại nội tâm.
+4. **Depth Transformer**: 2 lớp. Dự đoán 8 codebook lần lượt.
+5. **Client**: `decode_audio_mimi` biến token thành âm thanh và phát nó.
+6. **Ngân sách**: khung 80 ms cộng độ trễ âm học 80 ms là 160 ms. 200 ms trên một GPU L4.
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/06-speech-and-audio/12-voice-assistant-pipeline/docs/en.md, phases/06-speech-and-audio/11-real-time-audio-processing/docs/en.md, phases/06-speech-and-audio/14-voice-activity-detection-turn-taking/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| First word is missing | VAD starts a beat too late | Threshold 0.3 and a pre-roll |
-| Bot talks over the user | LLM keeps going after interrupt | Wire VAD to cancel the LLM |
-| "Thanks for watching" on silence | Whisper on silent frames | Always VAD-gate |
-| ASR hears the bot voice | No echo cancellation | WebRTC AEC3 |
-| Agent cuts user off mid-sentence | Hangover too short | 500-800 ms and a turn detector |
-| Slow first reply | TTS warm-up on first request | Warm it with a dummy run |
-| Audible vocoder artifacts | Sub-200 ms TTS chunks | 320 ms chunks |
-| Glitches under load | GIL starves the audio thread | C-callback audio library |
+| Thiếu từ đầu tiên | VAD bắt đầu muộn một nhịp | Ngưỡng 0.3 và pre-roll |
+| Bot nói lấn người dùng | LLM tiếp tục sau ngắt lời | Kết nối VAD để hủy LLM |
+| "Cảm ơn đã xem" trên im lặng | Whisper trên khung im lặng | Luôn dùng cổng VAD |
+| ASR nghe giọng bot | Không khử tiếng vọng | WebRTC AEC3 |
+| Agent cắt ngang người dùng giữa câu | Hangover quá ngắn | 500-800 ms và bộ phát hiện lượt |
+| Phản hồi đầu tiên chậm | TTS khởi động trên yêu cầu đầu tiên | Khởi động nó bằng lượt chạy giả |
+| Artifact vocoder nghe được | Chunk TTS dưới 200 ms | Chunk 320 ms |
+| Trục trặc khi có tải | GIL làm luồng âm thanh thiếu tài nguyên | Thư viện âm thanh C-callback |
 
 ## Glossary
 type: glossary
 from: phases/06-speech-and-audio/11-real-time-audio-processing/docs/en.md, phases/06-speech-and-audio/14-voice-activity-detection-turn-taking/docs/en.md, phases/14-agent-engineering/22-voice-agents-pipecat-livekit/docs/en.md
 
-- **AEC**: echo cancellation. Subtracts the speaker to mic path.
-- **TPR @ 5% FPR**: VAD benchmark point. Silero 87.7%, WebRTC VAD 50.0%.
-- **MultimodalAgent**: LiveKit class. Audio in, audio out, no text in the middle.
-- **VoicePipelineAgent**: LiveKit class. STT, LLM, TTS with text-level control.
+- **AEC**: khử tiếng vọng. Trừ đường truyền từ loa đến mic.
+- **TPR @ 5% FPR**: điểm benchmark VAD. Silero 87.7%, WebRTC VAD 50.0%.
+- **MultimodalAgent**: lớp LiveKit. Âm thanh vào, âm thanh ra, không văn bản ở giữa.
+- **VoicePipelineAgent**: lớp LiveKit. STT, LLM, TTS với điều khiển cấp văn bản.
 
 ## Q&A
 type: qa
 from: phases/06-speech-and-audio/11-real-time-audio-processing/docs/en.md, phases/06-speech-and-audio/14-voice-activity-detection-turn-taking/docs/en.md, phases/06-speech-and-audio/15-streaming-speech-to-speech-moshi-hibiki/docs/en.md, phases/14-agent-engineering/22-voice-agents-pipecat-livekit/docs/en.md, phases/19-capstone-projects/03-realtime-voice-assistant/docs/en.md
 
-- **How fast do humans take turns?** About 230 ms. Above 1500 ms feels broken.
-- **Pipeline or Moshi?** Use a pipeline for tools. Moshi is not trained for tool calling.
-- **Why no flush with Whisper streaming?** It is block-based and always waits for chunks.
-- **What is end-to-end premium?** 450 to 600 ms. 800 to 1200 ms is common.
-- **What is the capstone bar?** First-audio-out p50 under 800ms, false-cutoff under 3%.
-- **What does barge-in need in Pipecat?** UPSTREAM cancel frames back to TTS and LLM.
+- **Con người đổi lượt nhanh thế nào?** Khoảng 230 ms. Trên 1500 ms tạo cảm giác bị hỏng.
+- **Pipeline hay Moshi?** Dùng pipeline cho công cụ. Moshi không được huấn luyện cho gọi công cụ.
+- **Tại sao không flush với Whisper streaming?** Nó dựa trên block và luôn chờ chunk.
+- **Đầu cuối cao cấp là gì?** 450 đến 600 ms. 800 đến 1200 ms là phổ biến.
+- **Mức chuẩn capstone là gì?** p50 âm thanh đầu tiên xuất ra dưới 800ms, cắt ngang sai dưới 3%.
+- **Barge-in cần gì trong Pipecat?** Khung hình hủy UPSTREAM trở lại TTS và LLM.
