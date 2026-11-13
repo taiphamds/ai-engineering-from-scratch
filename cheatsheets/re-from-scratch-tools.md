@@ -2,7 +2,7 @@
 id: re-from-scratch-tools
 title: Binary Analysis Tools from Scratch
 code: BA
-subtitle: Read ELF and Mach-O, decode x86-64, build the CFG, lift to C and prove it. Python stdlib only.
+subtitle: Đọc ELF và Mach-O, giải mã x86-64, xây dựng CFG, nâng lên C và chứng minh nó. Chỉ Python stdlib.
 hue: 28
 sources: phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch, phases/13-tools-and-protocols/33-disassembly-and-control-flow, phases/13-tools-and-protocols/34-lifting-to-pseudocode, projects/binary-inspector, projects/mini-decompiler
 source_hash: 41d66339fce016da
@@ -34,43 +34,43 @@ edge | opt | c | C text
 type: command-table
 from: phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md, phases/13-tools-and-protocols/33-disassembly-and-control-flow/docs/en.md, phases/13-tools-and-protocols/34-lifting-to-pseudocode/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python3 code/main.py` (32) | Header, sections, symbols, relocations, map |
-| `python3 code/main.py <object>` (32) | Reads one file. Picks ELF or Mach-O |
-| `python3 code/main.py` (33) | One JSON report for every fixture |
-| `python3 code/main.py disasm <object>` | Listing with relocation targets |
-| `python3 code/main.py cfg <object> <function>` | Analysis of one function |
-| `python3 code/main.py` (34) | IR, SSA, pseudocode next to Ghidra |
-| `python3 -m unittest discover -s code/tests -v` | Test suite of lessons 32 and 34 |
-| `python3 code/tests/test_main.py` | Test suite of lesson 33 |
+| `python3 code/main.py` (32) | Header, các section, symbol, relocation, bản đồ |
+| `python3 code/main.py <object>` (32) | Đọc một file. Chọn ELF hoặc Mach-O |
+| `python3 code/main.py` (33) | Một báo cáo JSON cho mọi fixture |
+| `python3 code/main.py disasm <object>` | Listing với các đích relocation |
+| `python3 code/main.py cfg <object> <function>` | Phân tích một hàm |
+| `python3 code/main.py` (34) | IR, SSA, mã giả cạnh Ghidra |
+| `python3 -m unittest discover -s code/tests -v` | Bộ kiểm thử các bài học 32 và 34 |
+| `python3 code/tests/test_main.py` | Bộ kiểm thử bài học 33 |
 
 ## ELF64 record formats
 type: task-table
 from: phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Header after e_ident, offset 16 | `"<HHIQQQIHHHHHH"` |
-| Section header, 64 bytes | `<IIQQQQIIQQ` |
-| Symbol, 24 bytes | `<IBBHQQ` |
-| Rela record, 24 bytes | `<QQq` |
-| Program header, 56 bytes | `<IIQQQQQQ` |
-| Symbol index of r_info | `ELF64_R_SYM(i)` is `i >> 32` |
-| Type of r_info | `ELF64_R_TYPE(i)` is `i & 0xffffffff` |
-| Mach-O symbol, 16 bytes | `nlist_64` has no size field |
+| Header sau e_ident, offset 16 | `"<HHIQQQIHHHHHH"` |
+| Header section, 64 byte | `<IIQQQQIIQQ` |
+| Symbol, 24 byte | `<IBBHQQ` |
+| Bản ghi Rela, 24 byte | `<QQq` |
+| Header chương trình, 56 byte | `<IIQQQQQQ` |
+| Chỉ số symbol của r_info | `ELF64_R_SYM(i)` là `i >> 32` |
+| Kiểu của r_info | `ELF64_R_TYPE(i)` là `i & 0xffffffff` |
+| Symbol Mach-O, 16 byte | `nlist_64` không có trường kích thước |
 
 ## Address arithmetic
 type: concepts
 from: phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md, phases/13-tools-and-protocols/33-disassembly-and-control-flow/docs/en.md, phases/13-tools-and-protocols/34-lifting-to-pseudocode/docs/en.md
 
-- **Function bytes**: file offset is `sh_offset + st_value - sh_addr`. Length is `st_size`.
-- **R_X86_64_PC32**: the linker writes `S + A - P` into the field.
+- **Các byte hàm**: offset file là `sh_offset + st_value - sh_addr`. Độ dài là `st_size`.
+- **R_X86_64_PC32**: linker ghi `S + A - P` vào trường.
 - **R_X86_64_64**: `S + A`. **R_X86_64_PLT32**: `L + A - P`.
-- **RIP target**: addend plus 4. `.rodata+0x10` on a `lea` means `.rodata+0x14`.
-- **PT_LOAD**: file offset is `p_offset + (address - p_vaddr)`.
-- **Mach-O size**: next symbol in the same section minus this one.
-- **Divide by 10**: `0x66666667` with shift 34. The error 6 is at most 8.
+- **Đích RIP**: addend cộng 4. `.rodata+0x10` trên một `lea` nghĩa là `.rodata+0x14`.
+- **PT_LOAD**: offset file là `p_offset + (address - p_vaddr)`.
+- **Kích thước Mach-O**: symbol tiếp theo trong cùng section trừ symbol này.
+- **Chia cho 10**: `0x66666667` với dịch 34. Sai số 6 tối đa là 8.
 
 ## Read an object in Python
 type: annotated-code
@@ -95,29 +95,29 @@ macho.function_span("_percent_change")      # 24 bytes at 648
 type: comparison
 from: phases/13-tools-and-protocols/33-disassembly-and-control-flow/docs/en.md
 
-| Factor | Linear sweep | Recursive descent | Descent with table |
+| Yếu tố | Quét tuyến tính | Duyệt đệ quy | Duyệt với bảng |
 |---|---|---|---|
-| Instructions | 34 | 25 | 33 |
-| Blocks | 9 | 3 | 8 |
-| Edges | 7 | 2 | 11 |
-| Failure | data decoded as code | stops at `jmpq *%rax` | nothing |
-| Use it for | oracle agreement | which bytes run | the full CFG |
+| Các chỉ thị | 34 | 25 | 33 |
+| Các khối | 9 | 3 | 8 |
+| Các cạnh | 7 | 2 | 11 |
+| Thất bại | dữ liệu được giải mã thành mã | dừng tại `jmpq *%rax` | không có gì |
+| Sử dụng cho | đồng thuận oracle | những byte nào chạy | CFG đầy đủ |
 
 ## Analyze a new object
 type: flow
 from: phases/13-tools-and-protocols/33-disassembly-and-control-flow/docs/en.md
 
-1. **Oracle**: compare the decoder with `llvm-objdump -d` first.
-2. **Descent**: walk from every function symbol. Read `unresolved`.
-3. **Tables**: match the table idiom and its relocation for each indirect jump.
-4. **Bytes**: bytes that only the sweep claims are padding or data.
-5. **CFG**: build it with recovered tables. Each back edge is a loop.
+1. **Oracle**: so sánh bộ giải mã với `llvm-objdump -d` trước.
+2. **Duyệt**: đi từ mọi symbol hàm. Đọc `unresolved`.
+3. **Các bảng**: khớp mẫu bảng và relocation của nó cho mỗi bước nhảy gián tiếp.
+4. **Các byte**: các byte mà chỉ lượt quét nhận là padding hoặc dữ liệu.
+5. **CFG**: xây dựng nó với các bảng đã khôi phục. Mỗi cạnh ngược là một vòng lặp.
 
 ## Instruction to IR
 type: command-table
 from: phases/13-tools-and-protocols/34-lifting-to-pseudocode/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
 | `testl %edi, %edi` | `flags = test(edi, edi)` |
 | `je 0xd` | `if je(flags) goto 0xd else goto 0x4` |
@@ -125,7 +125,7 @@ from: phases/13-tools-and-protocols/34-lifting-to-pseudocode/docs/en.md
 | `cltd` | `edx = signfill(eax)` |
 | `movslq %edi, %rax` | `rax = sext64(edi)` |
 | `sarq $0x22, %rcx` | `rcx = rcx >>s 34` |
-| `pushq %rbp` and frame moves | nothing, frame bookkeeping |
+| `pushq %rbp` và các lần di chuyển frame | không có gì, quản lý frame |
 | `retq` | `return rax` |
 
 ## Failures and fixes
@@ -133,49 +133,49 @@ type: troubleshooting
 span: 2
 from: phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md, phases/13-tools-and-protocols/33-disassembly-and-control-flow/docs/en.md, phases/13-tools-and-protocols/34-lifting-to-pseudocode/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| "`percent_change` is at 0" | `st_value` used as a file offset | Use `sh_offset + st_value - sh_addr`, here `0x40` |
-| "`grade` is 48 bytes" | Padding `66 90` counted as code | `st_size` is 46. Padding belongs to no symbol |
-| "the table starts at `0x10`" | Addend read as the target offset | Add the 4 bytes to the instruction end: `0x14` |
-| A plausible listing over a data table | Linear sweep decodes data as code | Descent from the symbol claims no data byte |
-| "jmp rax" and dead blocks | Indirect jump with no table | Read targets from `.rela.rodata` and the bounds check |
-| Decompiler reports a third parameter | `idivl` writes `%rdx` and the return width is a guess | Read before write on an argument register is a parameter |
+| "`percent_change` ở 0" | `st_value` được dùng như một offset file | Sử dụng `sh_offset + st_value - sh_addr`, ở đây `0x40` |
+| "`grade` là 48 byte" | Padding `66 90` được tính là mã | `st_size` là 46. Padding không thuộc symbol nào |
+| "bảng bắt đầu tại `0x10`" | Addend được đọc như offset đích | Cộng 4 byte vào cuối chỉ thị: `0x14` |
+| Một listing có vẻ hợp lý trên một bảng dữ liệu | Quét tuyến tính giải mã dữ liệu thành mã | Duyệt từ symbol không nhận byte dữ liệu nào |
+| "jmp rax" và các khối chết | Bước nhảy gián tiếp không có bảng | Đọc các đích từ `.rela.rodata` và kiểm tra giới hạn |
+| Decompiler báo cáo một tham số thứ ba | `idivl` ghi `%rdx` và độ rộng trả về là một phỏng đoán | Đọc trước ghi trên một thanh ghi đối số là một tham số |
 
 ## The two projects
 type: comparison
 span: 2
 from: projects/binary-inspector/README.md, projects/binary-inspector/API.md, projects/mini-decompiler/README.md
 
-| Factor | binary-inspector | mini-decompiler |
+| Yếu tố | binary-inspector | mini-decompiler |
 |---|---|---|
-| Builds | Static inspector for ELF, PE/COFF, Mach-O | Decompiler for an x86-64 subset |
-| Input | ELF64 object, COFF object, PE32+ image, Mach-O 64 | ELF64 `ET_REL` object built by clang |
-| Output | JSON report, HTML byte map, build diff | Structured C and `report.json` |
-| Run | `python3 cli.py inspect <file> --json report.json` | `python3 -m minidec verify <object> --source <source>` |
-| Check | Function starts scored with precision and recall | Masked bytes and a behaviour grid |
-| Exit | 2 with `error: <message>` on a bad file | 0 on `pass` or `behaviour-only`, else 1 |
+| Xây dựng | Bộ kiểm tra tĩnh cho ELF, PE/COFF, Mach-O | Decompiler cho một tập con x86-64 |
+| Đầu vào | Object ELF64, object COFF, image PE32+, Mach-O 64 | Object ELF64 `ET_REL` được clang build |
+| Đầu ra | Báo cáo JSON, bản đồ byte HTML, diff build | C có cấu trúc và `report.json` |
+| Chạy | `python3 cli.py inspect <file> --json report.json` | `python3 -m minidec verify <object> --source <source>` |
+| Kiểm tra | Các điểm bắt đầu hàm được chấm với precision và recall | Các byte được mask và một lưới hành vi |
+| Thoát | 2 với `error: <message>` trên một file không hợp lệ | 0 khi `pass` hoặc `behaviour-only`, nếu không 1 |
 
 ## Project commands
 type: command-table
 span: 2
 from: projects/binary-inspector/README.md, projects/binary-inspector/API.md, projects/mini-decompiler/README.md, projects/mini-decompiler/solution/minidec/cli.py
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python3 scripts/project_test.py <project> --init learning-artifacts/<project>` | Makes the workspace. Stage 1 fails on purpose |
-| `python3 scripts/project_test.py <project> --all --path learning-artifacts/<project> --strict` | Runs the cumulative grader |
-| `python3 cli.py inspect <stripped> --truth <unstripped> --html report.html` | Scores function starts against the unstripped build |
-| `python3 cli.py diff <old> <new> --json diff.json` | Section growth, moved symbols, changed imports |
-| `python3 -m minidec decompile <object> --ir --no-division-idioms` | Shows IR and SSA, keeps the magic multiply |
-| `python3 -m minidec verify <object> --source <source> --opt O1 --out <dir>` | Recompiles, compares bytes, runs the grid |
+| `python3 scripts/project_test.py <project> --init learning-artifacts/<project>` | Tạo workspace. Giai đoạn 1 thất bại có chủ ý |
+| `python3 scripts/project_test.py <project> --all --path learning-artifacts/<project> --strict` | Chạy bộ chấm tích lũy |
+| `python3 cli.py inspect <stripped> --truth <unstripped> --html report.html` | Chấm các điểm bắt đầu hàm đối chiếu với bản build chưa strip |
+| `python3 cli.py diff <old> <new> --json diff.json` | Tăng trưởng section, các symbol di chuyển, các import thay đổi |
+| `python3 -m minidec decompile <object> --ir --no-division-idioms` | Hiển thị IR và SSA, giữ phép nhân magic |
+| `python3 -m minidec verify <object> --source <source> --opt O1 --out <dir>` | Biên dịch lại, so sánh các byte, chạy lưới |
 
 ## Questions
 type: qa
 from: phases/13-tools-and-protocols/33-disassembly-and-control-flow/docs/en.md, phases/13-tools-and-protocols/34-lifting-to-pseudocode/docs/en.md, phases/13-tools-and-protocols/32-program-anatomy-elf-from-scratch/docs/en.md, projects/mini-decompiler/README.md
 
-- **Why does the oracle agree with the sweep on the trap?** `llvm-objdump` is a linear sweep too.
-- **When is an edge a back edge?** Its target dominates its source. It marks a loop.
-- **Why `do while` in `total` at -O1?** The header is also the block with the back edge.
-- **Why no jump table in `grade` at -O1?** Every case returns a constant. A value table replaced the jumps.
-- **Does a behaviour pass prove equivalence?** No. It covers the declared grid on one host.
+- **Tại sao oracle đồng thuận với lượt quét trên bẫy?** `llvm-objdump` cũng là một lượt quét tuyến tính.
+- **Khi nào một cạnh là cạnh ngược?** Đích của nó dominate nguồn của nó. Nó đánh dấu một vòng lặp.
+- **Tại sao `do while` trong `total` tại -O1?** Header cũng là khối có cạnh ngược.
+- **Tại sao không có bảng nhảy trong `grade` tại -O1?** Mỗi case trả về một hằng số. Một bảng giá trị đã thay thế các bước nhảy.
+- **Một lượt đạt hành vi có chứng minh tương đương không?** Không. Nó bao phủ lưới được khai báo trên một máy chủ.
