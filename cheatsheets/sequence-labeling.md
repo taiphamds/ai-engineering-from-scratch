@@ -2,7 +2,7 @@
 id: sequence-labeling
 title: NER, POS Tagging and Coreference
 code: NP
-subtitle: BIO tags, CRF and HMM taggers, Viterbi, dependency parses, coreference clusters and entity linking to a KB.
+subtitle: Các thẻ BIO, các bộ gán thẻ CRF và HMM, Viterbi, các phân tích phụ thuộc, cụm đồng tham chiếu và liên kết thực thể đến một KB.
 hue: 160
 sources: phases/05-nlp-foundations-to-advanced/06-named-entity-recognition, phases/05-nlp-foundations-to-advanced/07-pos-tagging-parsing, phases/05-nlp-foundations-to-advanced/24-coreference-resolution, phases/05-nlp-foundations-to-advanced/25-entity-linking
 source_hash: 7dc1ba47e8b7fdac
@@ -30,41 +30,41 @@ edge | dis | kb | top-1
 type: concepts
 from: phases/05-nlp-foundations-to-advanced/06-named-entity-recognition/docs/en.md, phases/05-nlp-foundations-to-advanced/07-pos-tagging-parsing/docs/en.md, phases/05-nlp-foundations-to-advanced/24-coreference-resolution/docs/en.md, phases/05-nlp-foundations-to-advanced/25-entity-linking/docs/en.md
 
-- **BIO**: `B-X` begins, `I-X` continues, `O` is outside. `New B-GPE`, `York I-GPE`.
-- **BILOU**: adds `L-X` (last) and `U-X` (unit) for cleaner boundaries.
-- **HMM**: $P = \prod_i P(t_i \mid t_{i-1}) \, P(w_i \mid t_i)$. Transition times emission.
-- **CRF**: discriminative. Mixes word shape, case and neighbor features. Enforces valid tag sequences.
-- **Viterbi**: dynamic programming for the best tag sequence over the tag lattice.
-- **Dependency parse**: each word has one head and a relation label.
-- **Mention types**: named entity, nominal, pronominal, appositive.
-- **Prior + context**: `P(entity | mention) × context-similarity(entity, text)`.
+- **BIO**: `B-X` bắt đầu, `I-X` tiếp tục, `O` ở ngoài. `New B-GPE`, `York I-GPE`.
+- **BILOU**: thêm `L-X` (cuối) và `U-X` (đơn vị) để có các ranh giới sạch hơn.
+- **HMM**: $P = \prod_i P(t_i \mid t_{i-1}) \, P(w_i \mid t_i)$. Chuyển tiếp nhân phát xạ.
+- **CRF**: phân biệt. Trộn các đặc trưng hình dạng từ, chữ hoa thường và lân cận. Áp đặt các chuỗi thẻ hợp lệ.
+- **Viterbi**: quy hoạch động cho chuỗi thẻ tốt nhất trên lưới thẻ.
+- **Phân tích phụ thuộc**: mỗi từ có một head và một nhãn quan hệ.
+- **Các kiểu mention**: thực thể có tên, danh từ, đại từ, đồng vị.
+- **Prior + ngữ cảnh**: `P(entity | mention) × context-similarity(entity, text)`.
 
 ## Rule-based pronoun resolver
 type: flow
 from: phases/05-nlp-foundations-to-advanced/24-coreference-resolution/docs/en.md, phases/05-nlp-foundations-to-advanced/24-coreference-resolution/code/main.py
 
-1. **extract_mentions**: capitalized spans, pronouns by lookup, definite "the X" phrases.
-2. **resolve**: for each pronoun, take the earlier named and nominal mentions.
-3. **agreement_score**: +1 for number match. Gender clash costs 2.
-4. **recency_score**: closer candidates score higher.
-5. **resolve**: link the candidate with the highest sum.
-6. **clusters**: union-find over the links gives one cluster per entity.
+1. **extract_mentions**: các đoạn viết hoa, đại từ bằng tra cứu, các cụm xác định "the X".
+2. **resolve**: với mỗi đại từ, lấy các mention có tên và danh từ trước đó.
+3. **agreement_score**: +1 cho khớp số. Xung đột giới tính tốn 2.
+4. **recency_score**: các ứng viên gần hơn đạt điểm cao hơn.
+5. **resolve**: liên kết ứng viên với tổng cao nhất.
+6. **clusters**: union-find trên các liên kết cho một cụm mỗi thực thể.
 
 ## Tasks in code
 type: task-table
 span: 2
 from: phases/05-nlp-foundations-to-advanced/06-named-entity-recognition/code/main.py, phases/05-nlp-foundations-to-advanced/07-pos-tagging-parsing/code/main.py, phases/05-nlp-foundations-to-advanced/25-entity-linking/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Spans to BIO labels | `spans_to_bio(tokens, spans)` |
-| BIO labels back to spans | `bio_to_spans(tokens, labels)` |
-| Capitalization shape | `word_shape(word)` |
-| Gazetteer baseline | `rule_based_ner(tokens)` |
-| Most-frequent-tag baseline | `predict_mft(tokens, word_best, default_tag)` |
-| Train the bigram HMM | `train_hmm(examples, alpha=0.01)` |
-| Decode tags | `viterbi(tokens, transitions, emissions, tags, vocab, alpha=0.01)` |
-| Link a mention | `disambiguate(mention, context, use_prior=True)` |
+| Các đoạn thành nhãn BIO | `spans_to_bio(tokens, spans)` |
+| Các nhãn BIO trở lại các đoạn | `bio_to_spans(tokens, labels)` |
+| Hình dạng viết hoa | `word_shape(word)` |
+| Baseline gazetteer | `rule_based_ner(tokens)` |
+| Baseline thẻ thường gặp nhất | `predict_mft(tokens, word_best, default_tag)` |
+| Huấn luyện HMM bigram | `train_hmm(examples, alpha=0.01)` |
+| Giải mã các thẻ | `viterbi(tokens, transitions, emissions, tags, vocab, alpha=0.01)` |
+| Liên kết một mention | `disambiguate(mention, context, use_prior=True)` |
 
 ## CRF and transformer NER
 type: annotated-code
@@ -105,59 +105,59 @@ for cluster in doc._.coref_clusters:
 type: defaults
 from: phases/05-nlp-foundations-to-advanced/07-pos-tagging-parsing/docs/en.md, phases/05-nlp-foundations-to-advanced/24-coreference-resolution/docs/en.md, phases/05-nlp-foundations-to-advanced/25-entity-linking/docs/en.md, phases/05-nlp-foundations-to-advanced/06-named-entity-recognition/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Most-frequent-tag on Brown | ~85% | The floor for any tagger |
-| Bigram HMM on Brown | ~93% | Gain comes from transitions |
-| CRF with features | ~97% | BiLSTM-CRF or transformer ~98%+ |
-| Annotator agreement, PTB | 97% | Past 98% is likely overfitting |
-| Tagsets | 36 | PTB has 36 tags. UD has 17 |
-| Coref SOTA, CoNLL-2012 | ~83 F1 | Mean of MUC, B³, CEAF |
-| Candidates per mention | 10-30 | From the alias index |
-| Classical NER latency | 50ms | Under it, classical NER wins |
+| Thẻ thường gặp nhất trên Brown | ~85% | Sàn cho bất kỳ bộ gán thẻ nào |
+| HMM bigram trên Brown | ~93% | Mức tăng đến từ các chuyển tiếp |
+| CRF với các đặc trưng | ~97% | BiLSTM-CRF hoặc transformer ~98%+ |
+| Đồng thuận người chú thích, PTB | 97% | Qua 98% có khả năng là overfitting |
+| Các bộ thẻ | 36 | PTB có 36 thẻ. UD có 17 |
+| Coref SOTA, CoNLL-2012 | ~83 F1 | Trung bình của MUC, B³, CEAF |
+| Các ứng viên mỗi mention | 10-30 | Từ chỉ mục alias |
+| Độ trễ NER cổ điển | 50ms | Dưới nó, NER cổ điển thắng |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/05-nlp-foundations-to-advanced/06-named-entity-recognition/docs/en.md, phases/05-nlp-foundations-to-advanced/24-coreference-resolution/docs/en.md, phases/05-nlp-foundations-to-advanced/25-entity-linking/docs/en.md, phases/05-nlp-foundations-to-advanced/07-pos-tagging-parsing/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| CoNLL model fails on contracts | Domain shift | Fine-tune on your domain |
-| ORG and FACILITY overlap | BIO cannot nest spans | Span-based or multi-pass NER |
-| Long entity split in two | Token-level labels | `aggregation_strategy` or post-process |
-| F1 looks too high | Token-level F1 | Entity-level F1 with `seqeval` |
-| Every mention its own cluster | Singleton explosion | Check MUC, B³ and CEAF together |
-| Coref drops on long docs | ~15 F1 loss over 2,000 tokens | Sliding window plus merge |
-| Wrong famous entity picked | Popularity bias | Domain fine-tune, check NIL |
-| EL recall drops | NER cut the span short | Fix mention boundaries upstream |
+| Mô hình CoNLL thất bại trên các hợp đồng | Dịch chuyển miền | Fine-tune trên miền của bạn |
+| ORG và FACILITY chồng lấp | BIO không thể lồng các đoạn | NER dựa trên đoạn hoặc nhiều lượt |
+| Thực thể dài bị tách thành hai | Các nhãn cấp token | `aggregation_strategy` hoặc hậu xử lý |
+| F1 trông quá cao | F1 cấp token | F1 cấp thực thể với `seqeval` |
+| Mọi mention có cụm riêng | Bùng nổ singleton | Kiểm tra MUC, B³ và CEAF cùng nhau |
+| Coref giảm trên các tài liệu dài | Mất ~15 F1 trên 2,000 token | Cửa sổ trượt cộng gộp |
+| Chọn sai thực thể nổi tiếng | Độ chệch độ phổ biến | Fine-tune miền, kiểm tra NIL |
+| Recall EL giảm | NER cắt đoạn ngắn | Sửa các ranh giới mention ở thượng nguồn |
 
 ## Use X when
 type: qa
 from: phases/05-nlp-foundations-to-advanced/06-named-entity-recognition/docs/en.md, phases/05-nlp-foundations-to-advanced/07-pos-tagging-parsing/docs/en.md, phases/05-nlp-foundations-to-advanced/24-coreference-resolution/docs/en.md, phases/05-nlp-foundations-to-advanced/25-entity-linking/docs/en.md
 
-- **Classical NER or an LLM?** Classical under 50ms, at 98%+ F1, or on-prem. Else start with an LLM zero-shot baseline.
-- **PTB or UD?** PTB for English-only legacy pipelines. UD for multilingual work.
-- **Which parser?** spaCy for most production, stanza for multilingual, trankit for top UD accuracy.
-- **Which EL method?** BLINK or REL for English Wikipedia. Exact-match prior for the lowest latency.
-- **LLM coref?** Easy cases only. It over-merges and drops mentions in long docs.
+- **NER cổ điển hay một LLM?** Cổ điển dưới 50ms, tại 98%+ F1, hoặc tại chỗ. Nếu không bắt đầu với một baseline LLM zero-shot.
+- **PTB hay UD?** PTB cho các pipeline cũ chỉ tiếng Anh. UD cho công việc đa ngôn ngữ.
+- **Bộ phân tích nào?** spaCy cho hầu hết production, stanza cho đa ngôn ngữ, trankit cho độ chính xác UD hàng đầu.
+- **Phương pháp EL nào?** BLINK hoặc REL cho Wikipedia tiếng Anh. Prior khớp chính xác cho độ trễ thấp nhất.
+- **Coref LLM?** Chỉ các trường hợp dễ. Nó gộp quá mức và bỏ các mention trong các tài liệu dài.
 
 ## Abbreviations
 type: glossary
 from: phases/05-nlp-foundations-to-advanced/06-named-entity-recognition/docs/en.md, phases/05-nlp-foundations-to-advanced/07-pos-tagging-parsing/docs/en.md, phases/05-nlp-foundations-to-advanced/24-coreference-resolution/docs/en.md, phases/05-nlp-foundations-to-advanced/25-entity-linking/docs/en.md
 
-- **NER**: named entity recognition. Label token spans with types.
-- **CRF**: Conditional Random Field. Models label transitions.
-- **PTB / UD**: Penn Treebank and Universal Dependencies tagsets.
-- **EL**: entity linking. Map a mention to one KB entry.
-- **NIL**: no KB entry matches the mention.
-- **CoNLL F1**: mean of MUC, B³ and CEAF-φ4 F1.
-- **Cataphora**: the pronoun comes before its referent.
+- **NER**: nhận dạng thực thể có tên. Gán nhãn các đoạn token bằng các kiểu.
+- **CRF**: Conditional Random Field. Mô hình hóa các chuyển tiếp nhãn.
+- **PTB / UD**: các bộ thẻ Penn Treebank và Universal Dependencies.
+- **EL**: liên kết thực thể. Ánh xạ một mention đến một mục KB.
+- **NIL**: không có mục KB khớp mention.
+- **CoNLL F1**: trung bình của MUC, B³ và CEAF-φ4 F1.
+- **Cataphora**: đại từ đến trước đối tượng quy chiếu của nó.
 
 ## Tips
 type: tips
 from: phases/05-nlp-foundations-to-advanced/25-entity-linking/docs/en.md, phases/05-nlp-foundations-to-advanced/24-coreference-resolution/docs/en.md, phases/05-nlp-foundations-to-advanced/07-pos-tagging-parsing/docs/en.md
 
-- Report mention recall and disambiguation accuracy. 99% on 80% recall is an 80% pipeline.
-- Merge coref clusters into NER entities. Emit one KB id per entity, not per mention.
-- Constrain LLM entity linking to valid KB ids.
-- Test noun-verb ambiguity (`saw`, `book`, `can`) on 20 sampled outputs.
+- Báo cáo recall mention và độ chính xác phân giải nhập nhằng. 99% trên recall 80% là một pipeline 80%.
+- Gộp các cụm coref vào các thực thể NER. Xuất một id KB mỗi thực thể, không phải mỗi mention.
+- Ràng buộc liên kết thực thể LLM đến các id KB hợp lệ.
+- Kiểm thử nhập nhằng danh từ-động từ (`saw`, `book`, `can`) trên 20 đầu ra được lấy mẫu.

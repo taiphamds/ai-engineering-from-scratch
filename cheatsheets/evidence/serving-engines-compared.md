@@ -3,52 +3,52 @@
 Abbreviations: P17 = phases/17-infrastructure-and-production. L04 = P17/04-vllm-serving-internals, L06 = P17/06-sglang-radixattention, L07 = P17/07-tensorrt-llm-blackwell, L18 = P17/18-vllm-production-stack-lmcache, L28 = P17/28-self-hosted-serving-selection. d = docs/en.md, c = code/main.py.
 
 ## Engines side by side (comparison)
-- Core idea vLLM three defaults: L04/d:3. SGLang RadixAttention, cache-aware scheduler: L06/d:3, 113-115. TRT-LLM NVFP4 weights, FP8 KV, MTP: L07/d:3, 35-37. llama.cpp fastest on CPU, widest support: L28/d:3, 29
-- Scheduling V1 scheduler: L04/d:45. FCFS as vLLM schedules: L06/d:3. Depth-first, branch-level LRU: L06/d:48-49. Disaggregated prefill/decode: L07/d:44. Full control over threading: L28/d:3
-- Hardware vLLM AMD ROCm: L28/d:39. SGLang also works on AMD: L28/d:39. TRT-LLM NVIDIA only: L28/d:123, L07/d:65. Apple Silicon Metal: L28/d:45
-- 2,200-2,400 tok/s: L04/d:65. ~16,200 vs ~12,500: L06/d:55. $0.012/M on GB200 NVL72: L07/d:51. Ollama 15-30% slower: L28/d:30
-- HF safetensors, GGUF: L28/d:77. Compiled per GPU SKU: L07/d:65
-- Weak spots: prefix-heavy default to SGLang: L06/d:87. Unique prompts back to vLLM level: L06/d:77-79. No AMD, no Intel, no ARM: L07/d:65. Prod stage is vLLM: L28/d:77
+- Ý tưởng cốt lõi vLLM ba mặc định: L04/d:3. SGLang RadixAttention, bộ lập lịch nhận biết cache: L06/d:3, 113-115. TRT-LLM các trọng số NVFP4, FP8 KV, MTP: L07/d:3, 35-37. llama.cpp nhanh nhất trên CPU, hỗ trợ rộng nhất: L28/d:3, 29
+- Lập lịch bộ lập lịch V1: L04/d:45. FCFS như vLLM lập lịch: L06/d:3. Theo chiều sâu, LRU cấp nhánh: L06/d:48-49. Prefill/decode tách rời: L07/d:44. Kiểm soát hoàn toàn threading: L28/d:3
+- Phần cứng vLLM AMD ROCm: L28/d:39. SGLang cũng hoạt động trên AMD: L28/d:39. TRT-LLM chỉ NVIDIA: L28/d:123, L07/d:65. Apple Silicon Metal: L28/d:45
+- 2,200-2,400 tok/s: L04/d:65. ~16,200 so với ~12,500: L06/d:55. $0.012/M trên GB200 NVL72: L07/d:51. Ollama chậm hơn 15-30%: L28/d:30
+- HF safetensors, GGUF: L28/d:77. Biên dịch theo từng SKU GPU: L07/d:65
+- Các điểm yếu: nặng tiền tố mặc định đến SGLang: L06/d:87. Các prompt duy nhất trở lại mức vLLM: L06/d:77-79. Không AMD, không Intel, không ARM: L07/d:65. Giai đoạn production là vLLM: L28/d:77
 
 ## Use each engine when (concepts)
-- vLLM general chat, 100+ users: L28/d:32, 59. AMD or mixed hardware: L28/d:39, L07/d:65
-- SGLang agents, RAG, long system prompts: L06/d:71-74, L28/d:61-63
-- TRT-LLM NVIDIA-only, cost-dominant on Blackwell: L07/d:65, 69
-- llama.cpp CPU, edge, Apple Silicon: L28/d:29, 37, 45
-- Ollama dev laptop, not shared production: L28/d:30, 81
-- TGI maintenance mode Dec 11, 2025, existing deployments: L28/d:71-73
-- Native CPU offload, one engine with HBM pressure: L18/d:51
-- LMCache, several engines share prefixes: L18/d:51. Preemption-heavy: L18/d:66
+- vLLM chat chung, 100+ người dùng: L28/d:32, 59. AMD hoặc phần cứng hỗn hợp: L28/d:39, L07/d:65
+- SGLang các agent, RAG, các system prompt dài: L06/d:71-74, L28/d:61-63
+- TRT-LLM chỉ NVIDIA, chi phối bởi chi phí trên Blackwell: L07/d:65, 69
+- llama.cpp CPU, biên, Apple Silicon: L28/d:29, 37, 45
+- Ollama laptop phát triển, không phải production dùng chung: L28/d:30, 81
+- TGI chế độ bảo trì ngày 11 tháng Mười Hai, 2025, các triển khai hiện có: L28/d:71-73
+- Offload CPU native, một engine với áp lực HBM: L18/d:51
+- LMCache, nhiều engine chia sẻ các tiền tố: L18/d:51. Nặng preemption: L18/d:66
 
 ## The vLLM scheduler loop (annotated-code)
-- loop lines: L04/d:74-91 (blank line and full-line comment at L04/d:83 left out)
-- 512 tokens, 1 token, one fused GPU call comments: L04/d:87, 89, 91
+- các dòng vòng lặp: L04/d:74-91 (dòng trống và chú thích toàn dòng tại L04/d:83 được bỏ đi)
+- 512 token, 1 token, các chú thích một lần gọi GPU hợp nhất: L04/d:87, 89, 91
 
 ## One request in the radix tree (flow)
-1. system prompt plus doc A plus Question: Carol: L06/d:42
-2. 124 blocks reused: L06/d:42
-3. 31 blocks reused: L06/d:42
-4. 4 blocks for Question: Carol: L06/d:42
-5. 160 blocks, ~40x savings: L06/d:42
-6. evict whole branches from shortest-used leaves: L06/d:49
+1. system prompt cộng doc A cộng Question: Carol: L06/d:42
+2. 124 khối được dùng lại: L06/d:42
+3. 31 khối được dùng lại: L06/d:42
+4. 4 khối cho Question: Carol: L06/d:42
+5. 160 khối, tiết kiệm ~40x: L06/d:42
+6. loại bỏ toàn bộ các nhánh từ các lá được sử dụng ngắn nhất: L06/d:49
 
 ## Production stack (architecture, 7 nodes, 6 edges)
-- Client node, requests into the stack (closest line, request path): L18/d:3
-- Router cache-aware, KV events: L18/d:31
-- Engines one per GPU or TP/PP group: L18/d:32
-- Connector API v0.9.0+, async 0.11.0: L18/d:41, 43
-- LMCache server, CPU DRAM, shared: L18/d:49
-- Ceph/S3 tier, disk below DRAM: L18/d:49, 116
-- Observability Prometheus, Grafana, OTel: L18/d:34
+- Nút client, các yêu cầu vào stack (dòng gần nhất, đường yêu cầu): L18/d:3
+- Router nhận biết cache, các sự kiện KV: L18/d:31
+- Các engine một mỗi GPU hoặc nhóm TP/PP: L18/d:32
+- Connector API v0.9.0+, bất đồng bộ 0.11.0: L18/d:41, 43
+- Máy chủ LMCache, CPU DRAM, dùng chung: L18/d:49
+- Tầng Ceph/S3, đĩa bên dưới DRAM: L18/d:49, 116
+- Khả năng quan sát Prometheus, Grafana, OTel: L18/d:34
 
 ## Precision and stack economics in main.py (comparison)
-- HBM per GB row (80, 80, 192, 192): L07/c:22, 32-36
-- HBM bandwidth TB/s row (3.35, 3.35, 8.00, 8.00): L07/c:23, 32-36
-- Weight bits row (16, 8, 4, 4): L07/c:24, 32-36
-- KV cache bits row (16, 8, 8, 8): L07/c:25, 32-36
-- MTP factor row (1.0, 1.0, 1.8, 1.8): L07/c:26, 32-36
-- Disaggregation factor row (1.0, 1.0, 1.6, 2.5): L07/c:27, 32-36
-- Price per GPU hour row (2.50, 2.50, 4.80, 6.20): L07/c:28, 32-36
+- Hàng HBM mỗi GB (80, 80, 192, 192): L07/c:22, 32-36
+- Hàng băng thông HBM TB/s (3.35, 3.35, 8.00, 8.00): L07/c:23, 32-36
+- Hàng bit trọng số (16, 8, 4, 4): L07/c:24, 32-36
+- Hàng bit KV cache (16, 8, 8, 8): L07/c:25, 32-36
+- Hàng hệ số MTP (1.0, 1.0, 1.8, 1.8): L07/c:26, 32-36
+- Hàng hệ số tách rời (1.0, 1.0, 1.6, 2.5): L07/c:27, 32-36
+- Hàng giá mỗi giờ GPU (2.50, 2.50, 4.80, 6.20): L07/c:28, 32-36
 
 ## Run the simulators (task-table)
 - simulate_static(reqs, batch=16): L04/c:98
@@ -61,22 +61,22 @@ Abbreviations: P17 = phases/17-infrastructure-and-production. L04 = P17/04-vllm-
 - pick_engine(hardware, scale, workload): L28/c:9
 
 ## Troubleshooting (troubleshooting)
-- long prompt freezes decode, chunked prefill, P99 ITL ~50 to ~15 ms: L04/d:49-51, 69
-- 7% to 74% by moving dynamic content: L06/d:65-67, L06/c:170
-- 6.4x needs consistent template order: L06/d:63
-- HBM 100% with preemptions, re-prefill: L18/d:19. Native offload or LMCache: L18/d:47-51
-- ~3-5% overhead at low footprint, do not enable: L18/d:57, 70, 83
-- FP4 weights degrade reasoning, FP8 weights plus FP4 activations: L07/d:59
-- KV to FP4 collapses attention, KV in FP8: L07/d:29, 37
-- compatibility matrix per version: L04/d:61
+- prompt dài đóng băng decode, chunked prefill, P99 ITL ~50 xuống ~15 ms: L04/d:49-51, 69
+- 7% đến 74% bằng cách di chuyển nội dung động: L06/d:65-67, L06/c:170
+- 6.4x cần thứ tự template nhất quán: L06/d:63
+- HBM 100% với các preemption, prefill lại: L18/d:19. Offload native hoặc LMCache: L18/d:47-51
+- chi phí phụ trội ~3-5% tại dung lượng thấp, không bật: L18/d:57, 70, 83
+- Các trọng số FP4 làm suy giảm suy luận, các trọng số FP8 cộng các activation FP4: L07/d:59
+- KV sang FP4 làm sụp đổ attention, KV trong FP8: L07/d:29, 37
+- ma trận tương thích mỗi phiên bản: L04/d:61
 
 ## Q&A (qa)
-- FCFS evicts the long branch: L06/d:25, 51
-- chunked prefill protects TTFT tail: L04/d:14, 47
-- 7x from bandwidth, NVFP4, MTP, disaggregation: L07/c:93-97
-- under 1K tokens transfer > re-prefill: L18/d:71
-- no flag, only allocator: L04/d:33
-- vLLM --enable-prefix-caching, SGLang radix-first: L06/d:87
+- FCFS loại bỏ nhánh dài: L06/d:25, 51
+- chunked prefill bảo vệ đuôi TTFT: L04/d:14, 47
+- 7x từ băng thông, NVFP4, MTP, tách rời: L07/c:93-97
+- dưới 1K token truyền > prefill lại: L18/d:71
+- không có cờ, bộ cấp phát duy nhất: L04/d:33
+- vLLM --enable-prefix-caching, SGLang lấy radix làm đầu: L06/d:87
 
 ## Glossary (glossary)
 - ITL: L04/d:132

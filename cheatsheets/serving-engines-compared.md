@@ -2,7 +2,7 @@
 id: serving-engines-compared
 title: Serving Engines Compared
 code: SN
-subtitle: vLLM, SGLang, TRT-LLM and llama.cpp side by side. Schedulers, KV reuse, precision, offload and the pick.
+subtitle: vLLM, SGLang, TRT-LLM và llama.cpp cạnh nhau. Các bộ lập lịch, tái sử dụng KV, độ chính xác, offload và lựa chọn.
 hue: 262
 sources: phases/17-infrastructure-and-production/04-vllm-serving-internals, phases/17-infrastructure-and-production/06-sglang-radixattention, phases/17-infrastructure-and-production/07-tensorrt-llm-blackwell, phases/17-infrastructure-and-production/18-vllm-production-stack-lmcache, phases/17-infrastructure-and-production/28-self-hosted-serving-selection
 source_hash: b662bf5b651f8306
@@ -13,27 +13,27 @@ type: comparison
 span: 2
 from: phases/17-infrastructure-and-production/04-vllm-serving-internals, phases/17-infrastructure-and-production/06-sglang-radixattention, phases/17-infrastructure-and-production/07-tensorrt-llm-blackwell, phases/17-infrastructure-and-production/28-self-hosted-serving-selection
 
-| Factor | vLLM | SGLang | TRT-LLM | llama.cpp |
+| Yếu tố | vLLM | SGLang | TRT-LLM | llama.cpp |
 |---|---|---|---|---|
-| Core idea | PagedAttention, continuous batching, chunked prefill | RadixAttention, cache-aware scheduler | NVFP4 weights, FP8 KV, MTP | Fastest on CPU, widest model support |
-| Scheduling | V1 scheduler, FCFS | Depth-first dispatch, branch-level LRU | Disaggregated prefill/decode | Full control over threading |
-| Hardware | NVIDIA, AMD ROCm | NVIDIA, AMD | NVIDIA only, Blackwell | CPU, Apple Silicon Metal |
-| Headline number | 2,200-2,400 tok/s, 70B FP8, H100 | ~16,200 vs ~12,500 tok/s on 8B | $0.012/M tokens on GB200 NVL72 | Ollama is 15-30% slower |
-| Weight format | HF safetensors | HF safetensors | Compiled per GPU SKU | GGUF |
-| Weak spot | Prefix-heavy traffic | Unique prompts, back to vLLM level | No AMD, no Intel, no ARM | Not the prod stage of the pipeline |
+| Ý tưởng cốt lõi | PagedAttention, continuous batching, chunked prefill | RadixAttention, bộ lập lịch nhận biết cache | Các trọng số NVFP4, FP8 KV, MTP | Nhanh nhất trên CPU, hỗ trợ mô hình rộng nhất |
+| Lập lịch | Bộ lập lịch V1, FCFS | Điều phối theo chiều sâu, LRU cấp nhánh | Prefill/decode tách rời | Kiểm soát hoàn toàn threading |
+| Phần cứng | NVIDIA, AMD ROCm | NVIDIA, AMD | Chỉ NVIDIA, Blackwell | CPU, Apple Silicon Metal |
+| Con số nổi bật | 2,200-2,400 tok/s, 70B FP8, H100 | ~16,200 so với ~12,500 tok/s trên 8B | $0.012/M token trên GB200 NVL72 | Ollama chậm hơn 15-30% |
+| Định dạng trọng số | HF safetensors | HF safetensors | Biên dịch theo từng SKU GPU | GGUF |
+| Điểm yếu | Lưu lượng nặng tiền tố | Các prompt duy nhất, trở lại mức vLLM | Không AMD, không Intel, không ARM | Không phải giai đoạn production của pipeline |
 
 ## Use each engine when
 type: concepts
 from: phases/17-infrastructure-and-production/28-self-hosted-serving-selection, phases/17-infrastructure-and-production/06-sglang-radixattention, phases/17-infrastructure-and-production/07-tensorrt-llm-blackwell, phases/17-infrastructure-and-production/18-vllm-production-stack-lmcache
 
-- **vLLM**: general chat, 100+ users, AMD GPUs or mixed hardware.
-- **SGLang**: agents, RAG and chat that share long prefixes.
-- **TRT-LLM**: NVIDIA-only infra and cost-dominant work on Blackwell.
-- **llama.cpp**: CPU, edge or Apple Silicon.
-- **Ollama**: one user on a dev laptop. Not shared production.
-- **TGI**: existing deployments only. Maintenance mode since Dec 11, 2025.
-- **Native CPU offload**: one engine has HBM pressure.
-- **LMCache**: several engines share prefixes, or preemption is heavy.
+- **vLLM**: chat chung, 100+ người dùng, các GPU AMD hoặc phần cứng hỗn hợp.
+- **SGLang**: các agent, RAG và chat chia sẻ các tiền tố dài.
+- **TRT-LLM**: hạ tầng chỉ NVIDIA và công việc chi phối bởi chi phí trên Blackwell.
+- **llama.cpp**: CPU, biên hoặc Apple Silicon.
+- **Ollama**: một người dùng trên một laptop phát triển. Không phải production dùng chung.
+- **TGI**: chỉ các triển khai hiện có. Chế độ bảo trì từ ngày 11 tháng Mười Hai, 2025.
+- **Offload CPU native**: một engine có áp lực HBM.
+- **LMCache**: nhiều engine chia sẻ các tiền tố, hoặc preemption nặng.
 
 ## The vLLM scheduler loop
 type: annotated-code
@@ -61,12 +61,12 @@ while True:
 type: flow
 from: phases/17-infrastructure-and-production/06-sglang-radixattention/docs/en.md
 
-1. **Request**: system prompt plus "Context: <doc A>" plus "Question: Carol".
-2. **Scheduler**: walks the tree. The system prefix matches, 124 blocks reused.
-3. **Scheduler**: the doc A branch matches, 31 blocks reused.
-4. **Allocator**: gives fresh blocks only to "Question: Carol", 4 blocks.
-5. **Result**: prefill of 4 blocks, not 160. About 40x less prefill.
-6. **Eviction**: removes whole branches from the shortest-used leaves.
+1. **Yêu cầu**: system prompt cộng "Context: <doc A>" cộng "Question: Carol".
+2. **Bộ lập lịch**: đi trên cây. Tiền tố system khớp, 124 khối được dùng lại.
+3. **Bộ lập lịch**: nhánh doc A khớp, 31 khối được dùng lại.
+4. **Bộ cấp phát**: chỉ cấp các khối mới cho "Question: Carol", 4 khối.
+5. **Kết quả**: prefill 4 khối, không phải 160. Prefill ít hơn khoảng 40x.
+6. **Loại bỏ**: loại bỏ toàn bộ các nhánh từ các lá được sử dụng ngắn nhất.
 
 ## Production stack
 type: architecture
@@ -93,66 +93,66 @@ type: comparison
 span: 2
 from: phases/17-infrastructure-and-production/07-tensorrt-llm-blackwell
 
-| Factor | H100 + BF16 + vLLM | H100 + FP8 + vLLM | B200 + NVFP4 + FP8 + TRT-LLM | GB200 NVL72 + TRT-LLM + Dyn |
+| Yếu tố | H100 + BF16 + vLLM | H100 + FP8 + vLLM | B200 + NVFP4 + FP8 + TRT-LLM | GB200 NVL72 + TRT-LLM + Dyn |
 |---|---|---|---|---|
-| HBM per GPU, GB | 80 | 80 | 192 | 192 |
-| HBM bandwidth, TB/s | 3.35 | 3.35 | 8.00 | 8.00 |
-| Weight bits | 16 | 8 | 4 | 4 |
-| KV cache bits | 16 | 8 | 8 | 8 |
-| MTP factor | 1.0 | 1.0 | 1.8 | 1.8 |
-| Disaggregation factor | 1.0 | 1.0 | 1.6 | 2.5 |
-| Price per GPU hour | 2.50 | 2.50 | 4.80 | 6.20 |
+| HBM mỗi GPU, GB | 80 | 80 | 192 | 192 |
+| Băng thông HBM, TB/s | 3.35 | 3.35 | 8.00 | 8.00 |
+| Bit trọng số | 16 | 8 | 4 | 4 |
+| Bit KV cache | 16 | 8 | 8 | 8 |
+| Hệ số MTP | 1.0 | 1.0 | 1.8 | 1.8 |
+| Hệ số tách rời | 1.0 | 1.0 | 1.6 | 2.5 |
+| Giá mỗi giờ GPU | 2.50 | 2.50 | 4.80 | 6.20 |
 
 ## Run the simulators
 type: task-table
 from: phases/17-infrastructure-and-production/04-vllm-serving-internals/code/main.py, phases/17-infrastructure-and-production/06-sglang-radixattention/code/main.py, phases/17-infrastructure-and-production/07-tensorrt-llm-blackwell/code/main.py, phases/17-infrastructure-and-production/18-vllm-production-stack-lmcache/code/main.py, phases/17-infrastructure-and-production/28-self-hosted-serving-selection/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Static batching | `simulate_static(reqs, batch=16)` |
-| Continuous plus chunked | `simulate_continuous(reqs, chunked=True)` |
-| Cache-aware radix order | `simulate(requests, "CACHE_AWARE")` |
-| Scrambled prefix order | `workload_scrambled(n=80, docs=4)` |
-| HBM footprint per stack | `hbm_footprint_gb(params_b, active_b, seq_len, stack)` |
-| Cost per million tokens | `cost_per_million_tokens(active_b, stack)` |
-| LMCache under HBM pressure | `simulate("LMCACHE", reqs)` |
-| Engine for your constraints | `pick_engine(hardware, scale, workload)` |
+| Batching tĩnh | `simulate_static(reqs, batch=16)` |
+| Liên tục cộng chia chunk | `simulate_continuous(reqs, chunked=True)` |
+| Thứ tự radix nhận biết cache | `simulate(requests, "CACHE_AWARE")` |
+| Thứ tự tiền tố bị xáo trộn | `workload_scrambled(n=80, docs=4)` |
+| Dung lượng HBM mỗi stack | `hbm_footprint_gb(params_b, active_b, seq_len, stack)` |
+| Chi phí mỗi triệu token | `cost_per_million_tokens(active_b, stack)` |
+| LMCache dưới áp lực HBM | `simulate("LMCACHE", reqs)` |
+| Engine cho các ràng buộc của bạn | `pick_engine(hardware, scale, workload)` |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/17-infrastructure-and-production/04-vllm-serving-internals, phases/17-infrastructure-and-production/06-sglang-radixattention, phases/17-infrastructure-and-production/07-tensorrt-llm-blackwell, phases/17-infrastructure-and-production/18-vllm-production-stack-lmcache
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Decode stalls during a long prompt | Prefill freezes decode | Chunked prefill. P99 ITL ~50 ms to ~15 ms |
-| Hit rate 7% on shared prompts | Dynamic content in the prefix | Immutable parts first. 7% to 74% |
-| 6.4x gain gone | Template order changes per request | Fix one component order |
-| HBM 100%, same prompt prefilled again | Preemption evicts KV | Native CPU offload or LMCache |
-| 3-5% slower with LMCache | Small HBM pressure | Turn LMCache off |
-| Accuracy drops after NVFP4 | FP4 weights on reasoning tasks | FP8 weights plus FP4 activations |
-| Attention collapses at FP4 KV | KV needs dynamic range | Keep KV cache in FP8 |
-| Features break together | Combination not in the matrix | Check the matrix for your version |
+| Decode đình trệ trong một prompt dài | Prefill đóng băng decode | Chunked prefill. ITL P99 ~50 ms xuống ~15 ms |
+| Tỷ lệ hit 7% trên các prompt dùng chung | Nội dung động trong tiền tố | Các phần bất biến trước. 7% đến 74% |
+| Mức tăng 6.4x biến mất | Thứ tự template thay đổi mỗi yêu cầu | Cố định một thứ tự thành phần |
+| HBM 100%, cùng prompt được prefill lại | Preemption loại bỏ KV | Offload CPU native hoặc LMCache |
+| Chậm hơn 3-5% với LMCache | Áp lực HBM nhỏ | Tắt LMCache |
+| Độ chính xác giảm sau NVFP4 | Các trọng số FP4 trên các tác vụ suy luận | Các trọng số FP8 cộng các activation FP4 |
+| Attention sụp đổ tại FP4 KV | KV cần dải động | Giữ KV cache trong FP8 |
+| Các tính năng hỏng cùng nhau | Tổ hợp không trong ma trận | Kiểm tra ma trận cho phiên bản của bạn |
 
 ## Q&A
 type: qa
 from: phases/17-infrastructure-and-production/04-vllm-serving-internals, phases/17-infrastructure-and-production/06-sglang-radixattention, phases/17-infrastructure-and-production/07-tensorrt-llm-blackwell, phases/17-infrastructure-and-production/18-vllm-production-stack-lmcache
 
-- **Why is FCFS wrong for prefix traffic?** It evicts the hot branch to admit a short-prefix request.
-- **What does chunked prefill protect?** The TTFT tail and ITL, not mean throughput.
-- **Where does the 7x TRT-LLM gap come from?** HBM bandwidth, NVFP4 weights, MTP and disaggregation.
-- **LMCache for prompts under 1K tokens?** No. Transfer time is more than re-prefill.
-- **Do you enable PagedAttention?** No flag. It is the only allocator vLLM ships.
-- **Does vLLM reuse prefixes?** Yes, with `--enable-prefix-caching`. SGLang is radix-first.
+- **Tại sao FCFS không phù hợp cho lưu lượng tiền tố?** Nó loại bỏ nhánh nóng để nhận một yêu cầu tiền tố ngắn.
+- **Chunked prefill bảo vệ gì?** Đuôi TTFT và ITL, không phải thông lượng trung bình.
+- **Chênh lệch TRT-LLM 7x đến từ đâu?** Băng thông HBM, các trọng số NVFP4, MTP và tách rời.
+- **LMCache cho các prompt dưới 1K token?** Không. Thời gian truyền nhiều hơn prefill lại.
+- **Bạn có bật PagedAttention không?** Không có cờ. Nó là bộ cấp phát duy nhất vLLM cung cấp.
+- **vLLM có dùng lại các tiền tố không?** Có, với `--enable-prefix-caching`. SGLang lấy radix làm đầu.
 
 ## Glossary
 type: glossary
 from: phases/17-infrastructure-and-production/04-vllm-serving-internals, phases/17-infrastructure-and-production/06-sglang-radixattention, phases/17-infrastructure-and-production/07-tensorrt-llm-blackwell, phases/17-infrastructure-and-production/18-vllm-production-stack-lmcache
 
-- **ITL**: inter-token latency. Time between two decode tokens.
-- **TTFT**: first token time. Prefill plus queue plus network.
-- **FCFS**: first-come first-served. Breaks prefix locality.
-- **NVFP4**: NVIDIA 4-bit microscaling format for weights and activations.
-- **MTP**: multi-token prediction. TRT-LLM integrated draft.
-- **MXFP8**: microscaling FP8 variant on Blackwell Tensor Cores.
-- **Connector API**: vLLM 0.9.0+ pluggable KV store interface.
-- **Preemption**: KV cache shuffle when HBM is full.
+- **ITL**: độ trễ giữa các token. Thời gian giữa hai token decode.
+- **TTFT**: thời gian token đầu tiên. Prefill cộng hàng đợi cộng mạng.
+- **FCFS**: đến trước phục vụ trước. Phá tính cục bộ tiền tố.
+- **NVFP4**: định dạng microscaling 4 bit NVIDIA cho các trọng số và activation.
+- **MTP**: dự đoán nhiều token. Bản nháp tích hợp TRT-LLM.
+- **MXFP8**: biến thể microscaling FP8 trên Blackwell Tensor Cores.
+- **Connector API**: giao diện kho KV có thể cắm vào của vLLM 0.9.0+.
+- **Preemption**: xáo trộn KV cache khi HBM đầy.
