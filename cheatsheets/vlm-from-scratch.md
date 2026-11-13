@@ -2,7 +2,7 @@
 id: vlm-from-scratch
 title: Build a VLM from Scratch
 code: BV
-subtitle: Patch embed, ViT encoder, MLP projector, cross-attention decoder, InfoNCE plus LM pretraining, R@K, EM and BLEU-4.
+subtitle: Patch embed, bộ mã hóa ViT, projector MLP, decoder cross-attention, tiền huấn luyện InfoNCE cộng LM, R@K, EM và BLEU-4.
 hue: 25
 sources: phases/19-capstone-projects/58-vision-encoder-patches, phases/19-capstone-projects/59-vit-transformer, phases/19-capstone-projects/60-projection-layer-modality-align, phases/19-capstone-projects/61-cross-attention-fusion, phases/19-capstone-projects/62-vision-language-pretraining, phases/19-capstone-projects/63-multimodal-eval
 source_hash: 70009b06f92fcb5f
@@ -34,15 +34,15 @@ type: command-table
 span: 2
 from: phases/19-capstone-projects/58-vision-encoder-patches/docs/en.md, phases/19-capstone-projects/59-vit-transformer/docs/en.md, phases/19-capstone-projects/60-projection-layer-modality-align/docs/en.md, phases/19-capstone-projects/61-cross-attention-fusion/docs/en.md, phases/19-capstone-projects/62-vision-language-pretraining/docs/en.md, phases/19-capstone-projects/63-multimodal-eval/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python3 code/main.py` (58) | Tokens of shape `(1, 197, 768)`. Unfold matches Conv2d |
-| `python3 code/main.py` (59) | Encodes to `(1, 197, 768)`. About 86M parameters |
-| `python3 code/main.py` (60) | 200 steps. Loss from about 1.07 to about 0.80 |
-| `python3 code/main.py` (61) | Logits `(2, 10, text_vocab)`, mask `(10, 10)`, cache check |
-| `python3 code/main.py` (62) | 50 steps. Contrastive near 2.77 to 2.4. LM 6.24 to 4.7 |
-| `python3 code/main.py` (63) | Metrics before and after 50 training steps |
-| `python3 -m unittest code/test_main.py` | Run the tests of one lesson |
+| `python3 code/main.py` (58) | Token có hình dạng `(1, 197, 768)`. Unfold khớp Conv2d |
+| `python3 code/main.py` (59) | Mã hóa thành `(1, 197, 768)`. Khoảng 86M tham số |
+| `python3 code/main.py` (60) | 200 bước. Loss từ khoảng 1.07 đến khoảng 0.80 |
+| `python3 code/main.py` (61) | Logit `(2, 10, text_vocab)`, mask `(10, 10)`, kiểm tra cache |
+| `python3 code/main.py` (62) | 50 bước. Tương phản gần 2.77 đến 2.4. LM 6.24 đến 4.7 |
+| `python3 code/main.py` (63) | Metric trước và sau 50 bước huấn luyện |
+| `python3 -m unittest code/test_main.py` | Chạy kiểm thử của một bài học |
 
 ## Build and encode
 type: annotated-code
@@ -82,89 +82,89 @@ total = contrast + cfg.lm_weight * lm
 type: comparison
 from: phases/19-capstone-projects/59-vit-transformer/docs/en.md, phases/19-capstone-projects/61-cross-attention-fusion/docs/en.md
 
-| Factor | ViT self-attention | Decoder self-attention | Cross-attention |
+| Yếu tố | Self-attention ViT | Self-attention decoder | Cross-attention |
 |---|---|---|---|
-| Query | Image tokens | Text tokens | Text tokens |
-| Keys and values | Image tokens | Text tokens | Image memory tokens |
-| Mask | No mask | Causal `(Nt, Nt)` | No mask |
-| Output shape | `(B, 197, 768)` | `(B, Nt, hidden)` | `(B, Nt, hidden)` |
-| Why | Encoder-only and bidirectional | No look-ahead in autoregression | Whole image visible |
-| Cache | Not used | Not used | Image K, V once per image |
+| Query | Token ảnh | Token văn bản | Token văn bản |
+| Key và value | Token ảnh | Token văn bản | Token bộ nhớ ảnh |
+| Mask | Không mask | Nhân quả `(Nt, Nt)` | Không mask |
+| Hình dạng đầu ra | `(B, 197, 768)` | `(B, Nt, hidden)` | `(B, Nt, hidden)` |
+| Tại sao | Chỉ có encoder và hai chiều | Không nhìn trước trong tự hồi quy | Toàn bộ ảnh được nhìn thấy |
+| Cache | Không được dùng | Không được dùng | K, V ảnh một lần mỗi ảnh |
 
 ## One pretraining step
 type: flow
 from: phases/19-capstone-projects/62-vision-language-pretraining/code/main.py, phases/19-capstone-projects/62-vision-language-pretraining/docs/en.md
 
-1. **Sampler**: picks 16 pairs without replacement from the 200-pair corpus.
-2. **Encoder**: returns memory tokens and the projected image embedding.
-3. **Text side**: mean-pools embedded caption ids to `text_emb`.
-4. **InfoNCE**: L2-normalizes both. Cross-entropy on rows and columns, then the mean.
-5. **Decoder**: reads `text_ids[:, :-1]` and predicts `text_ids[:, 1:]`.
-6. **LM loss**: cross-entropy that ignores padding id 0.
-7. **Adam**: steps on `contrast + lm_weight * lm`. Prints every 5 steps.
+1. **Bộ lấy mẫu**: chọn 16 cặp không hoàn lại từ corpus 200 cặp.
+2. **Bộ mã hóa**: trả về token bộ nhớ và embedding ảnh đã chiếu.
+3. **Phía văn bản**: mean-pool các id chú thích đã nhúng thành `text_emb`.
+4. **InfoNCE**: chuẩn hóa L2 cả hai. Cross-entropy trên hàng và cột, rồi lấy trung bình.
+5. **Decoder**: đọc `text_ids[:, :-1]` và dự đoán `text_ids[:, 1:]`.
+6. **Loss LM**: cross-entropy bỏ qua id padding 0.
+7. **Adam**: bước trên `contrast + lm_weight * lm`. In mỗi 5 bước.
 
 ## Shapes and numbers
 type: concepts
 from: phases/19-capstone-projects/58-vision-encoder-patches/docs/en.md, phases/19-capstone-projects/59-vit-transformer/docs/en.md, phases/19-capstone-projects/60-projection-layer-modality-align/docs/en.md, phases/19-capstone-projects/63-multimodal-eval/docs/en.md
 
-- **Patches**: 224 / 16 gives a 14x14 grid of 196 patches of 768 values.
-- **Attention cost**: 196 tokens give 38,416 scores per head per layer.
-- **Projection**: 590,592 parameters for ViT-Base/16. CLS adds 768.
-- **Head dim**: 768 / 12 heads gives 64.
-- **Per block**: about 7.1M. 12 blocks about 85M. Encoder about 86M.
-- **Projector**: about 1.3M for a `768 -> 1024 -> 512` head.
-- **Cosine loss**: 0 when aligned, 2 when opposite.
-- **Random R@K, N=50**: R@1 0.02, R@5 0.10, R@10 0.20.
+- **Patch**: 224 / 16 cho lưới 14x14 gồm 196 patch với 768 giá trị.
+- **Chi phí attention**: 196 token cho 38,416 điểm mỗi head mỗi lớp.
+- **Phép chiếu**: 590,592 tham số cho ViT-Base/16. CLS thêm 768.
+- **Chiều head**: 768 / 12 head cho 64.
+- **Mỗi block**: khoảng 7.1M. 12 block khoảng 85M. Bộ mã hóa khoảng 86M.
+- **Projector**: khoảng 1.3M cho head `768 -> 1024 -> 512`.
+- **Loss cosine**: 0 khi căn chỉnh, 2 khi đối nghịch.
+- **R@K ngẫu nhiên, N=50**: R@1 0.02, R@5 0.10, R@10 0.20.
 
 ## Evaluate the model
 type: task-table
 span: 2
 from: phases/19-capstone-projects/63-multimodal-eval/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Build the eval suite | `build_eval_suite(seed, n_samples, vocab_size, max_len)` |
-| Image and text recall | `i2t, t2i = recall_at_k(sim, k)` |
-| VQA accuracy | `vqa_exact_match(predictions, references)` |
-| Caption score | `bleu4(generated, references, smoothing=True)` |
-| All three metrics | `evaluate(model, suite)` |
-| Train between evals | `contrast, lm, _ = model(imgs, ids)` |
+| Tạo bộ đánh giá | `build_eval_suite(seed, n_samples, vocab_size, max_len)` |
+| Recall ảnh và văn bản | `i2t, t2i = recall_at_k(sim, k)` |
+| Độ chính xác VQA | `vqa_exact_match(predictions, references)` |
+| Điểm chú thích | `bleu4(generated, references, smoothing=True)` |
+| Cả ba metric | `evaluate(model, suite)` |
+| Huấn luyện giữa các lần đánh giá | `contrast, lm, _ = model(imgs, ids)` |
 
 ## Config defaults
 type: defaults
 from: phases/19-capstone-projects/58-vision-encoder-patches/code/main.py, phases/19-capstone-projects/59-vit-transformer/code/main.py, phases/19-capstone-projects/60-projection-layer-modality-align/code/main.py, phases/19-capstone-projects/61-cross-attention-fusion/code/main.py, phases/19-capstone-projects/62-vision-language-pretraining/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
 | `image_size`, `patch_size` | 224 | Patch 16, hidden 768 |
 | `depth`, `heads` | 12 | `mlp_ratio` 4.0, LayerNorm eps 1e-6 |
-| Align `steps` | 200 | 32 pairs, lr 3e-4 |
+| `steps` căn chỉnh | 200 | 32 cặp, lr 3e-4 |
 | `projection_hidden` | 1024 | `text_hidden` 512 |
-| Decoder `hidden` | 256 | 8 heads, depth 4, 197 vision tokens |
-| Pretrain `batch_size` | 16 | 50 steps, lr 5e-4 |
-| `lm_weight` | 1.0 | Weight of the LM loss |
-| `init_log_tau` | math.log(1.0 / 0.07) | Scale clamped to 1e-3 and 100.0 |
+| `hidden` decoder | 256 | 8 head, depth 4, 197 token thị giác |
+| `batch_size` tiền huấn luyện | 16 | 50 bước, lr 5e-4 |
+| `lm_weight` | 1.0 | Trọng số loss LM |
+| `init_log_tau` | math.log(1.0 / 0.07) | Scale được chặn ở 1e-3 và 100.0 |
 
 ## Errors and fixes
 type: troubleshooting
 from: phases/19-capstone-projects/58-vision-encoder-patches/code/main.py, phases/19-capstone-projects/59-vit-transformer/code/main.py, phases/19-capstone-projects/60-projection-layer-modality-align/code/main.py, phases/19-capstone-projects/61-cross-attention-fusion/code/main.py, phases/19-capstone-projects/62-vision-language-pretraining/code/main.py, phases/19-capstone-projects/63-multimodal-eval/code/main.py
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| `patch_size ... must divide image_size` | Grid is not whole | Pick a patch size that divides the image |
-| `spatial mismatch` from `PatchEmbed` | Input size differs from config | Resize to `image_size` |
-| `sinusoidal_2d dim must be divisible by 4` | Hidden size not a multiple of 4 | Use a hidden size divisible by 4 |
-| `hidden ... not divisible by heads` | Head dim is not whole | Pick heads that divide hidden |
-| `could not load lesson 58 main.py` | Lesson folders moved | Keep sibling lesson folders in place |
-| `causal mask shape ... does not match` | Mask is not `(Nt, Nt)` | Build it with `causal_mask(nt)` |
-| `batch_size ... cannot exceed corpus size` | Sampling without replacement | Lower batch size or add pairs |
-| `k ... not in [1, N]` | K is larger than the pool | Keep k at or below N |
+| `patch_size ... must divide image_size` | Lưới không nguyên | Chọn kích thước patch là ước của ảnh |
+| `spatial mismatch` từ `PatchEmbed` | Kích thước đầu vào khác cấu hình | Đổi kích thước về `image_size` |
+| `sinusoidal_2d dim must be divisible by 4` | Kích thước hidden không phải bội của 4 | Dùng kích thước hidden chia hết cho 4 |
+| `hidden ... not divisible by heads` | Chiều head không nguyên | Chọn heads là ước của hidden |
+| `could not load lesson 58 main.py` | Các thư mục bài học đã chuyển | Giữ các thư mục bài học ngang hàng tại chỗ |
+| `causal mask shape ... does not match` | Mask không phải `(Nt, Nt)` | Tạo nó bằng `causal_mask(nt)` |
+| `batch_size ... cannot exceed corpus size` | Lấy mẫu không hoàn lại | Giảm kích thước batch hoặc thêm cặp |
+| `k ... not in [1, N]` | K lớn hơn tập ứng viên | Giữ k bằng hoặc dưới N |
 
 ## Questions
 type: qa
 from: phases/19-capstone-projects/58-vision-encoder-patches/docs/en.md, phases/19-capstone-projects/59-vit-transformer/docs/en.md, phases/19-capstone-projects/60-projection-layer-modality-align/docs/en.md, phases/19-capstone-projects/61-cross-attention-fusion/docs/en.md, phases/19-capstone-projects/62-vision-language-pretraining/docs/en.md
 
-- **Why patches, not pixels?** 150,528 pixel tokens make attention unaffordable.
-- **Why freeze the encoder at alignment?** Only the 1.3M projector has to learn.
-- **Why late fusion?** Text stays clean. Image K, V run once per image.
-- **Why learn the temperature?** Too small is noisy. Too large flattens the softmax.
+- **Tại sao patch, không phải pixel?** 150,528 token pixel khiến attention quá tốn kém.
+- **Tại sao đóng băng bộ mã hóa lúc căn chỉnh?** Chỉ projector 1.3M phải học.
+- **Tại sao hợp nhất muộn?** Văn bản giữ sạch. K, V ảnh chạy một lần mỗi ảnh.
+- **Tại sao học temperature?** Quá nhỏ thì nhiễu. Quá lớn làm phẳng softmax.
