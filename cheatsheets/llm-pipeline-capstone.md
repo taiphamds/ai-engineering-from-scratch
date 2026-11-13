@@ -2,7 +2,7 @@
 id: llm-pipeline-capstone
 title: End-to-End LLM and Fine-Tuning Pipeline
 code: EE
-subtitle: Plan, run and gate a hashed stage DAG. Head swap, SFT loss mask and DPO loss from the capstones, with defaults.
+subtitle: Lập kế hoạch, chạy và kiểm soát một DAG giai đoạn được băm. Thay head, mask loss SFT và loss DPO từ các capstone, với các mặc định.
 hue: 215
 sources: phases/10-llms-from-scratch/13-building-complete-llm-pipeline, phases/19-capstone-projects/07-end-to-end-fine-tuning-pipeline, phases/19-capstone-projects/38-classifier-finetuning, phases/19-capstone-projects/39-instruction-tuning-sft, phases/19-capstone-projects/40-dpo-from-scratch
 source_hash: 2d1fd91ad69bc1db
@@ -12,14 +12,14 @@ source_hash: 2d1fd91ad69bc1db
 type: command-table
 from: phases/10-llms-from-scratch/13-building-complete-llm-pipeline/docs/en.md, phases/10-llms-from-scratch/13-building-complete-llm-pipeline/code/main.py, phases/19-capstone-projects/07-end-to-end-fine-tuning-pipeline/docs/en.md, phases/19-capstone-projects/07-end-to-end-fine-tuning-pipeline/code/main.py, phases/19-capstone-projects/38-classifier-finetuning/code/main.py, phases/19-capstone-projects/39-instruction-tuning-sft/code/main.py, phases/19-capstone-projects/40-dpo-from-scratch/code/main.py
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python code/main.py plan` | Validates the manifest, prints DAG and gates |
-| `python code/main.py run` | Runs stages, prints the manifest JSON |
-| `python code/main.py gate` | Applies eval gates. Prints `SHIP` or `HOLD` |
-| `python code/main.py` | Demo: plan, run, a passing and a failing gate |
-| `./pipeline.sh config/llama3.3-8b-domainX.yaml` | Capstone 07: data to model card |
-| `run_demo()` | Capstones 38 to 40. Exits zero on success |
+| `python code/main.py plan` | Xác thực manifest, in DAG và các cổng |
+| `python code/main.py run` | Chạy các giai đoạn, in JSON manifest |
+| `python code/main.py gate` | Áp dụng các cổng đánh giá. In `SHIP` hoặc `HOLD` |
+| `python code/main.py` | Minh họa: lập kế hoạch, chạy, một cổng đạt và một cổng thất bại |
+| `./pipeline.sh config/llama3.3-8b-domainX.yaml` | Capstone 07: dữ liệu đến model card |
+| `run_demo()` | Các capstone 38 đến 40. Thoát với mã không khi thành công |
 
 ## Twelve-stage DAG
 type: architecture
@@ -56,12 +56,12 @@ edge | srv | gate |
 type: flow
 from: phases/10-llms-from-scratch/13-building-complete-llm-pipeline/docs/en.md, phases/10-llms-from-scratch/13-building-complete-llm-pipeline/code/main.py
 
-1. **Orchestrator**: resolves the DAG from the manifest.
-2. **Orchestrator**: skips a stage if its output already exists at the correct hash.
-3. **Stage**: runs. The orchestrator measures wall clock and cost.
-4. **Orchestrator**: checks the output hash against the next stage input hash.
-5. **CostTracker**: halts with `halted_over_budget` when total cost passes the budget.
-6. **On failure**: writes a partial manifest and exits nonzero.
+1. **Bộ điều phối**: phân giải DAG từ manifest.
+2. **Bộ điều phối**: bỏ qua một giai đoạn nếu đầu ra của nó đã tồn tại ở hàm băm đúng.
+3. **Giai đoạn**: chạy. Bộ điều phối đo thời gian thực và chi phí.
+4. **Bộ điều phối**: kiểm tra hàm băm đầu ra so với hàm băm đầu vào giai đoạn tiếp theo.
+5. **CostTracker**: dừng với `halted_over_budget` khi tổng chi phí vượt ngân sách.
+6. **Khi thất bại**: ghi một manifest từng phần và thoát với mã khác không.
 
 ## Manifest and gates
 type: annotated-code
@@ -88,7 +88,7 @@ gates:
 type: defaults
 from: phases/10-llms-from-scratch/13-building-complete-llm-pipeline/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
 | `mmlu` | 65.0 | op `>=` |
 | `humaneval` | 40.0 | op `>=` |
@@ -96,37 +96,37 @@ from: phases/10-llms-from-scratch/13-building-complete-llm-pipeline/code/main.py
 | `safety_refusal_rate` | 0.05 | op `<=` |
 | `kl_from_reference` | 25.0 | op `<=` |
 | `cost_total_usd` | 50000.0 | op `<=` |
-| `budget_usd` | 50000.0 | Run halts above it |
-| `seed` | 42 | In `Manifest` |
+| `budget_usd` | 50000.0 | Lượt chạy dừng trên mức đó |
+| `seed` | 42 | Trong `Manifest` |
 
 ## The three capstones side by side
 type: comparison
 span: 2
 from: phases/19-capstone-projects/38-classifier-finetuning, phases/19-capstone-projects/39-instruction-tuning-sft, phases/19-capstone-projects/40-dpo-from-scratch
 
-| Factor | 38 Classifier head swap | 39 Instruction SFT | 40 DPO |
+| Yếu tố | 38 Thay head phân loại | 39 SFT chỉ dẫn | 40 DPO |
 |---|---|---|---|
-| Builds | Body + mean pool + 2-class head | `TinyGPT` trained on response tokens | Policy against a frozen reference |
-| Data | 800 SMS, 640 train, 160 test | 200 pairs, 160 train, 40 test | 12 (prompt, chosen, rejected) triples |
-| Model | hidden 64, 4 heads, 2 blocks, max 32 | hidden 96, 2 blocks | hidden 64, 2 blocks |
-| Train | 20 epochs head-only, 20 full | 20 epochs, lr 5e-4 | 30 epochs, beta 0.2, lr 1e-3 |
-| Metric | Precision, recall, F1, confusion | Exact-match per category | Chosen minus rejected margin |
-| Check | Head-only and full both report | Exact-match rises over epochs | Loss falls, margin grows |
+| Xây dựng | Phần thân + mean pool + head 2 lớp | `TinyGPT` được huấn luyện trên các token phản hồi | Chính sách so với một tham chiếu được đóng băng |
+| Dữ liệu | 800 SMS, 640 huấn luyện, 160 kiểm thử | 200 cặp, 160 huấn luyện, 40 kiểm thử | 12 bộ ba (prompt, chosen, rejected) |
+| Mô hình | tầng ẩn 64, 4 head, 2 block, tối đa 32 | tầng ẩn 96, 2 block | tầng ẩn 64, 2 block |
+| Huấn luyện | 20 epoch chỉ head, 20 đầy đủ | 20 epoch, lr 5e-4 | 30 epoch, beta 0.2, lr 1e-3 |
+| Thước đo | Precision, recall, F1, nhầm lẫn | Khớp chính xác theo danh mục | Biên chosen trừ rejected |
+| Kiểm tra | Chỉ head và đầy đủ đều báo cáo | Khớp chính xác tăng qua các epoch | Loss giảm, biên tăng |
 
 ## Key calls in the capstones
 type: task-table
 span: 2
 from: phases/19-capstone-projects/38-classifier-finetuning/code/main.py, phases/19-capstone-projects/39-instruction-tuning-sft/code/main.py, phases/19-capstone-projects/40-dpo-from-scratch/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Freeze the body for head-only training | `freeze_body(model)` |
-| Pool hidden states with the mask | `mean_pool(h, mask)` |
-| Pad a batch and mask labels with -100 | `sft_collate(batch)` |
-| Causal loss on response tokens | `shifted_loss(logits, labels)` |
-| Score a completion under a model | `sequence_log_prob(...)` |
-| DPO loss and implicit reward margin | `dpo_loss(lp_w_pol, lp_l_pol, lp_w_ref, lp_l_ref, beta=cfg.beta)` |
-| Start the policy from the reference | `policy.load_state_dict(reference.state_dict())` |
+| Đóng băng phần thân để huấn luyện chỉ head | `freeze_body(model)` |
+| Pool các trạng thái ẩn với mask | `mean_pool(h, mask)` |
+| Pad một batch và mask các nhãn bằng -100 | `sft_collate(batch)` |
+| Loss nhân quả trên các token phản hồi | `shifted_loss(logits, labels)` |
+| Chấm điểm một phần hoàn thành dưới một mô hình | `sequence_log_prob(...)` |
+| Loss DPO và biên phần thưởng ngầm định | `dpo_loss(lp_w_pol, lp_l_pol, lp_w_ref, lp_l_ref, beta=cfg.beta)` |
+| Bắt đầu chính sách từ tham chiếu | `policy.load_state_dict(reference.state_dict())` |
 
 ## DPO loss
 type: annotated-code
@@ -148,48 +148,48 @@ reference.eval()
 type: command-table
 from: phases/19-capstone-projects/07-end-to-end-fine-tuning-pipeline/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `280k accepted (seed=7)` | Data stage rows kept |
-| `val loss 1.42 -> 1.03` | SFT, 3 epochs on 8xH100 |
-| `1 epoch, beta=0.08, 4xH100` | DPO run |
-| `GPTQ-INT4 4.6 GB, AWQ-INT4 4.8 GB` | Quant sizes |
-| `EAGLE-3 acceptance 0.74` | Speculative decoding check |
-| `p99 126ms @ bs=8` | Tail latency at batch 8 |
-| `MMLU-Pro +3.2, MT-Bench-v2 +0.41` | Eval gain over base |
+| `280k accepted (seed=7)` | Các hàng giai đoạn dữ liệu được giữ |
+| `val loss 1.42 -> 1.03` | SFT, 3 epoch trên 8xH100 |
+| `1 epoch, beta=0.08, 4xH100` | Lượt chạy DPO |
+| `GPTQ-INT4 4.6 GB, AWQ-INT4 4.8 GB` | Các kích thước lượng tử hóa |
+| `EAGLE-3 acceptance 0.74` | Kiểm tra giải mã suy đoán |
+| `p99 126ms @ bs=8` | Độ trễ đuôi tại batch 8 |
+| `MMLU-Pro +3.2, MT-Bench-v2 +0.41` | Mức tăng đánh giá so với mô hình nền |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/10-llms-from-scratch/13-building-complete-llm-pipeline/docs/en.md, phases/10-llms-from-scratch/13-building-complete-llm-pipeline/code/main.py, phases/19-capstone-projects/39-instruction-tuning-sft/docs/en.md, phases/19-capstone-projects/38-classifier-finetuning/docs/en.md, phases/19-capstone-projects/40-dpo-from-scratch/docs/en.md, phases/19-capstone-projects/07-end-to-end-fine-tuning-pipeline/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| `HOLD: missing metric <metric>` | Eval report has no value | Add the metric to the eval stage |
-| `input hash missing for stage` | Upstream artifact not in store | Re-run the upstream stage |
-| `halted_over_budget` | Total cost above `budget_usd` | Fix the cost estimate at plan time |
-| DPO model sent through the SFT path | Untyped artifacts | Typed artifacts and stage signatures |
-| Model learns to predict the instruction | No loss mask | `-100` on instruction, pad, boundary |
-| Full fine-tuning overfits 800 examples | Small data washes out the body | Train the head only |
-| MMLU-Pro accuracy jumps | Contamination in training data | MinHash check, reject any overlap |
-| DPO prefers short completions | Length bias | Divide log-prob by completion length |
+| `HOLD: missing metric <metric>` | Báo cáo đánh giá không có giá trị | Thêm thước đo vào giai đoạn đánh giá |
+| `input hash missing for stage` | Artifact thượng nguồn không có trong kho | Chạy lại giai đoạn thượng nguồn |
+| `halted_over_budget` | Tổng chi phí trên `budget_usd` | Sửa ước tính chi phí tại thời điểm lập kế hoạch |
+| Mô hình DPO được gửi qua đường SFT | Các artifact không có kiểu | Các artifact có kiểu và chữ ký giai đoạn |
+| Mô hình học dự đoán chỉ dẫn | Không có mask loss | `-100` trên chỉ dẫn, pad, ranh giới |
+| Fine-tuning đầy đủ overfit 800 ví dụ | Dữ liệu nhỏ rửa trôi phần thân | Chỉ huấn luyện head |
+| Độ chính xác MMLU-Pro nhảy vọt | Nhiễm bẩn trong dữ liệu huấn luyện | Kiểm tra MinHash, từ chối bất kỳ chồng lấp nào |
+| DPO thích các phần hoàn thành ngắn | Thiên lệch độ dài | Chia log-prob cho độ dài phần hoàn thành |
 
 ## Rollback and tips
 type: tips
 from: phases/10-llms-from-scratch/13-building-complete-llm-pipeline/docs/en.md, phases/19-capstone-projects/40-dpo-from-scratch/docs/en.md
 
-- Run `plan` first every time. It is free. `run` is expensive.
-- Cheap to re-run: tokenizer, eval, quantization, inference server.
-- Medium: SFT, DPO, CAI. Keep the base model.
-- Expensive: pre-training. Use the last good checkpoint.
-- A failure at stage 06 invalidates 06 to 12. At stage 11, only 11 and 12.
-- Address artifacts by hash. A filename like `latest.pt` is a foot-gun.
-- Pre-training FLOPs: 6 x params x tokens.
+- Chạy `plan` trước mỗi lần. Nó miễn phí. `run` tốn kém.
+- Rẻ để chạy lại: tokenizer, đánh giá, lượng tử hóa, máy chủ suy luận.
+- Trung bình: SFT, DPO, CAI. Giữ mô hình nền.
+- Tốn kém: tiền huấn luyện. Dùng checkpoint tốt cuối cùng.
+- Một thất bại ở giai đoạn 06 làm vô hiệu 06 đến 12. Ở giai đoạn 11, chỉ 11 và 12.
+- Định địa chỉ các artifact bằng hàm băm. Một tên tệp như `latest.pt` là một cái bẫy tự gây hại.
+- FLOP tiền huấn luyện: 6 x tham số x token.
 
 ## Q&A
 type: qa
 from: phases/10-llms-from-scratch/13-building-complete-llm-pipeline/docs/en.md, phases/19-capstone-projects/40-dpo-from-scratch/docs/en.md, phases/19-capstone-projects/39-instruction-tuning-sft/docs/en.md
 
-- **Which two gates catch most disasters?** A regression gate and a KL budget gate.
-- **Reproducible or deterministic?** Reproducible. Floats differ at the 1e-5 level.
-- **Why does log Z(x) drop out of DPO?** It is the same for chosen and rejected.
-- **Why greedy for exact-match?** Temperature makes the metric stochastic.
+- **Hai cổng nào bắt phần lớn các thảm họa?** Một cổng hồi quy và một cổng ngân sách KL.
+- **Có thể tái lập hay tất định?** Có thể tái lập. Các float khác nhau ở mức 1e-5.
+- **Tại sao log Z(x) triệt tiêu khỏi DPO?** Nó giống nhau cho chosen và rejected.
+- **Tại sao greedy cho khớp chính xác?** Temperature làm thước đo ngẫu nhiên.
