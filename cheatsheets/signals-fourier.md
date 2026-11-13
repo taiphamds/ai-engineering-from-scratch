@@ -2,7 +2,7 @@
 id: signals-fourier
 title: Complex Numbers, Fourier and Signals
 code: CN
-subtitle: Complex rotations, DFT and FFT, windows, sampling, spectrograms, mel filterbanks and MFCCs. Python from the lessons.
+subtitle: Các phép xoay phức, DFT và FFT, các cửa sổ, lấy mẫu, spectrogram, các mel filterbank và MFCC. Python từ các bài học.
 hue: 290
 sources: phases/01-math-foundations/19-complex-numbers, phases/01-math-foundations/20-fourier-transform, phases/06-speech-and-audio/01-audio-fundamentals, phases/06-speech-and-audio/02-spectrograms-mel-features
 source_hash: 0f1df4b429171683
@@ -31,27 +31,27 @@ edge | ok | out | twiddle
 type: flow
 from: phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md, phases/06-speech-and-audio/02-spectrograms-mel-features/code/main.py
 
-1. **Frame**: cut 25 ms windows with a 10 ms hop. At 16 kHz that is 400 and 160 samples.
-2. **Window**: multiply each frame by `hann(N)`. It tapers the edges to zero.
-3. **STFT**: take the FFT magnitude of each frame. Shape is `(n_frames, n_freq_bins)`.
-4. **Mel**: multiply by the triangular filterbank. 80 mels over 0 to 8 kHz is the ASR standard.
-5. **Log**: `log(mel_spec + 1e-10)` compresses the dynamic range.
-6. **MFCC**: apply `dct_ii` to each log-mel frame. Keep the first 13 coefficients.
+1. **Frame**: cắt các cửa sổ 25 ms với một hop 10 ms. Tại 16 kHz đó là 400 và 160 mẫu.
+2. **Cửa sổ**: nhân mỗi frame với `hann(N)`. Nó làm các mép giảm dần về không.
+3. **STFT**: lấy độ lớn FFT của mỗi frame. Shape là `(n_frames, n_freq_bins)`.
+4. **Mel**: nhân với filterbank tam giác. 80 mel trên 0 đến 8 kHz là tiêu chuẩn ASR.
+5. **Log**: `log(mel_spec + 1e-10)` nén dải động.
+6. **MFCC**: áp dụng `dct_ii` cho mỗi frame log-mel. Giữ 13 hệ số đầu tiên.
 
 ## Tasks in code
 type: task-table
 from: phases/01-math-foundations/19-complex-numbers/docs/en.md, phases/01-math-foundations/20-fourier-transform/docs/en.md, phases/01-math-foundations/20-fourier-transform/code/fourier.py, phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Rotate a point by 45 degrees | `point * euler(math.pi / 4)` |
-| N points on the unit circle | `roots_of_unity(N)` |
-| Transform and invert, O(N^2) | `dft(x)`, then `idft(X)` |
-| Fast transform, power of 2 | `fft(x)` |
-| Energy per frequency | `power_spectrum(X)` |
-| Linear convolution by FFT | `convolve_fft(x, h)` |
-| Split a signal into frames | `frame(signal, frame_len, hop)` |
-| Mel filterbank matrix | `mel_filterbank(n_mels, n_fft, sr)` |
+| Xoay một điểm 45 độ | `point * euler(math.pi / 4)` |
+| N điểm trên đường tròn đơn vị | `roots_of_unity(N)` |
+| Biến đổi và nghịch đảo, O(N^2) | `dft(x)`, rồi `idft(X)` |
+| Biến đổi nhanh, lũy thừa của 2 | `fft(x)` |
+| Năng lượng mỗi tần số | `power_spectrum(X)` |
+| Tích chập tuyến tính bằng FFT | `convolve_fft(x, h)` |
+| Tách một tín hiệu thành các frame | `frame(signal, frame_len, hop)` |
+| Ma trận mel filterbank | `mel_filterbank(n_mels, n_fft, sr)` |
 
 ## Spectra in NumPy and SciPy
 type: annotated-code
@@ -89,87 +89,87 @@ mfcc = dct_ii(lm[len(lm) // 2], 13)  # coefficient 0 is overall energy
 type: concepts
 from: phases/01-math-foundations/19-complex-numbers/docs/en.md, phases/01-math-foundations/20-fourier-transform/docs/en.md, phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md
 
-- **Multiply**: $(a + bi)(c + di) = (ac - bd) + (ad + bc)i$. Magnitudes multiply, angles add.
-- **Polar**: $r = \sqrt{a^2 + b^2}$ and $\theta = \mathop{\mathrm{atan2}}(b, a)$.
-- **Euler**: $e^{i\theta} = \cos\theta + i \sin\theta$. Multiply by it to rotate by $\theta$.
+- **Nhân**: $(a + bi)(c + di) = (ac - bd) + (ad + bc)i$. Các độ lớn nhân, các góc cộng.
+- **Dạng cực**: $r = \sqrt{a^2 + b^2}$ và $\theta = \mathop{\mathrm{atan2}}(b, a)$.
+- **Euler**: $e^{i\theta} = \cos\theta + i \sin\theta$. Nhân với nó để xoay $\theta$.
 - **DFT**: $X[k] = \sum_{n=0}^{N-1} x[n] \, e^{-2\pi i k n/N}$.
-- **Inverse DFT**: positive exponent and a $1/N$ factor. Reconstruction is exact.
-- **Bins**: $f_k = k \cdot f_s / N$, resolution $f_s / N$, maximum $f_s / 2$.
-- **Convolution theorem**: $x * h = \text{IFFT}(\text{FFT}(x) \cdot \text{FFT}(h))$.
+- **DFT nghịch đảo**: số mũ dương và một hệ số $1/N$. Tái tạo là chính xác.
+- **Các bin**: $f_k = k \cdot f_s / N$, độ phân giải $f_s / N$, tối đa $f_s / 2$.
+- **Định lý tích chập**: $x * h = \text{IFFT}(\text{FFT}(x) \cdot \text{FFT}(h))$.
 - **Mel**: $m = 2595 \cdot \log_{10}(1 + f / 700)$.
 
 ## Sample rates
 type: command-table
 from: phases/06-speech-and-audio/01-audio-fundamentals/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| 8 kHz | Telephony. Nyquist at 4 kHz kills consonants. Avoid for ASR |
-| 16 kHz | ASR standard. A 10 s clip is 160,000 floats |
-| 22.05 kHz | TTS vocoder training for older models |
-| 24 kHz | Modern TTS |
-| 44.1 kHz | CD audio, music |
-| 48 kHz | Film, pro audio, high-fidelity TTS |
+| 8 kHz | Điện thoại. Nyquist tại 4 kHz triệt các phụ âm. Tránh cho ASR |
+| 16 kHz | Tiêu chuẩn ASR. Một clip 10 s là 160,000 số thực |
+| 22.05 kHz | Huấn luyện vocoder TTS cho các mô hình cũ hơn |
+| 24 kHz | TTS hiện đại |
+| 44.1 kHz | Âm thanh CD, âm nhạc |
+| 48 kHz | Phim, âm thanh chuyên nghiệp, TTS độ trung thực cao |
 
 ## Window functions
 type: command-table
 from: phases/01-math-foundations/20-fourier-transform/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| Rectangular | No window. Side lobes -13 dB. Signal exactly periodic in N |
-| Hann | 0.5 (1 - cos(2 pi n / (N-1))). -31 dB. General purpose |
-| Hamming | 0.54 - 0.46 cos(2 pi n / (N-1)). -42 dB. Speech analysis |
-| Blackman | Wide main lobe. -58 dB. Side lobe suppression is critical |
+| Chữ nhật | Không cửa sổ. Các búp phụ -13 dB. Tín hiệu tuần hoàn chính xác trong N |
+| Hann | 0.5 (1 - cos(2 pi n / (N-1))). -31 dB. Mục đích chung |
+| Hamming | 0.54 - 0.46 cos(2 pi n / (N-1)). -42 dB. Phân tích tiếng nói |
+| Blackman | Búp chính rộng. -58 dB. Triệt búp phụ là quan trọng |
 
 ## Numbers and defaults
 type: defaults
 from: phases/06-speech-and-audio/01-audio-fundamentals/docs/en.md, phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Frame length at 16 kHz | 400 | 25 ms window |
-| Hop at 16 kHz | 160 | 10 ms. 10 s gives 998 frames |
-| Mel bins for ASR | 80 | Audio classification uses 128 |
-| MFCC coefficients | 13 | Keyword spotting uses 40 |
-| Log-mel epsilon | 1e-10 | Inside log(mel_spec + eps) |
-| Log-magnitude epsilon | 1e-6 | Inside log(abs(X) + eps) |
-| 1024-point FFT at 16 kHz | 15.6 Hz | 512 usable bins over 0 to 8 kHz |
-| PCM exchange format | 16-bit | int16, range plus or minus 32,767 |
+| Độ dài frame tại 16 kHz | 400 | Cửa sổ 25 ms |
+| Hop tại 16 kHz | 160 | 10 ms. 10 s cho 998 frame |
+| Các bin mel cho ASR | 80 | Phân loại âm thanh sử dụng 128 |
+| Các hệ số MFCC | 13 | Phát hiện từ khóa sử dụng 40 |
+| Epsilon log-mel | 1e-10 | Bên trong log(mel_spec + eps) |
+| Epsilon log-độ lớn | 1e-6 | Bên trong log(abs(X) + eps) |
+| FFT 1024 điểm tại 16 kHz | 15.6 Hz | 512 bin dùng được trên 0 đến 8 kHz |
+| Định dạng trao đổi PCM | 16 bit | int16, phạm vi cộng hoặc trừ 32,767 |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/06-speech-and-audio/01-audio-fundamentals/docs/en.md, phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md, phases/01-math-foundations/20-fourier-transform/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Garbage output that looks like a model bug | Sample rate mismatch | Match sample rate first. 16 kHz mono float32 |
-| 7 kHz tone peaks at 3 kHz | Aliasing above Nyquist | Low-pass filter before downsampling |
-| Spurious high frequencies | Spectral leakage at the frame edges | Apply a Hann or Hamming window |
-| Silent failure at inference | Mel count mismatch, 80 against 128 | Log the feature shape at both ends |
-| Wrong input for Whisper | dB-mel, not log-mel | Feed log-mel |
-| WER doubles in production | Normalization drift | Use the same normalization in training and inference |
-| Flat spectrum in the last frames | Zero padding at the end | Pad symmetrically or replicate |
-| FFT convolution wraps around | The DFT computes circular convolution | Zero-pad to N + M - 1 |
+| Đầu ra rác trông như một lỗi mô hình | Tần số lấy mẫu không khớp | Khớp tần số lấy mẫu trước. 16 kHz mono float32 |
+| Âm 7 kHz đạt đỉnh tại 3 kHz | Aliasing trên Nyquist | Lọc thông thấp trước giảm mẫu |
+| Các tần số cao giả | Rò rỉ phổ tại các mép frame | Áp dụng một cửa sổ Hann hoặc Hamming |
+| Thất bại âm thầm khi suy luận | Số mel không khớp, 80 đối chiếu 128 | Ghi log shape đặc trưng tại cả hai đầu |
+| Đầu vào sai cho Whisper | dB-mel, không phải log-mel | Cấp log-mel |
+| WER tăng gấp đôi trong production | Drift chuẩn hóa | Sử dụng cùng chuẩn hóa trong huấn luyện và suy luận |
+| Phổ phẳng trong các frame cuối | Padding bằng không ở cuối | Pad đối xứng hoặc lặp lại |
+| Tích chập FFT quấn vòng | DFT tính tích chập vòng | Zero-pad đến N + M - 1 |
 
 ## Questions
 type: qa
 from: phases/01-math-foundations/19-complex-numbers/docs/en.md, phases/01-math-foundations/20-fourier-transform/docs/en.md, phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md
 
-- **Does zero-padding add resolution?** No. Resolution needs $T = 1 / \Delta f$ seconds of data.
-- **Why keep only the first N/2 + 1 bins?** For real input, $X[N-k]$ is the conjugate of $X[k]$.
-- **Why is i a rotation?** Multiply by i to turn 90 degrees. Two turns give $i^2 = -1$.
-- **How does RoPE use this?** It rotates queries and keys. Relative position becomes an angle.
-- **Why mel, not Hz?** People hear pitch on a log scale. 100 to 200 Hz sounds like 1000 to 2000 Hz.
-- **What does Parseval say?** Energy is the same in the time and frequency domains.
+- **Zero-padding có thêm độ phân giải không?** Không. Độ phân giải cần $T = 1 / \Delta f$ giây dữ liệu.
+- **Tại sao chỉ giữ N/2 + 1 bin đầu tiên?** Với đầu vào thực, $X[N-k]$ là liên hợp của $X[k]$.
+- **Tại sao i là một phép xoay?** Nhân với i để xoay 90 độ. Hai lần xoay cho $i^2 = -1$.
+- **RoPE sử dụng điều này thế nào?** Nó xoay các query và key. Vị trí tương đối trở thành một góc.
+- **Tại sao mel, không phải Hz?** Con người nghe cao độ trên một thang log. 100 đến 200 Hz nghe như 1000 đến 2000 Hz.
+- **Parseval nói gì?** Năng lượng giống nhau trong các miền thời gian và tần số.
 
 ## Tips
 type: tips
 from: phases/01-math-foundations/19-complex-numbers/docs/en.md, phases/01-math-foundations/20-fourier-transform/docs/en.md, phases/06-speech-and-audio/02-spectrograms-mel-features/docs/en.md
 
-- Start with 80 log-mels unless you work on music.
-- A larger FFT gives better frequency resolution and worse time resolution.
-- Use a power of 2 length for the FFT. Zero-pad to the next power of 2.
-- The N roots of unity have magnitude 1 and sum to zero.
-- Check `idft(dft(x))` against x. It must match to machine precision.
-- MFCC coefficient 0 encodes overall energy. Models usually drop it.
+- Bắt đầu với 80 log-mel trừ khi bạn làm việc về âm nhạc.
+- Một FFT lớn hơn cho độ phân giải tần số tốt hơn và độ phân giải thời gian tệ hơn.
+- Sử dụng độ dài lũy thừa của 2 cho FFT. Zero-pad đến lũy thừa tiếp theo của 2.
+- N căn đơn vị có độ lớn 1 và tổng bằng không.
+- Kiểm tra `idft(dft(x))` đối chiếu với x. Nó phải khớp đến độ chính xác máy.
+- Hệ số MFCC 0 encode năng lượng tổng thể. Các mô hình thường bỏ nó.

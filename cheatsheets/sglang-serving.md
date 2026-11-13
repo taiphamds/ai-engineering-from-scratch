@@ -2,7 +2,7 @@
 id: sglang-serving
 title: LLM Serving with SGLang
 code: LS
-subtitle: Start, size, measure and fix an SGLang server. SGLang 0.5.22.
+subtitle: Khởi động, định cỡ, đo và sửa một máy chủ SGLang. SGLang 0.5.22.
 hue: 200
 sources: manuals/sglang-101
 source_hash: d7a954f07c2cb645
@@ -42,109 +42,109 @@ edge | detok | client | text
 type: task-table
 from: manuals/sglang-101/sections/1-1-install-sglang-and-serve-your-first-model.md, manuals/sglang-101/sections/2-5-streaming-stop-strings-and-the-openai-api.md, manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md, manuals/sglang-101/sections/4-6-deterministic-inference-and-logprobs.md, manuals/sglang-101/sections/7-1-operating-sglang.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Send one native request | `POST /generate` |
-| Ask in the OpenAI chat format | `POST /v1/chat/completions` |
-| Read the cache hits of one request | `meta_info` field `cached_tokens` |
-| Probe readiness | `/ready` |
-| Fix the length spread of a benchmark | `--random-range-ratio 1.0` |
-| Sweep one concurrency cap | `--max-concurrency 8` |
-| Send a fixed arrival rate | `--request-rate <rate>` |
-| Test output stability | `python3 -m sglang.test.test_deterministic --n-trials 50 --test-mode single` |
+| Gửi một yêu cầu native | `POST /generate` |
+| Hỏi theo định dạng chat OpenAI | `POST /v1/chat/completions` |
+| Đọc các cache hit của một yêu cầu | Trường `meta_info` `cached_tokens` |
+| Thăm dò tính sẵn sàng | `/ready` |
+| Cố định độ phân tán độ dài của một benchmark | `--random-range-ratio 1.0` |
+| Quét một giới hạn đồng thời | `--max-concurrency 8` |
+| Gửi một tốc độ đến cố định | `--request-rate <rate>` |
+| Kiểm thử độ ổn định đầu ra | `python3 -m sglang.test.test_deterministic --n-trials 50 --test-mode single` |
 
 ## Benchmark your server
 type: command-table
 from: manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python -m sglang.benchmark.serving --backend sglang --port 30000 --dataset-name random --num-prompts 32 --max-concurrency 8 --seed 7` | Sends 32 random prompts with at most 8 in flight, then prints the report |
-| `--random-input-len 512 --random-output-len 128` | Sets the prompt and answer lengths |
-| `--random-range-ratio 1.0` | Keeps every prompt at the length you asked for. The default 0.0 makes the average about half |
-| `--request-rate <rate>` | Sends requests on a schedule, so the server can fall behind like real traffic |
+| `python -m sglang.benchmark.serving --backend sglang --port 30000 --dataset-name random --num-prompts 32 --max-concurrency 8 --seed 7` | Gửi 32 prompt ngẫu nhiên với tối đa 8 đang xử lý, rồi in báo cáo |
+| `--random-input-len 512 --random-output-len 128` | Đặt độ dài prompt và câu trả lời |
+| `--random-range-ratio 1.0` | Giữ mọi prompt tại độ dài bạn yêu cầu. Mặc định 0.0 làm trung bình khoảng một nửa |
+| `--request-rate <rate>` | Gửi các yêu cầu theo lịch, để máy chủ có thể chậm lại như lưu lượng thực |
 
 ## Defaults that matter
 type: defaults
 from: manuals/sglang-101/sections/r-1-flags-and-defaults.md, manuals/sglang-101/sections/2-2-the-scheduler-loop-and-schedule-policy.md, manuals/sglang-101/sections/2-3-admission-and-retraction.md, manuals/sglang-101/sections/3-5-eviction-policies-and-hicache.md, manuals/sglang-101/sections/6-4-sgl-model-gateway.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `--schedule-policy` | `fcfs` | `lpm` is the paper's order, not the default |
-| `--schedule-conservativeness` | 1.0 | Raise it when the log shows retractions |
-| `--radix-eviction-policy` | `lru` | Change only after a measured hit rate |
-| `--kv-cache-dtype` | `auto` | Keeps the model data type |
-| `--stream-interval` | 1 | Streams after every step |
-| `--tp-size` | 1 | One GPU unless the weights need more |
-| `--cache-threshold` | 0.3 | Gateway match rate for prefix affinity |
+| `--schedule-policy` | `fcfs` | `lpm` là thứ tự của bài báo, không phải mặc định |
+| `--schedule-conservativeness` | 1.0 | Tăng nó khi log hiển thị các lần rút lại |
+| `--radix-eviction-policy` | `lru` | Chỉ thay đổi sau một tỷ lệ hit được đo |
+| `--kv-cache-dtype` | `auto` | Giữ kiểu dữ liệu mô hình |
+| `--stream-interval` | 1 | Stream sau mỗi bước |
+| `--tp-size` | 1 | Một GPU trừ khi các trọng số cần nhiều hơn |
+| `--cache-threshold` | 0.3 | Tỷ lệ khớp gateway cho tính gắn kết tiền tố |
 
 ## Fix these errors
 type: troubleshooting
 from: manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md, manuals/sglang-101/sections/2-3-admission-and-retraction.md, manuals/sglang-101/sections/6-1-tp-size-dp-size-and-attn-dp-size.md, manuals/sglang-101/sections/4-1-forwardmode-and-cuda-graphs.md, manuals/sglang-101/sections/3-4-prefix-friendly-prompts.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| `RuntimeError: [METAL] Command buffer execution failed` at 32 requests | Pool sized at 87 percent of free memory | Pass `--mem-fraction-static 0.4` and restart |
-| Median TTFT near 28 s with free GPU memory | Admission queues requests for a full pool | Raise `--schedule-conservativeness` or lower `--max-running-requests` |
-| `KV cache pool is full. Retract requests.` in a loop | The forecast is too bold | Raise `--schedule-conservativeness` and send realistic `max_new_tokens` |
-| `RuntimeError: The memory capacity is unbalanced` | One TP card shares memory with other pods | Free the other card and restart. No flag disables the check |
-| `cuda graph: False` on decode lines under load | Decode batch above the graph limit | Set `--cuda-graph-max-bs-decode` to peak concurrency |
-| `ambiguous option: --cuda-graph-max-bs` | The flag was split at v0.5.22 | Use `--cuda-graph-max-bs-decode` or `--cuda-graph-max-bs-prefill` |
-| `#cached-token: 0` on every repeat | Random ID at the start of the system prompt | Move the ID to the end or remove it |
+| `RuntimeError: [METAL] Command buffer execution failed` tại 32 yêu cầu | Pool được định cỡ tại 87 phần trăm bộ nhớ trống | Truyền `--mem-fraction-static 0.4` và khởi động lại |
+| TTFT trung vị gần 28 s với bộ nhớ GPU trống | Admission xếp hàng các yêu cầu cho một pool đầy | Tăng `--schedule-conservativeness` hoặc giảm `--max-running-requests` |
+| `KV cache pool is full. Retract requests.` trong một vòng lặp | Dự báo quá táo bạo | Tăng `--schedule-conservativeness` và gửi `max_new_tokens` thực tế |
+| `RuntimeError: The memory capacity is unbalanced` | Một card TP chia sẻ bộ nhớ với các pod khác | Giải phóng card khác và khởi động lại. Không cờ nào tắt kiểm tra |
+| `cuda graph: False` trên các dòng decode khi có tải | Batch decode trên giới hạn graph | Đặt `--cuda-graph-max-bs-decode` bằng mức đồng thời đỉnh |
+| `ambiguous option: --cuda-graph-max-bs` | Cờ đã được tách tại v0.5.22 | Sử dụng `--cuda-graph-max-bs-decode` hoặc `--cuda-graph-max-bs-prefill` |
+| `#cached-token: 0` trên mọi lần lặp | ID ngẫu nhiên tại đầu system prompt | Di chuyển ID đến cuối hoặc loại bỏ nó |
 
 ## Tune in this order
 type: flow
 from: manuals/sglang-101/sections/7-1-operating-sglang.md, manuals/sglang-101/sections/5-1-sglang-benchmark-serving.md, manuals/sglang-101/sections/6-1-tp-size-dp-size-and-attn-dp-size.md
 
-1. **Measure**: run `sglang.benchmark.serving` at three caps with `--random-range-ratio 1.0`.
-2. **Memory**: set `--mem-fraction-static` on any shared machine.
-3. **Prompts**: put shared text first and keep request IDs out of the start.
-4. **Cap**: set `--max-running-requests` at the knee you measured.
-5. **Kernels**: change graph and attention settings one at a time.
-6. **Parallelism**: add `--tp-size` or `--dp-size` only when one replica saturates.
+1. **Đo**: chạy `sglang.benchmark.serving` tại ba giới hạn với `--random-range-ratio 1.0`.
+2. **Bộ nhớ**: đặt `--mem-fraction-static` trên bất kỳ máy dùng chung nào.
+3. **Các prompt**: đặt văn bản dùng chung trước và giữ các ID yêu cầu ngoài phần đầu.
+4. **Giới hạn**: đặt `--max-running-requests` tại điểm gối bạn đã đo.
+5. **Các kernel**: thay đổi các thiết lập graph và attention từng cái một.
+6. **Song song hóa**: chỉ thêm `--tp-size` hoặc `--dp-size` khi một replica bão hòa.
 
 ## Numbers to watch
 type: concepts
 from: manuals/sglang-101/sections/5-2-the-metrics-endpoint.md, manuals/sglang-101/sections/1-3-what-the-server-does-with-your-request.md, manuals/sglang-101/sections/2-5-streaming-stop-strings-and-the-openai-api.md
 
-- **sglang:token_usage**: near 1.0 means the KV pool is full.
-- **sglang:num_queue_reqs**: above 0 for minutes means the server is past its knee.
-- **sglang:cache_hit_rate**: a gauge over one interval. Compute the rate from `sglang:prefill_effective_tokens_total`.
-- **cached_tokens**: the count of prompt tokens reused from the cache.
-- **Goodput**: requests per second that meet the TTFT and TPOT targets together.
+- **sglang:token_usage**: gần 1.0 nghĩa là pool KV đầy.
+- **sglang:num_queue_reqs**: trên 0 trong nhiều phút nghĩa là máy chủ đã qua điểm gối.
+- **sglang:cache_hit_rate**: một gauge trên một khoảng. Tính tỷ lệ từ `sglang:prefill_effective_tokens_total`.
+- **cached_tokens**: số token prompt được dùng lại từ cache.
+- **Goodput**: các yêu cầu mỗi giây đáp ứng các mục tiêu TTFT và TPOT cùng nhau.
 
 ## Incidents on record
 type: concepts
 from: manuals/sglang-101/sections/2-2-the-scheduler-loop-and-schedule-policy.md, manuals/sglang-101/sections/4-2-attention-backend.md, manuals/sglang-101/sections/4-4-speculative-decoding.md, manuals/sglang-101/sections/3-4-prefix-friendly-prompts.md
 
-- **Issue #36889**: a Mamba cap set the request limit to 2, and only an info line said so.
-- **Issue #17411**: a FlashInfer upgrade made Hopper decode seven times slower.
-- **Issue #5274**: EAGLE-3 doubled batch-1 speed and cut concurrency 20 by a quarter.
-- **Issue #35129**: removing a per-session hash raised the hit rate from 66.8 to 94.4 percent.
+- **Issue #36889**: một giới hạn Mamba đặt giới hạn yêu cầu thành 2, và chỉ một dòng info nói vậy.
+- **Issue #17411**: một nâng cấp FlashInfer làm decode Hopper chậm hơn bảy lần.
+- **Issue #5274**: EAGLE-3 tăng gấp đôi tốc độ batch-1 và giảm mức đồng thời 20 một phần tư.
+- **Issue #35129**: loại bỏ một hash mỗi phiên tăng tỷ lệ hit từ 66.8 lên 94.4 phần trăm.
 
 ## Glossary
 type: glossary
 from: manuals/sglang-101/sections/1-3-what-the-server-does-with-your-request.md, manuals/sglang-101/sections/3-1-kv-bytes-per-token-and-the-kv-pool.md, manuals/sglang-101/sections/6-2-moe-serving-deepep-and-eplb.md, manuals/sglang-101/sections/6-3-prefill-decode-disaggregation.md
 
-- **ITL**: inter-token latency, the gap between tokens.
-- **MLA**: multi-head latent attention, a compact KV layout used by DeepSeek.
-- **MoE**: mixture of experts, where each token uses a few experts.
-- **EPLB**: expert placement load balancing across GPUs.
-- **PD**: prefill-decode disaggregation, with prefill and decode on separate servers.
+- **ITL**: độ trễ giữa các token, khoảng cách giữa các token.
+- **MLA**: multi-head latent attention, một bố cục KV gọn được DeepSeek sử dụng.
+- **MoE**: mixture of experts, nơi mỗi token sử dụng một vài expert.
+- **EPLB**: cân bằng tải vị trí expert trên các GPU.
+- **PD**: tách rời prefill-decode, với prefill và decode trên các máy chủ riêng.
 
 ## Questions
 type: qa
 from: manuals/sglang-101/sections/2-1-sglang-serve-and-the-three-processes.md, manuals/sglang-101/sections/3-2-mem-fraction-static-and-startup-sizing.md, manuals/sglang-101/sections/7-1-operating-sglang.md
 
-- **Where do I look when time to first token is high and the GPU is idle?** Check the tokenizer process before the kernels.
-- **Why does a bigger pool add no throughput?** The pool was never full at 64 users in our runs.
-- **Should I deploy `latest`?** No. Pin a tag such as `v0.5.22`.
+- **Tôi xem ở đâu khi thời gian đến token đầu tiên cao và GPU nhàn rỗi?** Kiểm tra tiến trình tokenizer trước các kernel.
+- **Tại sao một pool lớn hơn không thêm thông lượng?** Pool chưa bao giờ đầy tại 64 người dùng trong các lần chạy của chúng tôi.
+- **Tôi có nên triển khai `latest` không?** Không. Ghim một tag như `v0.5.22`.
 
 ## Tips
 type: tips
 from: manuals/sglang-101/sections/2-5-streaming-stop-strings-and-the-openai-api.md, manuals/sglang-101/sections/2-1-sglang-serve-and-the-three-processes.md, manuals/sglang-101/sections/5-2-the-metrics-endpoint.md, manuals/sglang-101/sections/7-1-operating-sglang.md
 
-- Start servers with `--enable-cache-report` and `--enable-metrics`.
-- Read the pool size in the startup log before you size clients.
-- Send SIGTERM to the main process only.
-- Set `SGLANG_ENABLE_HEALTH_ENDPOINT_GENERATION=false` for liveness probes.
+- Khởi động các máy chủ với `--enable-cache-report` và `--enable-metrics`.
+- Đọc kích thước pool trong log khởi động trước khi bạn định cỡ các client.
+- Chỉ gửi SIGTERM đến tiến trình chính.
+- Đặt `SGLANG_ENABLE_HEALTH_ENDPOINT_GENERATION=false` cho các phép thăm dò liveness.
