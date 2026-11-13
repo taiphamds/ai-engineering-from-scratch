@@ -2,7 +2,7 @@
 id: production-llm-app
 title: Shipping a Production LLM App
 code: SP
-subtitle: Request pipeline, retries, fallback chains, SSE streams, resume, demo limits and a fallback gateway.
+subtitle: Pipeline yêu cầu, các lần thử lại, các chuỗi dự phòng, các luồng SSE, tiếp tục, các giới hạn demo và một gateway dự phòng.
 hue: 15
 sources: phases/11-llm-engineering/13-production-app, phases/17-infrastructure-and-production/29-model-demo-interfaces, projects/streaming-answer-recovery, projects/llm-gateway-with-fallbacks
 source_hash: 55ab30194be15d70
@@ -13,16 +13,16 @@ type: task-table
 span: 2
 from: phases/11-llm-engineering/13-production-app/docs/en.md, phases/11-llm-engineering/13-production-app/code/production_app.py, phases/17-infrastructure-and-production/29-model-demo-interfaces/docs/en.md, phases/17-infrastructure-and-production/29-model-demo-interfaces/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Install the server stack | `pip install fastapi uvicorn` |
-| Run the app with 4 workers | `uvicorn production_app:app --host 0.0.0.0 --port 8000 --workers 4` |
-| Pick the primary model | `LLM_MODEL=gpt-4o` |
-| Start the demo server | `python3 code/main.py --serve` |
-| Require an access token | `export DEMO_ACCESS_TOKEN=<token>` |
-| Send one prediction | `curl -s -X POST http://127.0.0.1:8000/api/predict -H 'Content-Type: application/json' -d '{"text": "ok"}'` |
-| Watch the event stream | `curl -N -X POST http://127.0.0.1:8000/api/stream -H 'Content-Type: application/json' -d '{"text": "<text>"}'` |
-| Run the demo tests | `python3 -m unittest discover -s code/tests -v` |
+| Cài đặt stack máy chủ | `pip install fastapi uvicorn` |
+| Chạy ứng dụng với 4 worker | `uvicorn production_app:app --host 0.0.0.0 --port 8000 --workers 4` |
+| Chọn mô hình chính | `LLM_MODEL=gpt-4o` |
+| Khởi động máy chủ demo | `python3 code/main.py --serve` |
+| Yêu cầu một access token | `export DEMO_ACCESS_TOKEN=<token>` |
+| Gửi một dự đoán | `curl -s -X POST http://127.0.0.1:8000/api/predict -H 'Content-Type: application/json' -d '{"text": "ok"}'` |
+| Theo dõi luồng sự kiện | `curl -N -X POST http://127.0.0.1:8000/api/stream -H 'Content-Type: application/json' -d '{"text": "<text>"}'` |
+| Chạy các kiểm thử demo | `python3 -m unittest discover -s code/tests -v` |
 
 ## Request pipeline
 type: architecture
@@ -70,46 +70,46 @@ async def call_llm_with_retry(prompt, model, max_retries=3):
 type: troubleshooting
 from: phases/11-llm-engineering/13-production-app/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| API 429 | Rate limit | Retry with backoff. Queue the request |
-| API 500 | Server error | Retry 3 times. Switch to the fallback model |
-| API timeout over 30s | Slow provider | Retry once. Shorter prompt, smaller model |
-| Malformed output | Model failure | Retry with the error in the prompt |
-| Guardrail block | Unsafe input | No retry. Explain the block |
-| Vector store down | Application failure | Skip RAG context |
-| Cache down | Application failure | Direct LLM call |
-| All models fail | Chain exhausted | Cached response, then a fixed apology |
+| API 429 | Giới hạn tốc độ | Thử lại với backoff. Đưa yêu cầu vào hàng đợi |
+| API 500 | Lỗi máy chủ | Thử lại 3 lần. Chuyển sang mô hình dự phòng |
+| Timeout API trên 30s | Provider chậm | Thử lại một lần. Prompt ngắn hơn, mô hình nhỏ hơn |
+| Đầu ra sai định dạng | Thất bại mô hình | Thử lại với lỗi trong prompt |
+| Chặn guardrail | Đầu vào không an toàn | Không thử lại. Giải thích việc chặn |
+| Vector store ngừng hoạt động | Thất bại ứng dụng | Bỏ qua ngữ cảnh RAG |
+| Cache ngừng hoạt động | Thất bại ứng dụng | Gọi LLM trực tiếp |
+| Tất cả mô hình thất bại | Chuỗi đã cạn | Phản hồi được cache, rồi một lời xin lỗi cố định |
 
 ## Defaults in the code
 type: defaults
 from: phases/11-llm-engineering/13-production-app/code/production_app.py, phases/17-infrastructure-and-production/29-model-demo-interfaces/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `similarity_threshold` | 0.92 | Semantic cache hit score |
-| `ttl_seconds` | 3600 | Cache entry life |
-| `max_entries` | 10000 | Cache size |
-| `max_retries` | 3 | Per model in the chain |
-| `MAX_CHARS` | 500 | Demo text limit |
-| `MAX_BODY_BYTES` | 4096 | Larger body gives 413 |
-| `BUCKET_CAPACITY` | 5 | Refill 0.5 token per second |
-| `DAILY_CALL_CAP` | 2000 | Over the cap gives 503 |
+| `similarity_threshold` | 0.92 | Điểm cache hit ngữ nghĩa |
+| `ttl_seconds` | 3600 | Tuổi thọ mục cache |
+| `max_entries` | 10000 | Kích thước cache |
+| `max_retries` | 3 | Mỗi mô hình trong chuỗi |
+| `MAX_CHARS` | 500 | Giới hạn văn bản demo |
+| `MAX_BODY_BYTES` | 4096 | Body lớn hơn cho 413 |
+| `BUCKET_CAPACITY` | 5 | Nạp lại 0.5 token mỗi giây |
+| `DAILY_CALL_CAP` | 2000 | Vượt giới hạn cho 503 |
 
 ## Demo error codes
 type: command-table
 from: phases/17-infrastructure-and-production/29-model-demo-interfaces/docs/en.md, phases/17-infrastructure-and-production/29-model-demo-interfaces/code/main.py
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `413 body_too_large` | Body over 4,096 bytes |
-| `408 request_timeout` | Body stops before `Content-Length` |
-| `415 unsupported_media_type` | Content type is not JSON |
-| `400 bad_json` | Body is not a JSON object |
-| `422 text_too_long` | Text over 500 characters |
-| `422 control_characters` | Text has control characters |
-| `429 rate_limited` | Token bucket empty. Read `Retry-After` |
-| `503 usage_cap_reached` | Daily cap reached. Read `Retry-After` |
+| `413 body_too_large` | Body trên 4,096 byte |
+| `408 request_timeout` | Body dừng trước `Content-Length` |
+| `415 unsupported_media_type` | Kiểu nội dung không phải JSON |
+| `400 bad_json` | Body không phải một đối tượng JSON |
+| `422 text_too_long` | Văn bản trên 500 ký tự |
+| `422 control_characters` | Văn bản có các ký tự điều khiển |
+| `429 rate_limited` | Token bucket trống. Đọc `Retry-After` |
+| `503 usage_cap_reached` | Đã đạt giới hạn hằng ngày. Đọc `Retry-After` |
 
 ## SSE wire format
 type: annotated-code
@@ -131,24 +131,24 @@ data: {"label":"positive","score":1.0,"tokens":11}
 type: flow
 from: projects/streaming-answer-recovery/README.md, projects/streaming-answer-recovery/solution/main.ts, projects/streaming-answer-recovery/solution/cli.ts
 
-1. **SSEDecoder**: joins split UTF-8 bytes into complete events.
-2. **apply**: needs contiguous positive ids. A gap throws `noncontiguous answer event ID`.
-3. **apply**: a repeated id with the same data is a no-op. Other data throws.
-4. **apply**: payload type is `text`, `citation` or `complete`. Citations need http or https.
-5. **connect**: a drop before `complete` sets status `interrupted`.
-6. **connect**: the next call sends `Last-Event-ID` and gets only later events.
-7. **trace**: writes `schemaVersion: 1` with accepted events. `replay` rebuilds the state.
+1. **SSEDecoder**: nối các byte UTF-8 bị chia thành các sự kiện hoàn chỉnh.
+2. **apply**: cần các id dương liên tiếp. Một khoảng trống ném `noncontiguous answer event ID`.
+3. **apply**: một id lặp lại với cùng dữ liệu là một no-op. Dữ liệu khác ném lỗi.
+4. **apply**: kiểu payload là `text`, `citation` hoặc `complete`. Các trích dẫn cần http hoặc https.
+5. **connect**: một lần ngắt trước `complete` đặt trạng thái `interrupted`.
+6. **connect**: lần gọi tiếp theo gửi `Last-Event-ID` và chỉ nhận các sự kiện sau đó.
+7. **trace**: ghi `schemaVersion: 1` với các sự kiện được chấp nhận. `replay` xây dựng lại trạng thái.
 
 ## Gateway fallback policy
 type: comparison
 from: projects/llm-gateway-with-fallbacks/README.md, projects/llm-gateway-with-fallbacks/solution/stage2.go, projects/llm-gateway-with-fallbacks/solution/stage4.go, projects/llm-gateway-with-fallbacks/solution/config.go
 
-| Factor | 2xx | 429 or 5xx | Other status | Cancellation |
+| Yếu tố | 2xx | 429 hoặc 5xx | Trạng thái khác | Hủy bỏ |
 |---|---|---|---|---|
-| `ClassifyStatus` | `success` | `retry` | `terminal` | none |
-| Next provider | No | Yes | No | No |
-| Route state | `completed` | `exhausted` at end | `terminal-error` | `cancelled` |
-| Proxy reply | Upstream body | 502 at end | 502 | 504 |
+| `ClassifyStatus` | `success` | `retry` | `terminal` | không có |
+| Provider tiếp theo | Không | Có | Không | Không |
+| Trạng thái route | `completed` | `exhausted` ở cuối | `terminal-error` | `cancelled` |
+| Phản hồi proxy | Body upstream | 502 ở cuối | 502 | 504 |
 
 ## Gateway providers file
 type: annotated-code
@@ -170,30 +170,30 @@ type: task-table
 span: 2
 from: projects/streaming-answer-recovery/README.md, projects/llm-gateway-with-fallbacks/README.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Make a work folder | `python3 scripts/project_test.py <project> --init /tmp/<project>-work` |
-| Grade one stage | `python3 scripts/project_test.py <project> --stage 1 --path /tmp/<project>-work --strict` |
-| Stream demo, drop then resume | `cd projects/streaming-answer-recovery/solution && python3 demo.py` |
-| Read your own SSE endpoint | `node --experimental-strip-types cli.ts <url> /tmp/trace.json` |
-| Gateway demo, 503 then backup | `cd projects/llm-gateway-with-fallbacks/solution && go run .` |
-| Run the gateway proxy | `go run . --config /tmp/providers.json --listen 127.0.0.1:8088` |
-| Call the proxy | `curl --fail-with-body http://127.0.0.1:8088/v1/chat/completions --data-binary @fixtures/request.json` |
+| Tạo một thư mục làm việc | `python3 scripts/project_test.py <project> --init /tmp/<project>-work` |
+| Chấm một giai đoạn | `python3 scripts/project_test.py <project> --stage 1 --path /tmp/<project>-work --strict` |
+| Demo luồng, ngắt rồi tiếp tục | `cd projects/streaming-answer-recovery/solution && python3 demo.py` |
+| Đọc endpoint SSE của riêng bạn | `node --experimental-strip-types cli.ts <url> /tmp/trace.json` |
+| Demo gateway, 503 rồi dự phòng | `cd projects/llm-gateway-with-fallbacks/solution && go run .` |
+| Chạy proxy gateway | `go run . --config /tmp/providers.json --listen 127.0.0.1:8088` |
+| Gọi proxy | `curl --fail-with-body http://127.0.0.1:8088/v1/chat/completions --data-binary @fixtures/request.json` |
 
 ## Targets and checklist
 type: tips
 from: phases/11-llm-engineering/13-production-app/docs/en.md
 
-- P50 latency under 2s. P99 latency under 10s.
-- Cache hit rate over 30%. Guardrail block rate under 5%.
-- Cost per request under $0.01.
-- Rate limit each user at 10 to 50 requests per minute.
-- Load test with 100 concurrent users before launch.
+- Độ trễ P50 dưới 2s. Độ trễ P99 dưới 10s.
+- Tỷ lệ cache hit trên 30%. Tỷ lệ chặn guardrail dưới 5%.
+- Chi phí mỗi yêu cầu dưới $0.01.
+- Giới hạn tốc độ mỗi người dùng ở 10 đến 50 yêu cầu mỗi phút.
+- Kiểm thử tải với 100 người dùng đồng thời trước khi ra mắt.
 
 ## Q&A
 type: qa
 from: phases/17-infrastructure-and-production/29-model-demo-interfaces/docs/en.md
 
-- **Why POST and not `EventSource`?** `EventSource` sends GET only. GET puts the input in logged URLs.
-- **Model fails after status 200?** The status is sent. Send an `error` event in the stream.
-- **What is in an error body?** `code`, `message`, `hint` and `request_id`.
+- **Tại sao POST và không phải `EventSource`?** `EventSource` chỉ gửi GET. GET đặt đầu vào trong các URL được ghi log.
+- **Mô hình thất bại sau trạng thái 200?** Trạng thái đã được gửi. Gửi một sự kiện `error` trong luồng.
+- **Có gì trong một body lỗi?** `code`, `message`, `hint` và `request_id`.

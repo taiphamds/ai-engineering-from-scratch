@@ -2,7 +2,7 @@
 id: progressive-delivery
 title: Shadow, Canary and A/B Tests for LLMs
 code: SC
-subtitle: Shadow runs, canary gates, fast rollback, sequential A/B tests, chaos guards and config drift reports.
+subtitle: Các lần chạy shadow, các gate canary, rollback nhanh, các kiểm thử A/B tuần tự, các biện pháp bảo vệ chaos và các báo cáo drift cấu hình.
 hue: 28
 sources: phases/17-infrastructure-and-production/20-shadow-canary-progressive, phases/17-infrastructure-and-production/21-ab-testing-llm-features, phases/17-infrastructure-and-production/24-chaos-engineering-llm, projects/configuration-drift-explainer
 source_hash: 496849859cbd8fe9
@@ -12,55 +12,55 @@ source_hash: 496849859cbd8fe9
 type: flow
 from: phases/17-infrastructure-and-production/20-shadow-canary-progressive/docs/en.md
 
-1. **Shadow**: the candidate gets copies of production requests. Outputs go to logs, not to users.
-2. **Shadow log**: diff the output. Log token counts, latency, refusals and errors.
-3. **Canary**: shift traffic 1%, 10%, 25%, 50%, 75%, 100%.
-4. **Gates**: check five metrics at each step, every 5 to 15 minutes.
-5. **A/B**: optional. Run it at 50% when the new model is distinctly different.
-6. **Promote**: go to 100% when all canary gates pass.
-7. **Rollback**: revert the flag. Set the pinned digest to the previous model.
+1. **Shadow**: ứng viên nhận các bản sao yêu cầu production. Các đầu ra đi đến log, không đến người dùng.
+2. **Log shadow**: diff đầu ra. Ghi log số token, độ trễ, các lần từ chối và lỗi.
+3. **Canary**: chuyển lưu lượng 1%, 10%, 25%, 50%, 75%, 100%.
+4. **Các gate**: kiểm tra năm chỉ số tại mỗi bước, mỗi 5 đến 15 phút.
+5. **A/B**: tùy chọn. Chạy nó tại 50% khi mô hình mới khác biệt rõ rệt.
+6. **Thăng cấp**: đến 100% khi tất cả các gate canary đạt.
+7. **Rollback**: hoàn nguyên cờ. Đặt digest được ghim về mô hình trước.
 
 ## Canary gates in the simulator
 type: defaults
 from: phases/17-infrastructure-and-production/20-shadow-canary-progressive/code/main.py, phases/17-infrastructure-and-production/20-shadow-canary-progressive/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `STAGES` | 0.01, 0.10, 0.25, 0.50, 0.75, 1.00 | Six traffic shares |
+| `STAGES` | 0.01, 0.10, 0.25, 0.50, 0.75, 1.00 | Sáu tỷ phần lưu lượng |
 | `latency_p99_ms` | 1.5 | Baseline 900 ms |
-| `cost_per_req` | 1.2 | Baseline 0.02. Breach above 20% |
-| `error_rate` | 2.0 | 5xx plus explicit refusals |
-| `output_len_p99` | 1.4 | Baseline 450 tokens |
+| `cost_per_req` | 1.2 | Baseline 0.02. Vi phạm trên 20% |
+| `error_rate` | 2.0 | 5xx cộng các lần từ chối rõ ràng |
+| `output_len_p99` | 1.4 | Baseline 450 token |
 | `thumbs_down_rate` | 1.5 | Baseline 0.03 |
-| `rng.uniform` noise | 0.92, 1.08 | Noise on each measured metric |
+| Nhiễu `rng.uniform` | 0.92, 1.08 | Nhiễu trên mỗi chỉ số được đo |
 
 ## Run the labs
 type: task-table
 from: phases/17-infrastructure-and-production/20-shadow-canary-progressive/code/main.py, phases/17-infrastructure-and-production/21-ab-testing-llm-features/code/main.py, phases/17-infrastructure-and-production/24-chaos-engineering-llm/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Canary simulator, lesson 20 | `code/main.py` |
-| Inject a 25% cost regression | `Regression(cost_mult=1.25)` |
-| Inject an 80% latency regression | `Regression(latency_mult=1.80)` |
-| Check one stage against the gates | `check_gates(metrics)` |
-| Sequential A/B simulator, lesson 21 | `code/main.py` |
-| Sample size at 80% power | `fixed_sample_size(baseline, lift)` |
-| Simulate a 5% lift | `simulate(0.03, 0.0315)` |
-| Chaos runner, lesson 24 | `run_experiment(e)` |
+| Bộ mô phỏng canary, bài học 20 | `code/main.py` |
+| Chèn một suy giảm chi phí 25% | `Regression(cost_mult=1.25)` |
+| Chèn một suy giảm độ trễ 80% | `Regression(latency_mult=1.80)` |
+| Kiểm tra một giai đoạn đối chiếu với các gate | `check_gates(metrics)` |
+| Bộ mô phỏng A/B tuần tự, bài học 21 | `code/main.py` |
+| Kích thước mẫu tại power 80% | `fixed_sample_size(baseline, lift)` |
+| Mô phỏng một mức tăng 5% | `simulate(0.03, 0.0315)` |
+| Bộ chạy chaos, bài học 24 | `run_experiment(e)` |
 
 ## Rollout and A/B terms
 type: concepts
 from: phases/17-infrastructure-and-production/20-shadow-canary-progressive/docs/en.md, phases/17-infrastructure-and-production/21-ab-testing-llm-features/docs/en.md
 
-- **Shadow mode**: zero user impact. A smoke test, not a quality test.
-- **Canary**: gradual rollout to real users, with metric gates.
-- **Non-determinism**: up to 15% accuracy variation run to run on identical inputs.
-- **Policy flag**: rollback in config. It takes seconds, not hours.
-- **Model pin**: immutable registry digest. It does not auto-upgrade.
-- **Eval vs A/B**: an eval asks "can the model do the job?" An A/B test asks "do users care?"
-- **CUPED**: regress out pre-period variance. Typical reduction is 30-70%.
-- **SRM**: sample ratio mismatch. A 50/50 split that gives 47/53 is broken.
+- **Chế độ shadow**: tác động người dùng bằng không. Một smoke test, không phải một kiểm thử chất lượng.
+- **Canary**: rollout dần đến người dùng thực, với các gate chỉ số.
+- **Tính không tất định**: biến thiên độ chính xác lên đến 15% giữa các lần chạy trên các đầu vào giống hệt.
+- **Cờ chính sách**: rollback trong cấu hình. Nó mất vài giây, không phải vài giờ.
+- **Ghim mô hình**: digest registry bất biến. Nó không tự động nâng cấp.
+- **Đánh giá so với A/B**: một đánh giá hỏi "mô hình có thể làm công việc không?" Một kiểm thử A/B hỏi "người dùng có quan tâm không?"
+- **CUPED**: hồi quy loại bỏ phương sai giai đoạn trước. Mức giảm điển hình là 30-70%.
+- **SRM**: không khớp tỷ lệ mẫu. Một phần chia 50/50 cho 47/53 là bị hỏng.
 
 ## Sequential stop rule
 type: annotated-code
@@ -99,76 +99,76 @@ edge | obs | feedback | findings
 type: command-table
 from: phases/17-infrastructure-and-production/24-chaos-engineering-llm/code/main.py
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `ERROR_BUDGET_PER_DAY = 0.001` | 99.9% SLO |
-| `EXPECTED_ERROR_RATE = 0.0005` | Baseline error rate |
-| `burn_rate > 2.0` | First half of the abort rule |
-| `e.blast_radius_pct > 0.2` | Second half. Both must be true |
-| `pod kill (1 decode replica)` | 5 min, 5% blast. Completes |
-| `provider 429 fallback` | 5 min, 30% blast. Aborts |
-| `malformed prompt tokenizer stall` | 3 min, 10% blast. Completes |
+| `ERROR_BUDGET_PER_DAY = 0.001` | SLO 99.9% |
+| `EXPECTED_ERROR_RATE = 0.0005` | Tỷ lệ lỗi baseline |
+| `burn_rate > 2.0` | Nửa đầu của quy tắc hủy |
+| `e.blast_radius_pct > 0.2` | Nửa thứ hai. Cả hai phải đúng |
+| `pod kill (1 decode replica)` | 5 phút, phạm vi tác động 5%. Hoàn thành |
+| `provider 429 fallback` | 5 phút, phạm vi tác động 30%. Hủy |
+| `malformed prompt tokenizer stall` | 3 phút, phạm vi tác động 10%. Hoàn thành |
 
 ## Drift explainer commands
 type: command-table
 span: 2
 from: projects/configuration-drift-explainer/README.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `go run . --input fixtures/config.json --out /tmp/drift.json` | Write the drift report to a file |
-| `go build -o /tmp/drift-explainer .` | Build the binary |
-| `/tmp/drift-explainer --input fixtures/config.json --check` | Return 2 when drift exists |
-| `python3 scripts/project_test.py configuration-drift-explainer --init <work>` | Make a fresh starter |
-| `python3 scripts/project_test.py configuration-drift-explainer --stage 1 --path <work> --strict` | Grade one stage |
-| `python3 scripts/project_test.py configuration-drift-explainer --all --solution --strict` | Grade the reference solution |
+| `go run . --input fixtures/config.json --out /tmp/drift.json` | Ghi báo cáo drift vào một file |
+| `go build -o /tmp/drift-explainer .` | Build binary |
+| `/tmp/drift-explainer --input fixtures/config.json --check` | Trả về 2 khi drift tồn tại |
+| `python3 scripts/project_test.py configuration-drift-explainer --init <work>` | Tạo một bộ khởi đầu mới |
+| `python3 scripts/project_test.py configuration-drift-explainer --stage 1 --path <work> --strict` | Chấm một giai đoạn |
+| `python3 scripts/project_test.py configuration-drift-explainer --all --solution --strict` | Chấm lời giải tham chiếu |
 
 ## Drift report
 type: concepts
 from: projects/configuration-drift-explainer/solution/main.go, projects/configuration-drift-explainer/README.md
 
-- **Input**: `layers`, `observed` and optional `sensitive`. Later layers win.
-- **equal**: the effective value and the observed value match.
-- **changed**: the values differ under `reflect.DeepEqual`.
-- **missing**: the layers declare the key. The observed config does not.
-- **unexpected**: the observed config has a key that no layer declares.
-- **History**: every layer that set the key, in order. Shadowed values stay.
-- **Redaction**: password, secret, token, api-key and credential names become `[REDACTED]`.
-- **Output**: `schemaVersion` 1. The file has owner-only permissions `0600`.
+- **Đầu vào**: `layers`, `observed` và `sensitive` tùy chọn. Các lớp sau thắng.
+- **equal**: giá trị hiệu dụng và giá trị quan sát khớp nhau.
+- **changed**: các giá trị khác nhau theo `reflect.DeepEqual`.
+- **missing**: các lớp khai báo khóa. Cấu hình quan sát không khai báo.
+- **unexpected**: cấu hình quan sát có một khóa mà không lớp nào khai báo.
+- **Lịch sử**: mọi lớp đã đặt khóa, theo thứ tự. Các giá trị bị che vẫn ở lại.
+- **Che giấu**: các tên password, secret, token, api-key và credential trở thành `[REDACTED]`.
+- **Đầu ra**: `schemaVersion` 1. File có các quyền chỉ chủ sở hữu `0600`.
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/17-infrastructure-and-production/20-shadow-canary-progressive/docs/en.md, phases/17-infrastructure-and-production/21-ab-testing-llm-features/docs/en.md, phases/17-infrastructure-and-production/24-chaos-engineering-llm/docs/en.md, projects/configuration-drift-explainer/README.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Cost up 40% a day after the flip | No shadow or canary step | Shadow first. Gate cost at 20% over baseline |
-| Rollback takes 3 hours | Rollback needs a redeploy | Flip the policy flag. Pin the old digest |
-| Canary gates false alarm | Gates sit inside the noise floor | Set gates above the noise floor |
-| Feedback gate noisy at 1% | Only 50-150 data points per window | Pause longer at each step |
-| 50/50 split gives 47/53 | SRM. Assignment is broken | Fix the assignment hash first |
-| A/B never reaches significance | Non-determinism lowers effective sample size | Multiply sample size by 1.3 to 1.5 |
-| OOM after provider 429s | Gateway retries amplify concurrency | Inject one provider 429 for 5 minutes |
-| Secret value in the drift report | Innocent key name hides a secret | Add the key to `sensitive` |
+| Chi phí tăng 40% một ngày sau khi chuyển | Không có bước shadow hoặc canary | Shadow trước. Gate chi phí tại 20% trên baseline |
+| Rollback mất 3 giờ | Rollback cần một lần triển khai lại | Chuyển cờ chính sách. Ghim digest cũ |
+| Các gate canary cảnh báo sai | Các gate nằm trong sàn nhiễu | Đặt các gate trên sàn nhiễu |
+| Gate phản hồi nhiễu tại 1% | Chỉ 50-150 điểm dữ liệu mỗi cửa sổ | Tạm dừng lâu hơn tại mỗi bước |
+| Phần chia 50/50 cho 47/53 | SRM. Phân bổ bị hỏng | Sửa hash phân bổ trước |
+| A/B không bao giờ đạt ý nghĩa | Tính không tất định giảm kích thước mẫu hiệu dụng | Nhân kích thước mẫu với 1.3 đến 1.5 |
+| OOM sau các 429 provider | Các lần thử lại gateway khuếch đại tính đồng thời | Chèn một 429 provider trong 5 phút |
+| Giá trị bí mật trong báo cáo drift | Tên khóa vô hại che giấu một bí mật | Thêm khóa vào `sensitive` |
 
 ## Q&A
 type: qa
 from: phases/17-infrastructure-and-production/20-shadow-canary-progressive/docs/en.md, phases/17-infrastructure-and-production/21-ab-testing-llm-features/docs/en.md, phases/17-infrastructure-and-production/24-chaos-engineering-llm/code/main.py, projects/configuration-drift-explainer/README.md
 
-- **Does shadow mode prove quality?** No. It catches cost, length, refusal and hard errors only.
-- **When do you skip the A/B step?** When the new model is only an improved version.
-- **Is "stable" equal to baseline?** No. Stable means within expected variance.
-- **20 tests at 95% confidence?** One false positive by chance. Use Bonferroni or Benjamini-Hochberg.
-- **Which chaos experiment aborts?** Provider 429. Burn rate is over 2.0 and blast radius is over 20%.
-- **What does `--check` return on drift?** Exit status 2.
+- **Chế độ shadow có chứng minh chất lượng không?** Không. Nó chỉ phát hiện chi phí, độ dài, từ chối và các lỗi cứng.
+- **Khi nào bạn bỏ qua bước A/B?** Khi mô hình mới chỉ là một phiên bản được cải thiện.
+- **"Ổn định" có bằng baseline không?** Không. Ổn định nghĩa là trong phương sai dự kiến.
+- **20 kiểm định tại độ tin cậy 95%?** Một dương tính giả do ngẫu nhiên. Sử dụng Bonferroni hoặc Benjamini-Hochberg.
+- **Thí nghiệm chaos nào hủy?** Provider 429. Burn rate trên 2.0 và bán kính tác động trên 20%.
+- **`--check` trả về gì khi có drift?** Trạng thái thoát 2.
 
 ## Tips
 type: tips
 from: phases/17-infrastructure-and-production/20-shadow-canary-progressive/docs/en.md, phases/17-infrastructure-and-production/24-chaos-engineering-llm/docs/en.md, projects/configuration-drift-explainer/README.md
 
-- Fix the rollback path before you roll. It must not need a redeploy.
-- Track cost per request. A 20% better model can cost 3x per call.
-- Pause chaos when daily error-budget burn exceeds 2x expected.
-- First chaos test: pod-kill one decode replica under steady traffic.
-- Cadence: weekly canary, monthly game day, quarterly audit.
-- Put named source identifiers in layer names, never secret values.
+- Sửa đường rollback trước khi bạn rollout. Nó không được cần một lần triển khai lại.
+- Theo dõi chi phí mỗi yêu cầu. Một mô hình tốt hơn 20% có thể tốn 3x mỗi lần gọi.
+- Tạm dừng chaos khi mức tiêu ngân sách lỗi hằng ngày vượt quá 2x dự kiến.
+- Kiểm thử chaos đầu tiên: pod-kill một replica decode dưới lưu lượng ổn định.
+- Nhịp: canary hằng tuần, game day hằng tháng, kiểm toán hằng quý.
+- Đặt các định danh nguồn được nêu tên trong tên lớp, không bao giờ các giá trị bí mật.

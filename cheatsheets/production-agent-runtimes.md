@@ -2,7 +2,7 @@
 id: production-agent-runtimes
 title: Production Agent Runtimes and Queues
 code: PA
-subtitle: Pick a runtime shape, checkpoint and replay, lease and fence jobs, retry scoped reads. Python and Go.
+subtitle: Chọn một dạng runtime, checkpoint và phát lại, lease và fence các công việc, thử lại các lần đọc có phạm vi. Python và Go.
 hue: 30
 sources: phases/14-agent-engineering/29-production-runtimes, phases/15-autonomous-systems/12-durable-execution, phases/16-multi-agent-and-swarms/22-production-scaling-queues-checkpoints, projects/durable-agent-jobs, projects/cloud-agent-with-aws-strands
 source_hash: e1799546605e724e
@@ -12,14 +12,14 @@ source_hash: e1799546605e724e
 type: concepts
 from: phases/14-agent-engineering/29-production-runtimes/docs/en.md, phases/15-autonomous-systems/12-durable-execution/docs/en.md, phases/16-multi-agent-and-swarms/22-production-scaling-queues-checkpoints/docs/en.md
 
-- **Request-response**: synchronous HTTP. The user waits. Short tasks only (<30s).
-- **Streaming**: SSE or WebSocket. Watch first-token latency and tail latency.
-- **Durable execution**: state checkpointed after every step. Auto-resumes on failure.
-- **Queue-based**: producer, worker pool, DLQ. Watch queue depth and DLQ size.
-- **Event-driven**: the agent subscribes to triggers. Watch event-to-start latency.
-- **Scheduled**: cron-shaped. Combine with durable execution.
-- **Workflow and activity**: deterministic orchestration code. Each LLM or tool call is a logged activity.
-- **Exactly-once effective**: at-least-once delivery plus an idempotent consumer.
+- **Yêu cầu-phản hồi**: HTTP đồng bộ. Người dùng chờ. Chỉ các tác vụ ngắn (<30s).
+- **Streaming**: SSE hoặc WebSocket. Theo dõi độ trễ token đầu tiên và độ trễ đuôi.
+- **Thực thi bền vững**: trạng thái được checkpoint sau mỗi bước. Tự động tiếp tục khi thất bại.
+- **Dựa trên hàng đợi**: producer, pool worker, DLQ. Theo dõi độ sâu hàng đợi và kích thước DLQ.
+- **Hướng sự kiện**: agent đăng ký các trigger. Theo dõi độ trễ từ sự kiện đến bắt đầu.
+- **Theo lịch**: dạng cron. Kết hợp với thực thi bền vững.
+- **Workflow và activity**: mã điều phối tất định. Mỗi lần gọi LLM hoặc công cụ là một activity được ghi log.
+- **Hiệu dụng đúng một lần**: giao ít nhất một lần cộng với một consumer idempotent.
 
 ## Durable job store
 type: architecture
@@ -43,40 +43,40 @@ edge | wrk | eff | receipt
 type: flow
 from: projects/durable-agent-jobs/solution/stage1.go, projects/durable-agent-jobs/solution/stage2.go, projects/durable-agent-jobs/solution/stage3.go, projects/durable-agent-jobs/solution/stage4.go
 
-1. **NewJob**: the ID must match `^[a-z][a-z0-9-]{0,63}$`. State is queued, version 0.
-2. **ClaimJob**: needs the expected version and state queued. Else `ErrConflict`.
-3. **ClaimJob**: `Attempts >= maxAttempts` gives `ErrLimit`.
-4. **ClaimJob**: `Version++`, `Attempts++`, `LeaseUntil = now + ttl`, state running.
-5. **Finish**: current version, state running and `now < LeaseUntil`. State completed.
-6. **Reclaim**: running and `now >= LeaseUntil`. State queued, `Version++` fences the old worker.
-7. **Save**: `ValidateJobs`, write temp, `f.Sync()`, `os.Rename`. Limit 4 MiB.
+1. **NewJob**: ID phải khớp `^[a-z][a-z0-9-]{0,63}$`. Trạng thái là queued, phiên bản 0.
+2. **ClaimJob**: cần phiên bản dự kiến và trạng thái queued. Nếu không `ErrConflict`.
+3. **ClaimJob**: `Attempts >= maxAttempts` cho `ErrLimit`.
+4. **ClaimJob**: `Version++`, `Attempts++`, `LeaseUntil = now + ttl`, trạng thái running.
+5. **Finish**: phiên bản hiện tại, trạng thái running và `now < LeaseUntil`. Trạng thái completed.
+6. **Reclaim**: running và `now >= LeaseUntil`. Trạng thái queued, `Version++` fence worker cũ.
+7. **Save**: `ValidateJobs`, ghi tạm, `f.Sync()`, `os.Rename`. Giới hạn 4 MiB.
 
 ## Durable jobs CLI
 type: command-table
 from: projects/durable-agent-jobs/README.md, projects/durable-agent-jobs/API.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `go build -o /tmp/durable-jobs .` | Builds the reference binary in `solution` |
-| `enqueue --store <dir> --input <file>` | Adds jobs. Identical redelivery is safe |
-| `worker --store <dir> --max-jobs 100` | Claims and runs up to 100 jobs |
-| `status --store <dir>` | Shows jobs, available effects and scope |
-| `--crash-after effect` | Exits 86 after the receipt exists |
-| `--crash-after claim` | Exits 86 before an output exists |
-| `--now-ms 111 --lease-ms 10` | Logical clock. The old lease expired |
-| `go run . demo` | Runs the effect-crash sequence |
+| `go build -o /tmp/durable-jobs .` | Build binary tham chiếu trong `solution` |
+| `enqueue --store <dir> --input <file>` | Thêm các công việc. Giao lại giống hệt là an toàn |
+| `worker --store <dir> --max-jobs 100` | Nhận và chạy tối đa 100 công việc |
+| `status --store <dir>` | Hiển thị các công việc, các effect có sẵn và phạm vi |
+| `--crash-after effect` | Thoát 86 sau khi biên nhận tồn tại |
+| `--crash-after claim` | Thoát 86 trước khi một đầu ra tồn tại |
+| `--now-ms 111 --lease-ms 10` | Đồng hồ logic. Lease cũ đã hết hạn |
+| `go run . demo` | Chạy chuỗi effect-sự cố |
 
 ## Run the demos
 type: task-table
 from: phases/14-agent-engineering/29-production-runtimes/docs/en.md, projects/durable-agent-jobs/README.md, projects/cloud-agent-with-aws-strands/README.md, projects/cloud-agent-with-aws-strands/requirements-framework.txt
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Run a lesson demo | `python3 code/main.py` |
-| Grade a project reference | `--all --solution --strict` |
-| Run the cloud reader | `python3 cli.py samples/input.json` |
-| Read live AWS instead | `python3 cli.py <input> --mode aws` |
-| Pin the optional SDK | `strands-agents==1.57.1` |
+| Chạy một bản demo bài học | `python3 code/main.py` |
+| Chấm một tham chiếu dự án | `--all --solution --strict` |
+| Chạy bộ đọc đám mây | `python3 cli.py samples/input.json` |
+| Thay vào đó đọc AWS trực tiếp | `python3 cli.py <input> --mode aws` |
+| Ghim SDK tùy chọn | `strands-agents==1.57.1` |
 
 ## Activity replay from an event log
 type: annotated-code
@@ -133,50 +133,50 @@ parse_model_plan(text, scope)    # the model plan goes to validate_plan
 type: defaults
 from: projects/durable-agent-jobs/API.md, projects/durable-agent-jobs/solution/main.go, projects/cloud-agent-with-aws-strands/solution/executor.py, projects/cloud-agent-with-aws-strands/solution/retry.py, projects/cloud-agent-with-aws-strands/solution/cli.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `--lease-ms` | 30000 | Claim lease in milliseconds |
-| `--max-attempts` | 3 | Then the job waits for manual reconciliation |
-| `--max-jobs` | 1 | Jobs for one worker invocation |
-| `--delay-ms` | 0 | Range 0..60000 |
-| `--now-ms` | -1 | -1 means current wall time |
-| `max_steps` | 5 | Step budget. `max_chars` is 4000 |
-| `retries` | 2 | In `cached_read`. The CLI `run` passes 1 |
+| `--lease-ms` | 30000 | Lease nhận tính bằng mili giây |
+| `--max-attempts` | 3 | Sau đó công việc chờ hòa giải thủ công |
+| `--max-jobs` | 1 | Các công việc cho một lần gọi worker |
+| `--delay-ms` | 0 | Phạm vi 0..60000 |
+| `--now-ms` | -1 | -1 nghĩa là thời gian thực hiện tại |
+| `max_steps` | 5 | Ngân sách bước. `max_chars` là 4000 |
+| `retries` | 2 | Trong `cached_read`. CLI `run` truyền 1 |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/14-agent-engineering/29-production-runtimes/docs/en.md, phases/15-autonomous-systems/12-durable-execution/docs/en.md, phases/16-multi-agent-and-swarms/22-production-scaling-queues-checkpoints/docs/en.md, projects/durable-agent-jobs/README.md, projects/durable-agent-jobs/API.md, projects/durable-agent-jobs/solution/stage3.go
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Users hang up, retries compound | Request-response for a 5-minute task | Use a queue or durable shape |
-| Failed jobs vanish | Queue workers without dead-letter | Add a DLQ and surface DLQ size |
-| Failures invisible until a user reports | Background run without trace export | Export OpenTelemetry GenAI spans |
-| Crash reruns tools and re-bills LLM calls | Naive `while True` loop | Log each call as an activity and replay |
-| Completion returns conflict | Stale worker: version or lease changed | The new claim finishes the job |
-| Job stays at the attempt cap | `--max-attempts` reached | Reconcile the visible job manually |
-| Replay diverges | Wall clock inside a workflow decision | Register it as a side effect |
-| 10,000 calls use 10GB of stacks | One thread for each LLM call | Use async for the I/O layer |
+| Người dùng ngắt, các lần thử lại chồng chất | Yêu cầu-phản hồi cho một tác vụ 5 phút | Sử dụng một hàng đợi hoặc dạng bền vững |
+| Các công việc thất bại biến mất | Các worker hàng đợi không có dead-letter | Thêm một DLQ và hiển thị kích thước DLQ |
+| Các thất bại không nhìn thấy cho đến khi một người dùng báo cáo | Lần chạy nền không xuất trace | Xuất các span OpenTelemetry GenAI |
+| Sự cố chạy lại các công cụ và tính tiền lại các lần gọi LLM | Vòng lặp `while True` ngây thơ | Ghi log mỗi lần gọi như một activity và phát lại |
+| Hoàn thành trả về xung đột | Worker lỗi thời: phiên bản hoặc lease thay đổi | Lần nhận mới hoàn tất công việc |
+| Công việc ở lại giới hạn số lần thử | Đã đạt `--max-attempts` | Hòa giải công việc nhìn thấy được một cách thủ công |
+| Phát lại phân kỳ | Đồng hồ thời gian thực bên trong một quyết định workflow | Đăng ký nó như một tác dụng phụ |
+| 10,000 lần gọi dùng 10GB stack | Một luồng cho mỗi lần gọi LLM | Sử dụng bất đồng bộ cho lớp I/O |
 
 ## Questions
 type: qa
 from: phases/15-autonomous-systems/12-durable-execution/docs/en.md, projects/durable-agent-jobs/README.md, projects/cloud-agent-with-aws-strands/README.md, phases/16-multi-agent-and-swarms/22-production-scaling-queues-checkpoints/docs/en.md
 
-- **Which checkpoint backend?** PostgreSQL survives deploys. SQLite is local-dev only. Redis is ephemeral unless AOF/snapshot configured.
-- **When is durable execution wrong?** Runs shorter than a few minutes with no human input, or strictly read-only retrieval.
-- **Does durability fix the 35-minute degradation?** No. Add fresh HITL on re-entry and budget kill switches.
-- **Is the receipt exactly once?** No. Execution is at least once. The receipt makes only this local effect idempotent.
-- **Why two provider reads for three steps?** Repeated metrics.read uses the request-local cache.
-- **What does recovery show?** `incident-summary` is completed v4, attempts 2, with `reused_effect: true`.
+- **Backend checkpoint nào?** PostgreSQL tồn tại qua các lần triển khai. SQLite chỉ dành cho phát triển cục bộ. Redis là tạm thời trừ khi cấu hình AOF/snapshot.
+- **Khi nào thực thi bền vững không phù hợp?** Các lần chạy ngắn hơn vài phút không có đầu vào con người, hoặc truy xuất chỉ đọc nghiêm ngặt.
+- **Độ bền vững có sửa sự suy giảm 35 phút không?** Không. Thêm HITL mới khi vào lại và các công tắc ngắt ngân sách.
+- **Biên nhận có đúng một lần không?** Không. Thực thi là ít nhất một lần. Biên nhận chỉ làm effect cục bộ này idempotent.
+- **Tại sao hai lần đọc provider cho ba bước?** metrics.read lặp lại sử dụng cache cục bộ yêu cầu.
+- **Khôi phục hiển thị gì?** `incident-summary` là completed v4, attempts 2, với `reused_effect: true`.
 
 ## Tips
 type: tips
 from: phases/16-multi-agent-and-swarms/22-production-scaling-queues-checkpoints/docs/en.md, projects/durable-agent-jobs/README.md, projects/durable-agent-jobs/API.md
 
-- Start with FastAPI + Postgres. Upgrade when you measure it failing.
-- Put a dedup key in every side-effect call.
-- Use the outbox pattern for payments and external API calls.
-- Use rainbow deploys. Never kill in-flight agent runs during deploys.
-- Use async for I/O. Use threads only for CPU-bound post-processing.
-- Keep the job store on one local POSIX filesystem. Do not put it on NFS.
-- Do not edit storage files while workers run.
+- Bắt đầu với FastAPI + Postgres. Nâng cấp khi bạn đo thấy nó thất bại.
+- Đặt một khóa khử trùng lặp trong mọi lần gọi có tác dụng phụ.
+- Sử dụng mẫu outbox cho các khoản thanh toán và các lần gọi API bên ngoài.
+- Sử dụng triển khai rainbow. Không bao giờ dừng các lần chạy agent đang thực hiện trong các lần triển khai.
+- Sử dụng bất đồng bộ cho I/O. Chỉ sử dụng các luồng cho hậu xử lý phụ thuộc CPU.
+- Giữ kho công việc trên một hệ thống file POSIX cục bộ. Không đặt nó trên NFS.
+- Không chỉnh sửa các file lưu trữ trong khi các worker chạy.
