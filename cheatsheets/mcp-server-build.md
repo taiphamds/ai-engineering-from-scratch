@@ -2,7 +2,7 @@
 id: mcp-server-build
 title: Building an MCP Server
 code: BM
-subtitle: Validate, dispatch, wrap and cache a stateless MCP 2026-07-28 server. Tools, resources, prompts, policy.
+subtitle: Xác thực, điều phối, bao bọc và cache một server MCP 2026-07-28 không trạng thái. Các công cụ, tài nguyên, prompt, chính sách.
 hue: 172
 sources: phases/13-tools-and-protocols/07-building-an-mcp-server, phases/13-tools-and-protocols/10-mcp-resources-and-prompts, phases/13-tools-and-protocols/28-mcp-tool-contracts-and-content, phases/19-capstone-projects/13-mcp-server-with-registry, projects/memory-server
 source_hash: 04ba5f070c3f22cc
@@ -12,26 +12,26 @@ source_hash: 04ba5f070c3f22cc
 type: task-table
 from: phases/13-tools-and-protocols/07-building-an-mcp-server/docs/en.md, phases/13-tools-and-protocols/07-building-an-mcp-server/code/main.py, phases/13-tools-and-protocols/10-mcp-resources-and-prompts/docs/en.md, phases/13-tools-and-protocols/28-mcp-tool-contracts-and-content/docs/en.md, phases/19-capstone-projects/13-mcp-server-with-registry/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Serve on stdio | `python3 main.py` |
-| Run the finite demo | `python3 main.py --demo` |
-| Run the TypeScript port | `npx tsx main.ts --demo` |
-| Run the lesson tests | `python3 -m unittest discover tests -v` |
-| Build a request with `_meta` | `make_request(2, "tools/list")` |
-| Run the capstone model | `python3 code/main.py` |
-| Check the capstone TypeScript | `npm run typecheck` |
+| Phục vụ trên stdio | `python3 main.py` |
+| Chạy bản minh họa hữu hạn | `python3 main.py --demo` |
+| Chạy bản chuyển TypeScript | `npx tsx main.ts --demo` |
+| Chạy các kiểm thử bài học | `python3 -m unittest discover tests -v` |
+| Tạo một yêu cầu với `_meta` | `make_request(2, "tools/list")` |
+| Chạy mô hình capstone | `python3 code/main.py` |
+| Kiểm tra TypeScript capstone | `npm run typecheck` |
 
 ## The dispatch loop
 type: flow
 from: phases/13-tools-and-protocols/07-building-an-mcp-server/docs/en.md, phases/13-tools-and-protocols/07-building-an-mcp-server/code/main.py
 
-1. **serve_stdio**: Reads one line from stdin. Bad JSON gives `-32700`.
-2. **dispatch**: No `id` means a notification. The server sends no response.
-3. **validate_request**: Checks `params._meta` for version and capabilities.
-4. **HANDLERS**: Routes by `method`. An unknown method gives `-32601`.
-5. **complete**: Adds `resultType` and serverInfo to the handler result.
-6. **serve_stdio**: Writes one JSON line to stdout, flushes, forgets the metadata.
+1. **serve_stdio**: Đọc một dòng từ stdin. JSON lỗi cho `-32700`.
+2. **dispatch**: Không có `id` nghĩa là một thông báo. Server không gửi phản hồi.
+3. **validate_request**: Kiểm tra `params._meta` về phiên bản và các capability.
+4. **HANDLERS**: Định tuyến theo `method`. Một phương thức không rõ cho `-32601`.
+5. **complete**: Thêm `resultType` và serverInfo vào kết quả handler.
+6. **serve_stdio**: Ghi một dòng JSON vào stdout, flush, quên metadata.
 
 ## Validate and wrap every request
 type: annotated-code
@@ -77,79 +77,79 @@ def handle_tools_call(params):
 type: comparison
 from: phases/13-tools-and-protocols/10-mcp-resources-and-prompts/docs/en.md
 
-| Factor | Tool | Resource | Prompt |
+| Yếu tố | Công cụ | Tài nguyên | Prompt |
 |---|---|---|---|
-| Intent | Perform an operation | Read content at a URI | Start a message workflow |
-| Chooser | Model or application | Host, application or user | User through host UI |
-| Result | Structured action result | Text or binary content | Prompt messages |
-| Methods | `tools/list`, `tools/call` | `resources/list`, `resources/read` | `prompts/list`, `prompts/get` |
-| Example | `delete_note` | `notes://note-1` | `review_note` |
+| Ý định | Thực hiện một thao tác | Đọc nội dung tại một URI | Bắt đầu một workflow tin nhắn |
+| Bên chọn | Mô hình hoặc ứng dụng | Host, ứng dụng hoặc người dùng | Người dùng qua UI host |
+| Kết quả | Kết quả hành động có cấu trúc | Nội dung văn bản hoặc nhị phân | Các tin nhắn prompt |
+| Các phương thức | `tools/list`, `tools/call` | `resources/list`, `resources/read` | `prompts/list`, `prompts/get` |
+| Ví dụ | `delete_note` | `notes://note-1` | `review_note` |
 
 ## Tips
 type: tips
 from: phases/13-tools-and-protocols/07-building-an-mcp-server/docs/en.md, phases/13-tools-and-protocols/10-mcp-resources-and-prompts/docs/en.md, phases/13-tools-and-protocols/28-mcp-tool-contracts-and-content/docs/en.md, phases/19-capstone-projects/13-mcp-server-with-registry/docs/en.md, projects/memory-server/solution
 
-- Use `cacheScope: "private"` for user data. Use `ttlMs: 0` for secrets.
-- Reject descriptors that mirror `password`, `secret`, `token` or `authorization`.
-- Cap request bodies. The memory server sends 413 above 50000 bytes.
+- Dùng `cacheScope: "private"` cho dữ liệu người dùng. Dùng `ttlMs: 0` cho các bí mật.
+- Từ chối các descriptor phản chiếu `password`, `secret`, `token` hoặc `authorization`.
+- Giới hạn nội dung các yêu cầu. Server bộ nhớ gửi 413 trên 50000 byte.
 
 ## Cache hints in the lessons
 type: defaults
 span: 1
 from: phases/13-tools-and-protocols/07-building-an-mcp-server/code/main.py, phases/13-tools-and-protocols/10-mcp-resources-and-prompts/code/main.py, phases/13-tools-and-protocols/28-mcp-tool-contracts-and-content/code/main.py, phases/19-capstone-projects/13-mcp-server-with-registry/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
 | `server/discover` ttl | 3_600_000 | ms, `cacheScope` public |
-| `tools/list` ttl | 60_000 | public. Capstone uses private |
-| `resources/list` ttl | 10_000 | Lesson 07, private |
-| `resources/read` ttl | 5_000 | Lesson 07, private |
-| `prompts/list` ttl | 600_000 | Lesson 10, public |
-| `cache_scope` | private | `complete()` default in lesson 07 |
-| `limit` of `notes_search` | 10 | Integer from 1 through 50 |
-| `MAX_TOOL_LIST_PAGES` | 100 | Lesson 28 client page cap |
+| `tools/list` ttl | 60_000 | public. Capstone dùng private |
+| `resources/list` ttl | 10_000 | Bài 07, private |
+| `resources/read` ttl | 5_000 | Bài 07, private |
+| `prompts/list` ttl | 600_000 | Bài 10, public |
+| `cache_scope` | private | Mặc định `complete()` trong bài 07 |
+| `limit` của `notes_search` | 10 | Số nguyên từ 1 đến 50 |
+| `MAX_TOOL_LIST_PAGES` | 100 | Giới hạn trang client Bài 28 |
 
 ## Error codes
 type: troubleshooting
 from: phases/13-tools-and-protocols/07-building-an-mcp-server/docs/en.md, phases/13-tools-and-protocols/07-building-an-mcp-server/code/main.py, phases/13-tools-and-protocols/10-mcp-resources-and-prompts/docs/en.md, phases/13-tools-and-protocols/28-mcp-tool-contracts-and-content/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| `-32700` Parse error | Line is not JSON | Send one JSON object per line |
-| `-32600` Invalid Request | No `jsonrpc` 2.0 or no method | Fix the envelope |
-| `-32602` invalid params | `params._meta` missing | Send version and capabilities each time |
-| `-32022` | Unsupported version string | Retry with a version from `supported` |
-| `-32601` | Method not in `HANDLERS` | Add the handler or fix the name |
-| `-32602` on `resources/read` | Unknown or invalid URI | Never return an empty read |
-| HTTP `400` and `-32020` | `Mcp-Param-*` header differs from body | Reject before dispatch |
-| Client parse fails | Logs on stdout | Write diagnostics to stderr |
+| `-32700` Parse error | Dòng không phải JSON | Gửi một đối tượng JSON mỗi dòng |
+| `-32600` Invalid Request | Không có `jsonrpc` 2.0 hoặc không có phương thức | Sửa envelope |
+| `-32602` invalid params | Thiếu `params._meta` | Gửi phiên bản và các capability mỗi lần |
+| `-32022` | Chuỗi phiên bản không được hỗ trợ | Thử lại với một phiên bản từ `supported` |
+| `-32601` | Phương thức không có trong `HANDLERS` | Thêm handler hoặc sửa tên |
+| `-32602` trên `resources/read` | URI không rõ hoặc không hợp lệ | Không bao giờ trả về một lần đọc rỗng |
+| HTTP `400` và `-32020` | Header `Mcp-Param-*` khác với nội dung | Từ chối trước điều phối |
+| Phân tích client thất bại | Các nhật ký trên stdout | Ghi các chẩn đoán vào stderr |
 
 ## Tool contracts
 type: concepts
 from: phases/13-tools-and-protocols/28-mcp-tool-contracts-and-content/docs/en.md, phases/13-tools-and-protocols/28-mcp-tool-contracts-and-content/code/main.py
 
-- **inputSchema**: JSON Schema. With no `$schema`, the dialect is 2020-12.
-- **No arguments**: `{"type": "object", "additionalProperties": false}`.
-- **outputSchema**: Optional. Once published, every result carries conforming `structuredContent`.
-- **structuredContent**: Any JSON value. Also send the JSON as a text block.
-- **Content blocks**: `text`, `image`, `audio`, `resource_link`, `resource`.
-- **x-mcp-header**: Mirrors a top-level argument to `Mcp-Param-{name}`. String, integer or boolean only.
-- **Header encoding**: Non-ASCII or padded values use `=?base64?{Base64UTF8}?=`.
-- **Cursors**: Opaque. An empty `nextCursor` is valid. Stop only on `None`.
+- **inputSchema**: JSON Schema. Không có `$schema`, dialect là 2020-12.
+- **Không đối số**: `{"type": "object", "additionalProperties": false}`.
+- **outputSchema**: Tùy chọn. Khi đã xuất bản, mọi kết quả mang `structuredContent` tuân thủ.
+- **structuredContent**: Bất kỳ giá trị JSON nào. Cũng gửi JSON dưới dạng một block văn bản.
+- **Các block nội dung**: `text`, `image`, `audio`, `resource_link`, `resource`.
+- **x-mcp-header**: Phản chiếu một đối số cấp cao nhất vào `Mcp-Param-{name}`. Chỉ chuỗi, số nguyên hoặc boolean.
+- **Mã hóa header**: Các giá trị không phải ASCII hoặc có đệm dùng `=?base64?{Base64UTF8}?=`.
+- **Các cursor**: Opaque. Một `nextCursor` rỗng hợp lệ. Chỉ dừng ở `None`.
 
 ## Memory server project
 type: command-table
 from: projects/memory-server/README.md, projects/memory-server/API.md, projects/memory-server/project.json, projects/memory-server/solution
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `project_test.py --init <workspace>` | Creates your workspace. A fresh starter fails |
-| `project_test.py --all --path <workspace> --strict` | Grades all four stages |
-| `cli.ts --data-dir <dir> --put <file>` | Appends revision 1 to the JSONL log |
-| `cli.ts --data-dir <dir> --query "<text>"` | 0.6 lexical plus 0.4 cosine score |
-| `cli.ts --data-dir <dir> --history <id>` | Every revision with its source |
-| `--put <file> --revision 1` | Appends revision 2. Revision 0 conflicts |
-| `cli.ts --data-dir <dir> --serve --port 8788` | REST and MCP on one store. Needs MEMORY_TOKEN |
+| `project_test.py --init <workspace>` | Tạo không gian làm việc của bạn. Một bản khởi đầu mới thất bại |
+| `project_test.py --all --path <workspace> --strict` | Chấm điểm cả bốn giai đoạn |
+| `cli.ts --data-dir <dir> --put <file>` | Nối thêm phiên bản 1 vào nhật ký JSONL |
+| `cli.ts --data-dir <dir> --query "<text>"` | Điểm từ vựng 0.6 cộng cosine 0.4 |
+| `cli.ts --data-dir <dir> --history <id>` | Mọi phiên bản với nguồn của nó |
+| `--put <file> --revision 1` | Nối thêm phiên bản 2. Phiên bản 0 xung đột |
+| `cli.ts --data-dir <dir> --serve --port 8788` | REST và MCP trên một kho. Cần MEMORY_TOKEN |
 
 ## Capstone policy gate
 type: architecture
@@ -176,8 +176,8 @@ edge | rw | audit |
 type: qa
 from: phases/13-tools-and-protocols/07-building-an-mcp-server/docs/en.md, phases/13-tools-and-protocols/10-mcp-resources-and-prompts/docs/en.md, phases/13-tools-and-protocols/28-mcp-tool-contracts-and-content/docs/en.md, phases/19-capstone-projects/13-mcp-server-with-registry/docs/en.md, projects/memory-server/project.json
 
-- **Tool error or protocol error?** A failed valid call returns `isError: true`. A bad envelope returns a JSON-RPC error.
-- **Does discovery unlock the server?** No. `tools/list` carries the same request metadata.
-- **Can the server ask the client for input?** It returns `input_required`. It never sends its own request.
-- **How does a client learn a resource changed?** It opens `subscriptions/listen`. It then calls `resources/read` again.
-- **Do annotations authorize?** No. `readOnlyHint` and `destructiveHint` are hints only.
+- **Lỗi công cụ hay lỗi giao thức?** Một lần gọi hợp lệ thất bại trả về `isError: true`. Một envelope không hợp lệ trả về một lỗi JSON-RPC.
+- **Khám phá có mở khóa server không?** Không. `tools/list` mang cùng metadata yêu cầu.
+- **Server có thể hỏi client về đầu vào không?** Nó trả về `input_required`. Nó không bao giờ gửi yêu cầu riêng.
+- **Client biết một tài nguyên thay đổi như thế nào?** Nó mở `subscriptions/listen`. Sau đó nó gọi lại `resources/read`.
+- **Các chú thích có cấp quyền không?** Không. `readOnlyHint` và `destructiveHint` chỉ là các gợi ý.

@@ -2,7 +2,7 @@
 id: mcp-tasks-elicitation-apps
 title: MCP Tasks, Elicitation and Apps
 code: MT
-subtitle: Explicit scope, MRTR elicitation, durable Tasks, Apps UI resources and safe cancellation on MCP 2026-07-28.
+subtitle: Phạm vi tường minh, elicitation MRTR, các Task bền vững, tài nguyên UI Apps và hủy an toàn trên MCP 2026-07-28.
 hue: 280
 sources: phases/13-tools-and-protocols/12-mcp-roots-and-elicitation, phases/13-tools-and-protocols/13-mcp-async-tasks, phases/13-tools-and-protocols/14-mcp-apps, phases/13-tools-and-protocols/29-mcp-reliability-cancellation-and-flow-control
 source_hash: 79e5ebd870162891
@@ -12,13 +12,13 @@ source_hash: 79e5ebd870162891
 type: flow
 from: phases/13-tools-and-protocols/12-mcp-roots-and-elicitation/docs/en.md, phases/13-tools-and-protocols/12-mcp-roots-and-elicitation/code/main.py
 
-1. **Client**: sends `tools/call` id 1 with `elicitation: {"form": {}}` in `_meta` capabilities.
-2. **Server**: returns `resultType: "input_required"` with `inputRequests.delete_choice`.
-3. **Server**: signs `requestState` with principal, method, `argumentsDigest`, `candidateIds`, nonce, expiry.
-4. **Host**: renders the form. The user picks accept, decline or cancel.
-5. **Client**: retries `tools/call` with a fresh id 2, `inputResponses` and the same `requestState`.
-6. **Server**: verifies the state, re-authorizes the workspace and re-checks containment.
-7. **Server**: claims the nonce once, deletes, returns `resultType: "complete"`.
+1. **Client**: gửi `tools/call` id 1 với `elicitation: {"form": {}}` trong các capability `_meta`.
+2. **Server**: trả về `resultType: "input_required"` với `inputRequests.delete_choice`.
+3. **Server**: ký `requestState` với principal, method, `argumentsDigest`, `candidateIds`, nonce, hạn hết hiệu lực.
+4. **Host**: kết xuất biểu mẫu. Người dùng chọn accept, decline hoặc cancel.
+5. **Client**: thử lại `tools/call` với một id 2 mới, `inputResponses` và cùng `requestState`.
+6. **Server**: xác minh trạng thái, cấp quyền lại workspace và kiểm tra lại containment.
+7. **Server**: nhận quyền dùng nonce một lần, xóa, trả về `resultType: "complete"`.
 
 ## Task lifecycle on a stateless core
 type: architecture
@@ -46,16 +46,16 @@ edge | working | stop | tasks/cancel
 type: command-table
 from: phases/13-tools-and-protocols/13-mcp-async-tasks/docs/en.md, phases/13-tools-and-protocols/29-mcp-reliability-cancellation-and-flow-control/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `tasks/get` | Full snapshot. Outer `resultType` is always complete |
-| `tasks/update` | Sends `inputResponses`. Returns an empty ack |
-| `tasks/cancel` | Records cancel intent. The ack is not a final status |
-| `subscriptions/listen` | POST with a response SSE stream of task snapshots |
-| `notifications/tasks` | Full snapshot tagged with the listen request id |
-| `notifications/cancelled` | Request cancel on stdio only. Never for a Task |
-| Close the response stream | Request cancel on Streamable HTTP |
-| `tasks/status`, `tasks/result`, `tasks/list` | Removed. Method not found |
+| `tasks/get` | Snapshot đầy đủ. `resultType` bên ngoài luôn complete |
+| `tasks/update` | Gửi `inputResponses`. Trả về một ack rỗng |
+| `tasks/cancel` | Ghi lại ý định hủy. Ack không phải trạng thái cuối |
+| `subscriptions/listen` | POST với một luồng SSE phản hồi gồm các snapshot tác vụ |
+| `notifications/tasks` | Snapshot đầy đủ được gắn thẻ với id yêu cầu listen |
+| `notifications/cancelled` | Hủy yêu cầu chỉ trên stdio. Không bao giờ cho một Task |
+| Đóng luồng phản hồi | Hủy yêu cầu trên Streamable HTTP |
+| `tasks/status`, `tasks/result`, `tasks/list` | Đã loại bỏ. Method not found |
 
 ## Drive a durable task
 type: annotated-code
@@ -100,74 +100,74 @@ retry_delay_ms("<client>", attempt)             # capped at 8000 ms
 type: comparison
 from: phases/13-tools-and-protocols/12-mcp-roots-and-elicitation/docs/en.md, phases/13-tools-and-protocols/12-mcp-roots-and-elicitation/code/main.py
 
-| Factor | accept | decline | cancel |
+| Yếu tố | accept | decline | cancel |
 |---|---|---|---|
-| Meaning | User submitted | User refused | User dismissed |
-| Server action | Validate content, continue | Complete refusal result | Stop safely |
-| Nonce | Consumed with the delete | Consumed, no delete | Not consumed |
-| Retry later | No | No | Yes, until expiry |
-| Result | `deleted: True` | `deleted: False` | `deleted: False` |
+| Ý nghĩa | Người dùng đã gửi | Người dùng đã từ chối | Người dùng đã đóng |
+| Hành động server | Xác thực nội dung, tiếp tục | Hoàn tất kết quả từ chối | Dừng an toàn |
+| Nonce | Được tiêu thụ cùng lần xóa | Được tiêu thụ, không xóa | Không được tiêu thụ |
+| Thử lại sau | Không | Không | Có, đến khi hết hạn |
+| Kết quả | `deleted: True` | `deleted: False` | `deleted: False` |
 
 ## Numbers and defaults
 type: defaults
 from: phases/13-tools-and-protocols/13-mcp-async-tasks/code/main.py, phases/13-tools-and-protocols/12-mcp-roots-and-elicitation/code/main.py, phases/13-tools-and-protocols/14-mcp-apps/code/main.py, phases/13-tools-and-protocols/29-mcp-reliability-cancellation-and-flow-control/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Protocol version | 2026-07-28 | In `_meta` on every request |
-| Task `ttl_ms` | 900_000 | Measured from creation |
-| Task `poll_interval_ms` | 1_000 | Minimum suggested poll delay |
+| Phiên bản giao thức | 2026-07-28 | Trong `_meta` trên mọi yêu cầu |
+| Task `ttl_ms` | 900_000 | Được đo từ lúc tạo |
+| Task `poll_interval_ms` | 1_000 | Độ trễ poll tối thiểu được đề xuất |
 | `server/discover` `ttlMs` | 300_000 | `cacheScope` public |
-| `tools/list` `ttlMs` | 60_000 | Sorted by tool name |
-| `requestState` expiry | 300 | Seconds after the form |
-| `ReplayStore` `max_entries` | 1_000 | Full store gives -32023 |
-| Backoff cap | 8_000 | 250 ms times 2 per attempt |
+| `tools/list` `ttlMs` | 60_000 | Được sắp xếp theo tên công cụ |
+| Hạn hết hiệu lực `requestState` | 300 | Giây sau biểu mẫu |
+| `ReplayStore` `max_entries` | 1_000 | Kho đầy cho -32023 |
+| Giới hạn backoff | 8_000 | 250 ms nhân 2 mỗi lần thử |
 
 ## Errors and failures
 type: troubleshooting
 from: phases/13-tools-and-protocols/12-mcp-roots-and-elicitation/docs/en.md, phases/13-tools-and-protocols/13-mcp-async-tasks/docs/en.md, phases/13-tools-and-protocols/14-mcp-apps/docs/en.md, phases/13-tools-and-protocols/29-mcp-reliability-cancellation-and-flow-control/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| `-32602` | Missing or non-string protocol version | Send the version in `_meta` |
-| `-32022` | Unsupported version string | Read `supported` and `requested` data |
-| `-32021` | Missing form or tasks or ui capability | Declare it in this request |
-| `-32020` | Header and body disagree | Match `Mcp-Method` and `Mcp-Name` |
-| Task id gives not found | Handle sent before the store could read it | Persist before return |
-| Mutation runs twice | New JSON-RPC id used as dedupe | Add a durable idempotency key |
-| Hung work never ends | Progress resets every deadline | Keep an absolute maximum timeout |
-| UI says stopped, worker runs | Cancel ack read as final | Poll the Task to a terminal status |
+| `-32602` | Phiên bản giao thức thiếu hoặc không phải chuỗi | Gửi phiên bản trong `_meta` |
+| `-32022` | Chuỗi phiên bản không được hỗ trợ | Đọc dữ liệu `supported` và `requested` |
+| `-32021` | Thiếu capability form hoặc tasks hoặc ui | Khai báo nó trong yêu cầu này |
+| `-32020` | Header và nội dung không khớp | Khớp `Mcp-Method` và `Mcp-Name` |
+| Id task cho not found | Handle được gửi trước khi kho có thể đọc nó | Lưu bền vững trước khi trả về |
+| Thao tác thay đổi chạy hai lần | Id JSON-RPC mới được dùng để khử trùng lặp | Thêm một khóa idempotency bền vững |
+| Công việc treo không bao giờ kết thúc | Tiến trình đặt lại mọi thời hạn | Giữ một thời gian chờ tối đa tuyệt đối |
+| UI nói đã dừng, worker chạy | Ack hủy bị đọc thành cuối cùng | Poll Task đến một trạng thái kết thúc |
 
 ## Apps rules
 type: concepts
 from: phases/13-tools-and-protocols/14-mcp-apps/docs/en.md, phases/13-tools-and-protocols/14-mcp-apps/code/main.py
 
-- **Extension**: `io.modelcontextprotocol/ui`, declared by both peers on each request.
-- **Binding**: `_meta.ui.resourceUri` on the tool in `tools/list`, before any call.
-- **Resource**: `ui://notes/timeline.html` with MIME `text/html;profile=mcp-app`.
-- **CSP**: empty `connectDomains`, `resourceDomains`, `frameDomains`, `baseUriDomains` by default.
-- **Bridge**: View sends `ui/initialize`, then `ui/notifications/initialized` after the host answers.
-- **Fallback**: no ui capability gives the tool without `_meta.ui` and a text result.
-- **Cache key**: `ui://` URI, server identity and version, content digest, principal if private.
+- **Phần mở rộng**: `io.modelcontextprotocol/ui`, được cả hai peer khai báo trên mỗi yêu cầu.
+- **Ràng buộc**: `_meta.ui.resourceUri` trên công cụ trong `tools/list`, trước bất kỳ lần gọi nào.
+- **Tài nguyên**: `ui://notes/timeline.html` với MIME `text/html;profile=mcp-app`.
+- **CSP**: `connectDomains`, `resourceDomains`, `frameDomains`, `baseUriDomains` rỗng theo mặc định.
+- **Bridge**: View gửi `ui/initialize`, rồi `ui/notifications/initialized` sau khi host trả lời.
+- **Dự phòng**: không có capability ui cho công cụ không có `_meta.ui` và một kết quả văn bản.
+- **Khóa cache**: URI `ui://`, danh tính và phiên bản server, digest nội dung, principal nếu private.
 
 ## Scope rules
 type: tips
 from: phases/13-tools-and-protocols/12-mcp-roots-and-elicitation/docs/en.md
 
-- Roots are deprecated. Put scope in a `workspaceUri` argument or a resource URI.
-- Enforce three layers: authorization, containment and an OS sandbox.
-- Normalize the URI first. Then compare path components, not string prefixes.
-- Never use form mode for passwords, API keys, tokens or payment data.
-- URL mode `accept` means the user agreed to open the URL. It is not proof of completion.
-- An empty `"elicitation": {}` means form support. URL-only does not.
+- Roots đã deprecated. Đặt phạm vi trong một đối số `workspaceUri` hoặc một URI tài nguyên.
+- Áp đặt ba lớp: cấp quyền, containment và một sandbox OS.
+- Chuẩn hóa URI trước. Sau đó so sánh các thành phần đường dẫn, không phải các tiền tố chuỗi.
+- Không bao giờ dùng chế độ biểu mẫu cho mật khẩu, khóa API, token hoặc dữ liệu thanh toán.
+- `accept` chế độ URL nghĩa là người dùng đồng ý mở URL. Nó không phải bằng chứng hoàn tất.
+- Một `"elicitation": {}` rỗng nghĩa là hỗ trợ biểu mẫu. Chỉ URL thì không.
 
 ## Questions
 type: qa
 from: phases/13-tools-and-protocols/13-mcp-async-tasks/docs/en.md, phases/13-tools-and-protocols/14-mcp-apps/docs/en.md, phases/13-tools-and-protocols/29-mcp-reliability-cancellation-and-flow-control/docs/en.md
 
-- **Who decides that a call becomes a Task?** The server. The client only declares the extension.
-- **Where is the final task result?** Under `result` in the next `tasks/get` snapshot.
-- **Input before or after task creation?** Before: MRTR retry. After: `tasks/update`.
-- **Does `ui/initialize` start an MCP session?** No. It is the iframe bridge handshake only.
-- **Is an `isError: true` tool result a failed Task?** No. The Task is `completed`.
-- **Resume a dropped stream with `Last-Event-ID`?** No. Open a new listen request and refetch.
+- **Ai quyết định một lần gọi trở thành một Task?** Server. Client chỉ khai báo phần mở rộng.
+- **Kết quả task cuối cùng ở đâu?** Dưới `result` trong snapshot `tasks/get` tiếp theo.
+- **Đầu vào trước hay sau khi tạo task?** Trước: thử lại MRTR. Sau: `tasks/update`.
+- **`ui/initialize` có bắt đầu một phiên MCP không?** Không. Nó chỉ là bắt tay bridge iframe.
+- **Một kết quả công cụ `isError: true` có phải một Task thất bại không?** Không. Task là `completed`.
+- **Tiếp tục một luồng bị ngắt bằng `Last-Event-ID`?** Không. Mở một yêu cầu listen mới và tìm nạp lại.
