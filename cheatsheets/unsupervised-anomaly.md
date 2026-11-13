@@ -2,7 +2,7 @@
 id: unsupervised-anomaly
 title: Clustering, Dimensionality Reduction and Anomalies
 code: CD
-subtitle: Cluster, reduce and flag outliers without labels. K-Means, DBSCAN, GMM, PCA, Isolation Forest, LOF.
+subtitle: Phân cụm, giảm và gắn cờ các ngoại lệ không có nhãn. K-Means, DBSCAN, GMM, PCA, Isolation Forest, LOF.
 hue: 280
 sources: phases/02-ml-fundamentals/07-unsupervised-learning, phases/02-ml-fundamentals/16-anomaly-detection, phases/01-math-foundations/10-dimensionality-reduction
 source_hash: 3ccb116dd003a31f
@@ -33,16 +33,16 @@ edge | score | flag |
 type: task-table
 from: phases/02-ml-fundamentals/07-unsupervised-learning/code/clustering.py, phases/01-math-foundations/10-dimensionality-reduction/code/dim_reduction.py, phases/02-ml-fundamentals/16-anomaly-detection/code/anomaly_detection.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| K clusters, hard labels | `kmeans(data, k=3)` |
-| Inertia and silhouette per K | `find_best_k(data, max_k=6)` |
-| Dense regions, noise is -1 | `dbscan(data, eps=1.5, min_samples=5)` |
-| Soft labels with EM | `gmm(data, k=3)` |
-| Project to 2 axes | `PCA(n_components=2).fit_transform(X)` |
-| Separate rings | `kernel_pca(X, n_components, kernel="rbf", gamma=1.0)` |
-| Flag by standard deviations | `zscore_detect(X, threshold=3.0)` |
-| Flag outside the fences | `iqr_detect(X, factor=1.5)` |
+| K cụm, các nhãn cứng | `kmeans(data, k=3)` |
+| Inertia và silhouette mỗi K | `find_best_k(data, max_k=6)` |
+| Các vùng dày đặc, nhiễu là -1 | `dbscan(data, eps=1.5, min_samples=5)` |
+| Các nhãn mềm với EM | `gmm(data, k=3)` |
+| Chiếu lên 2 trục | `PCA(n_components=2).fit_transform(X)` |
+| Tách các vòng | `kernel_pca(X, n_components, kernel="rbf", gamma=1.0)` |
+| Gắn cờ theo các độ lệch chuẩn | `zscore_detect(X, threshold=3.0)` |
+| Gắn cờ ngoài các hàng rào | `iqr_detect(X, factor=1.5)` |
 
 ## The same in sklearn
 type: annotated-code
@@ -66,104 +66,104 @@ oc_svm = OneClassSVM(kernel="rbf", gamma="auto", nu=0.05)
 type: concepts
 from: phases/02-ml-fundamentals/07-unsupervised-learning/docs/en.md, phases/02-ml-fundamentals/16-anomaly-detection/docs/en.md, phases/01-math-foundations/10-dimensionality-reduction/docs/en.md
 
-- **Inertia**: sum of squared distances from each point to its centroid. Lower is tighter.
-- **Silhouette**: $(b - a) / \max(a, b)$, from -1 (wrong cluster) to +1.
-- **Z-score**: $(x - \text{mean}) / \text{std}$. Flag when the absolute value passes the threshold.
-- **IQR fences**: $Q1 - \text{factor} \cdot IQR$ and $Q3 + \text{factor} \cdot IQR$, with $IQR = Q3 - Q1$.
-- **Isolation score**: $2^{-\text{average\_path\_length}(x) / c(n)}$. Near 1 is an anomaly, near 0.5 is normal.
-- **c(n)**: `2 * H(n-1) - 2*(n-1)/n`, expected path length of a failed search.
-- **Explained ratio**: $\text{eigenvalue}_k / \sum \text{all eigenvalues}$
-- **PCA fraction lost**: dropped eigenvalues over all eigenvalues.
+- **Inertia**: tổng các khoảng cách bình phương từ mỗi điểm đến tâm cụm của nó. Thấp hơn chặt hơn.
+- **Silhouette**: $(b - a) / \max(a, b)$, từ -1 (cụm sai) đến +1.
+- **Z-score**: $(x - \text{mean}) / \text{std}$. Gắn cờ khi giá trị tuyệt đối vượt ngưỡng.
+- **Các hàng rào IQR**: $Q1 - \text{factor} \cdot IQR$ và $Q3 + \text{factor} \cdot IQR$, với $IQR = Q3 - Q1$.
+- **Điểm cô lập**: $2^{-\text{average\_path\_length}(x) / c(n)}$. Gần 1 là một bất thường, gần 0.5 là bình thường.
+- **c(n)**: `2 * H(n-1) - 2*(n-1)/n`, độ dài đường kỳ vọng của một tìm kiếm thất bại.
+- **Tỷ lệ được giải thích**: $\text{eigenvalue}_k / \sum \text{all eigenvalues}$
+- **Tỷ phần PCA bị mất**: các trị riêng bị loại bỏ trên tất cả các trị riêng.
 
 ## Clustering: use X when
 type: command-table
 from: phases/02-ml-fundamentals/07-unsupervised-learning/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| K-Means | Large data, spherical clusters, known K. Hurt by outliers |
-| DBSCAN | Unknown K, any shape, finds noise. Fails on varying density |
-| Hierarchical | Small data, needs a dendrogram. $O(n^2)$ memory |
-| GMM | Overlapping, elliptical clusters, soft assignments |
-| Ward linkage | Merge with the smallest rise in within-cluster variance |
+| K-Means | Dữ liệu lớn, các cụm hình cầu, K đã biết. Bị các ngoại lệ gây hại |
+| DBSCAN | K chưa biết, hình dạng bất kỳ, tìm nhiễu. Thất bại trên mật độ thay đổi |
+| Phân cấp | Dữ liệu nhỏ, cần một dendrogram. Bộ nhớ $O(n^2)$ |
+| GMM | Các cụm elip chồng lấp, các phép gán mềm |
+| Ward linkage | Gộp với mức tăng nhỏ nhất trong phương sai nội cụm |
 
 ## Reduce and detect: use X when
 type: command-table
 from: phases/01-math-foundations/10-dimensionality-reduction/docs/en.md, phases/02-ml-fundamentals/16-anomaly-detection/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| PCA | Preprocessing and compression. Fast, global variance |
-| t-SNE | 2D plots of local neighborhoods. Below 10k samples |
-| UMAP | 2D plots at scale. Some global structure |
-| Kernel PCA | Nonlinear manifold. Kernel matrix is n by n |
-| Z-score / IQR | One feature at a time. Very fast |
-| Isolation Forest | No assumptions. Works in high dimensions |
-| LOF | Local anomalies, clusters of different density. Slow |
-| One-Class SVM | Small to medium data. Kernel matrix grows quadratically |
+| PCA | Tiền xử lý và nén. Nhanh, phương sai toàn cục |
+| t-SNE | Các biểu đồ 2D của các lân cận cục bộ. Dưới 10k mẫu |
+| UMAP | Các biểu đồ 2D ở quy mô lớn. Một phần cấu trúc toàn cục |
+| Kernel PCA | Đa tạp phi tuyến. Ma trận kernel là n nhân n |
+| Z-score / IQR | Từng đặc trưng một. Rất nhanh |
+| Isolation Forest | Không có giả định. Hoạt động trong số chiều cao |
+| LOF | Các bất thường cục bộ, các cụm mật độ khác nhau. Chậm |
+| One-Class SVM | Dữ liệu nhỏ đến vừa. Ma trận kernel tăng theo bậc hai |
 
 ## Anomaly detection pipeline
 type: flow
 from: phases/02-ml-fundamentals/16-anomaly-detection/docs/en.md
 
-1. **Baseline**: collect a period with no or very few anomalies.
-2. **Features**: add rolling statistics, time features and ratios.
-3. **Train**: fit the detector on the baseline. It learns normal.
-4. **Score**: give each new observation an anomaly score.
-5. **Threshold**: pick the cutoff from the cost of false alarms and misses.
-6. **Alert**: send flagged points to human review.
-7. **Feedback**: record true anomalies and false alarms. Tune the threshold.
+1. **Baseline**: thu thập một giai đoạn không có hoặc rất ít bất thường.
+2. **Các đặc trưng**: thêm các thống kê cuộn, đặc trưng thời gian và tỷ lệ.
+3. **Huấn luyện**: fit bộ phát hiện trên baseline. Nó học bình thường.
+4. **Chấm điểm**: cấp cho mỗi quan sát mới một điểm bất thường.
+5. **Ngưỡng**: chọn ngưỡng cắt từ chi phí cảnh báo sai và bỏ lỡ.
+6. **Cảnh báo**: gửi các điểm được gắn cờ đến con người đánh giá.
+7. **Phản hồi**: ghi lại các bất thường thực và cảnh báo sai. Tinh chỉnh ngưỡng.
 
 ## Defaults and numbers
 type: defaults
 from: phases/02-ml-fundamentals/16-anomaly-detection/docs/en.md, phases/02-ml-fundamentals/16-anomaly-detection/code/anomaly_detection.py, phases/01-math-foundations/10-dimensionality-reduction/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Z-score `threshold` | 3.0 | 99.7% of Gaussian data is inside |
-| IQR `factor` | 1.5 | 3.0 flags fewer points |
-| `n_estimators` | 100 | Isolation trees. Usually enough |
-| `max_samples` | 256 | Rows per tree, from the original paper |
-| `predict` threshold | 0.5 | Score above it is an anomaly |
-| `contamination` | 0.05 | Sets the cutoff only, not the scores |
-| t-SNE perplexity | 30 | Typical range 5-50 |
-| Variance kept | 0.95 | Or 0.90 for the PCA cutoff |
+| Z-score `threshold` | 3.0 | 99.7% dữ liệu Gaussian nằm trong |
+| IQR `factor` | 1.5 | 3.0 gắn cờ ít điểm hơn |
+| `n_estimators` | 100 | Các cây cô lập. Thường đủ |
+| `max_samples` | 256 | Các hàng mỗi cây, từ bài báo gốc |
+| Ngưỡng `predict` | 0.5 | Điểm trên nó là một bất thường |
+| `contamination` | 0.05 | Chỉ đặt ngưỡng cắt, không các điểm |
+| t-SNE perplexity | 30 | Phạm vi điển hình 5-50 |
+| Phương sai được giữ | 0.95 | Hoặc 0.90 cho ngưỡng cắt PCA |
 
 ## Failures and fixes
 type: troubleshooting
 from: phases/02-ml-fundamentals/07-unsupervised-learning/docs/en.md, phases/02-ml-fundamentals/16-anomaly-detection/docs/en.md, phases/01-math-foundations/10-dimensionality-reduction/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| K-Means splits moons badly | Clusters are not spherical | Use DBSCAN with eps=0.3 |
-| K-Means results change per run | Local minimum of inertia | Fix the seed or use K-Means++ |
-| Z-score misses points | Multimodal data or outliers in training | Use IQR or Isolation Forest |
-| Per-feature methods miss a point | Unusual only in the joint space | Use Isolation Forest |
-| 99.9% accuracy, no catches | 0.1% anomalies, accuracy is useless | Precision@k and AUPRC |
-| Operators ignore alerts | Too many false alarms | Start with a high threshold |
-| Median score drifts up | Data changed or model is stale | Retrain on recent normal data |
-| t-SNE cluster gaps differ | Distances between clusters mean nothing | Read only the clusters |
+| K-Means tách các mặt trăng tệ | Các cụm không hình cầu | Sử dụng DBSCAN với eps=0.3 |
+| Các kết quả K-Means thay đổi mỗi lần chạy | Cực tiểu cục bộ của inertia | Cố định seed hoặc sử dụng K-Means++ |
+| Z-score bỏ lỡ các điểm | Dữ liệu đa mode hoặc các ngoại lệ trong huấn luyện | Sử dụng IQR hoặc Isolation Forest |
+| Các phương pháp theo đặc trưng bỏ lỡ một điểm | Chỉ khác thường trong không gian chung | Sử dụng Isolation Forest |
+| Độ chính xác 99.9%, không phát hiện | 0.1% bất thường, độ chính xác vô dụng | Precision@k và AUPRC |
+| Những người vận hành bỏ qua các cảnh báo | Quá nhiều cảnh báo sai | Bắt đầu với một ngưỡng cao |
+| Điểm trung vị drift tăng | Dữ liệu thay đổi hoặc mô hình lỗi thời | Huấn luyện lại trên dữ liệu bình thường gần đây |
+| Các khoảng cách cụm t-SNE khác nhau | Các khoảng cách giữa các cụm không có ý nghĩa | Chỉ đọc các cụm |
 
 ## Abbreviations
 type: glossary
 from: phases/02-ml-fundamentals/07-unsupervised-learning/docs/en.md, phases/02-ml-fundamentals/16-anomaly-detection/docs/en.md, phases/01-math-foundations/10-dimensionality-reduction/docs/en.md
 
-- **DBSCAN**: density-based clustering. Core, border and noise points.
-- **GMM**: Gaussian Mixture Model. K Gaussians with soft assignments.
-- **EM**: Expectation-Maximization. E-step probabilities, M-step parameters.
-- **PCA**: Principal Component Analysis. Axes of maximum variance.
-- **t-SNE**: t-Distributed Stochastic Neighbor Embedding. Keeps neighbors.
-- **UMAP**: Uniform Manifold Approximation and Projection. Faster, more global.
-- **LOF**: Local Outlier Factor. Above 1.0 is lower density than neighbors.
-- **AUPRC**: area under the precision-recall curve. Better than AUROC here.
+- **DBSCAN**: phân cụm dựa trên mật độ. Các điểm lõi, biên và nhiễu.
+- **GMM**: Gaussian Mixture Model. K Gaussian với các phép gán mềm.
+- **EM**: Expectation-Maximization. Các xác suất E-step, các tham số M-step.
+- **PCA**: Principal Component Analysis. Các trục của phương sai tối đa.
+- **t-SNE**: t-Distributed Stochastic Neighbor Embedding. Giữ các lân cận.
+- **UMAP**: Uniform Manifold Approximation and Projection. Nhanh hơn, toàn cục hơn.
+- **LOF**: Local Outlier Factor. Trên 1.0 là mật độ thấp hơn các lân cận.
+- **AUPRC**: diện tích dưới đường precision-recall. Tốt hơn AUROC ở đây.
 
 ## Questions
 type: qa
 from: phases/02-ml-fundamentals/07-unsupervised-learning/docs/en.md, phases/02-ml-fundamentals/16-anomaly-detection/docs/en.md, phases/01-math-foundations/10-dimensionality-reduction/docs/en.md
 
-- **How do I pick K?** Find the elbow in inertia. Check the silhouette score.
-- **Why model normal data?** Anomalies are rare and change. Deviations from normal include novel types.
-- **What is the best training setup?** Semi-supervised: fit on a clean set of normal data only.
-- **Few labeled anomalies?** Use them for evaluation, not training.
-- **Why is Isolation Forest fast?** Each tree uses a small subsample.
-- **Why reduce dimensions?** Distances converge in high dimensions. Nearest-neighbor search stops working.
+- **Tôi chọn K thế nào?** Tìm khuỷu tay trong inertia. Kiểm tra điểm silhouette.
+- **Tại sao mô hình hóa dữ liệu bình thường?** Các bất thường hiếm và thay đổi. Các lệch khỏi bình thường bao gồm các kiểu mới.
+- **Thiết lập huấn luyện tốt nhất là gì?** Bán giám sát: chỉ fit trên một tập sạch dữ liệu bình thường.
+- **Ít bất thường được gán nhãn?** Sử dụng chúng cho đánh giá, không huấn luyện.
+- **Tại sao Isolation Forest nhanh?** Mỗi cây sử dụng một mẫu con nhỏ.
+- **Tại sao giảm số chiều?** Các khoảng cách hội tụ trong số chiều cao. Tìm kiếm lân cận gần nhất dừng hoạt động.
