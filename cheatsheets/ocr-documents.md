@@ -2,7 +2,7 @@
 id: ocr-documents
 title: OCR and Document Understanding
 code: OD
-subtitle: Train CTC OCR, pick a document stack, retrieve pages with MaxSim and approve fields against exact source spans.
+subtitle: Huấn luyện OCR CTC, chọn một stack tài liệu, truy xuất các trang với MaxSim và phê duyệt các trường đối chiếu với các đoạn nguồn chính xác.
 hue: 165
 sources: phases/04-computer-vision/19-ocr-document-understanding, phases/12-multimodal-ai/22-document-diagram-understanding, phases/12-multimodal-ai/23-colpali-vision-native-rag, phases/19-capstone-projects/04-multimodal-document-qa, projects/document-extraction-desk
 source_hash: 31f050e1ba845909
@@ -34,15 +34,15 @@ edge | lay | out |
 type: task-table
 from: phases/04-computer-vision/19-ocr-document-understanding/docs/en.md, phases/04-computer-vision/19-ocr-document-understanding/code/main.py, phases/12-multimodal-ai/22-document-diagram-understanding/code/main.py, phases/12-multimodal-ai/23-colpali-vision-native-rag/code/main.py, phases/19-capstone-projects/04-multimodal-document-qa/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
 | CTC loss | `ctc_loss(log_probs, targets, ...)` |
-| Greedy CTC decode | `greedy_ctc_decode(log_probs, blank=0)` |
-| Line recogniser | `TinyCRNN(vocab_size=40, hidden=128, feat=32)` |
-| Production OCR | `PaddleOCR(lang="en").ocr(image_path)` |
-| LayoutLMv3 input | `layoutlm_input(tokens)` |
-| Donut JSON schema | `donut_schema("invoice")` |
-| Top-k pages by MaxSim | `retrieve(query, pages, k=3)` |
+| Giải mã CTC tham lam | `greedy_ctc_decode(log_probs, blank=0)` |
+| Bộ nhận dạng dòng | `TinyCRNN(vocab_size=40, hidden=128, feat=32)` |
+| OCR production | `PaddleOCR(lang="en").ocr(image_path)` |
+| Đầu vào LayoutLMv3 | `layoutlm_input(tokens)` |
+| Schema JSON Donut | `donut_schema("invoice")` |
+| Top-k trang theo MaxSim | `retrieve(query, pages, k=3)` |
 
 ## Train a CRNN with CTC
 type: annotated-code
@@ -84,95 +84,95 @@ type: command-table
 span: 2
 from: projects/document-extraction-desk/README.md, projects/document-extraction-desk/solution/cli.py, phases/19-capstone-projects/04-multimodal-document-qa/code/ts/README.md, phases/19-capstone-projects/04-multimodal-document-qa/code/main.py
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python3 cli.py sample.txt --schema schema.json --output output/review.html` | Builds the HTML review desk and a JSON report |
-| `--proposals <file>` | Loads external OCR or model candidates |
-| `--approve <file>` | Applies decisions downloaded from the HTML desk |
-| `python3 scripts/project_test.py document-extraction-desk --all --solution --strict` | Grades the reference solution |
-| `python main.py` | Runs the capstone MaxSim and DocPruner scaffold |
-| `npm start` | Runs the viewer self-check once and exits 0 |
-| `npm run serve` | Starts the viewer HTTP server on 127.0.0.1 |
+| `python3 cli.py sample.txt --schema schema.json --output output/review.html` | Xây dựng bàn đánh giá HTML và một báo cáo JSON |
+| `--proposals <file>` | Tải các ứng viên OCR hoặc mô hình bên ngoài |
+| `--approve <file>` | Áp dụng các quyết định tải xuống từ bàn HTML |
+| `python3 scripts/project_test.py document-extraction-desk --all --solution --strict` | Chấm lời giải tham chiếu |
+| `python main.py` | Chạy khung MaxSim và DocPruner capstone |
+| `npm start` | Chạy tự kiểm tra trình xem một lần và thoát 0 |
+| `npm run serve` | Khởi động máy chủ HTTP trình xem trên 127.0.0.1 |
 
 ## Vision-first document QA
 type: flow
 from: phases/19-capstone-projects/04-multimodal-document-qa/docs/en.md
 
-1. **Ingest**: render each PDF page to a 1536x2048 PNG. Keep `{doc_id, page_num, image_path}`.
-2. **Embed**: run ColQwen2.5-v0.2. Get ~2048 patch vectors of dim 128 per page.
-3. **Prune**: DocPruner keeps the highest-signal half of the patches.
-4. **Query**: embed query tokens. Run MaxSim. Return the top-k pages.
-5. **Synthesize**: give the query and the top-5 page images to the VLM. Cite (doc_id, page).
-6. **Evidence**: draw the cited bounding boxes as overlays in the viewer.
-7. **OCR fallback**: run Nougat or dots.ocr on equation-dense pages.
-8. **Eval**: report ViDoRe v3 nDCG@5 and M3DocVQA against OCR-then-text.
+1. **Nạp**: render mỗi trang PDF thành một PNG 1536x2048. Giữ `{doc_id, page_num, image_path}`.
+2. **Embed**: chạy ColQwen2.5-v0.2. Nhận ~2048 vector patch có số chiều 128 mỗi trang.
+3. **Cắt tỉa**: DocPruner giữ nửa số patch có tín hiệu cao nhất.
+4. **Truy vấn**: embed các token truy vấn. Chạy MaxSim. Trả về top-k trang.
+5. **Tổng hợp**: cung cấp truy vấn và top-5 hình ảnh trang cho VLM. Trích dẫn (doc_id, page).
+6. **Bằng chứng**: vẽ các bounding box được trích dẫn dưới dạng lớp phủ trong trình xem.
+7. **Dự phòng OCR**: chạy Nougat hoặc dots.ocr trên các trang dày đặc phương trình.
+8. **Đánh giá**: báo cáo ViDoRe v3 nDCG@5 và M3DocVQA đối chiếu với OCR-rồi-văn-bản.
 
 ## Formulas and numbers
 type: concepts
 from: phases/04-computer-vision/19-ocr-document-understanding/docs/en.md, phases/12-multimodal-ai/23-colpali-vision-native-rag/docs/en.md
 
-- **CTC collapse**: merge repeats, then remove blanks. "h h h _ _ e e l l _ l l o _ _" gives "hello".
-- **CER**: Levenshtein distance divided by the reference length. WER is the same per word.
-- **MaxSim**: $\sum_i \max_j \cos(q_i, p_j)$ over query tokens $q_i$ and page patches $p_j$.
-- **ColPali storage**: 50 pages x 729 patches x 128 dims x 4 bytes = ~18 MB raw, ~2.3 MB after 8x PQ.
-- **Text-RAG storage**: 50 chunks x 768 dims x 4 bytes = ~150 kB. ColPali is ~120x more raw, ~15x after PQ.
-- **ViDoRe**: ColPali-v1 scores ~80% nDCG@5. Text-RAG scores ~50-60%.
+- **Rút gọn CTC**: gộp các phần lặp, rồi loại bỏ các blank. "h h h _ _ e e l l _ l l o _ _" cho "hello".
+- **CER**: khoảng cách Levenshtein chia cho độ dài tham chiếu. WER tương tự theo từng từ.
+- **MaxSim**: $\sum_i \max_j \cos(q_i, p_j)$ trên các token truy vấn $q_i$ và các patch trang $p_j$.
+- **Lưu trữ ColPali**: 50 trang x 729 patch x 128 chiều x 4 byte = ~18 MB thô, ~2.3 MB sau 8x PQ.
+- **Lưu trữ Text-RAG**: 50 chunk x 768 chiều x 4 byte = ~150 kB. ColPali nhiều hơn ~120x khi thô, ~15x sau PQ.
+- **ViDoRe**: ColPali-v1 đạt ~80% nDCG@5. Text-RAG đạt ~50-60%.
 
 ## Defaults and limits
 type: defaults
 from: phases/04-computer-vision/19-ocr-document-understanding/docs/en.md, phases/19-capstone-projects/04-multimodal-document-qa/docs/en.md, projects/document-extraction-desk/solution/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| CER target | < 2% | On clean scans |
-| CRNN input height | 32 | CNN pools height to 1. Width is time |
-| Page render | 180 DPI | PyMuPDF in the capstone |
-| DocPruner | 50% | Under 0.5% accuracy loss |
-| Schema fields | 1 to 30 | Lowercase names, unique labels |
-| Document size | 100000 | Characters at most |
-| Candidates | 300 | Proposals at most per review |
+| Mục tiêu CER | < 2% | Trên các bản quét sạch |
+| Chiều cao đầu vào CRNN | 32 | CNN pooling chiều cao về 1. Chiều rộng là thời gian |
+| Render trang | 180 DPI | PyMuPDF trong capstone |
+| DocPruner | 50% | Mất độ chính xác dưới 0.5% |
+| Các trường schema | 1 đến 30 | Tên chữ thường, các nhãn duy nhất |
+| Kích thước tài liệu | 100000 | Tối đa số ký tự |
+| Các ứng viên | 300 | Tối đa đề xuất mỗi lần đánh giá |
 
 ## Pick a document stack
 type: concepts
 from: phases/12-multimodal-ai/22-document-diagram-understanding/docs/en.md, phases/12-multimodal-ai/23-colpali-vision-native-rag/docs/en.md, phases/04-computer-vision/19-ocr-document-understanding/docs/en.md
 
-- **Printed invoices at scale**: LayoutLMv3 + rules. Cost-efficient.
-- **Mixed, handwritten, forms**: VLM-native (PaliGemma 2 or Qwen2.5-VL).
-- **arXiv papers**: Nougat for math, a VLM for figures.
-- **Regulated**: OCR pipeline + VLM validator as a cross-check.
-- **Receipts with fixed structure**: fine-tune Donut.
-- **Pure-text documents**: text-RAG. It is simpler and uses less storage.
-- **Visually rich PDFs**: ColPali for quality, VisRAG for scale.
+- **Các hóa đơn in ở quy mô lớn**: LayoutLMv3 + các quy tắc. Hiệu quả chi phí.
+- **Hỗn hợp, viết tay, biểu mẫu**: VLM-native (PaliGemma 2 hoặc Qwen2.5-VL).
+- **Các bài báo arXiv**: Nougat cho toán, một VLM cho các hình.
+- **Có quy định quản lý**: pipeline OCR + bộ xác thực VLM để kiểm tra chéo.
+- **Các biên nhận có cấu trúc cố định**: fine-tune Donut.
+- **Các tài liệu thuần văn bản**: text-RAG. Nó đơn giản hơn và dùng ít lưu trữ hơn.
+- **Các PDF phong phú về hình ảnh**: ColPali cho chất lượng, VisRAG cho quy mô.
 
 ## Troubleshooting
 type: troubleshooting
 from: projects/document-extraction-desk/solution/main.py, projects/document-extraction-desk/solution/cli.py, projects/document-extraction-desk/stages/03-review-and-approve/docs/en.md, phases/12-multimodal-ai/22-document-diagram-understanding/docs/en.md, phases/12-multimodal-ai/23-colpali-vision-native-rag/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| "Approval belongs to another document version" | Text changed, `sourceSha256` differs | Review the new version again |
-| "Proposal does not match its exact source span" | Quote is not at `start`, `end` | Fix the offsets of the proposal |
-| "Use an ISO date: YYYY-MM-DD" | Date field text is not ISO | Correct the source text |
-| Field state is ambiguous | Two Seats quotes | Choose one span with `--approve` |
-| Donut fails on a paper | OCR-free models are specialists | Use Nougat for papers |
-| Chart data missing in RAG | OCR drops chart data | Embed page images with ColPali |
+| "Approval belongs to another document version" | Văn bản thay đổi, `sourceSha256` khác | Đánh giá lại phiên bản mới |
+| "Proposal does not match its exact source span" | Trích dẫn không ở `start`, `end` | Sửa các offset của đề xuất |
+| "Use an ISO date: YYYY-MM-DD" | Văn bản trường ngày không phải ISO | Sửa văn bản nguồn |
+| Trạng thái trường mơ hồ | Hai trích dẫn Seats | Chọn một đoạn với `--approve` |
+| Donut thất bại trên một bài báo | Các mô hình không OCR là chuyên gia | Sử dụng Nougat cho các bài báo |
+| Dữ liệu biểu đồ thiếu trong RAG | OCR làm mất dữ liệu biểu đồ | Embed hình ảnh trang với ColPali |
 
 ## Abbreviations
 type: glossary
 from: phases/04-computer-vision/19-ocr-document-understanding/docs/en.md, phases/12-multimodal-ai/22-document-diagram-understanding/docs/en.md, phases/12-multimodal-ai/23-colpali-vision-native-rag/docs/en.md
 
-- **CTC**: Connectionist Temporal Classification. Trains without per-timestep labels.
-- **CRNN**: conv features + BiLSTM + CTC. The 2015 baseline.
-- **VLM-OCR**: a vision-language model trained or prompted for OCR.
-- **DocVQA**: the document VQA standard. The most-cited score.
-- **ViDoRe**: Visual Document Retrieval Evaluation. Metric is nDCG@5.
-- **PQ**: product quantization. Shrinks storage ~8x.
+- **CTC**: Connectionist Temporal Classification. Huấn luyện không cần các nhãn mỗi bước thời gian.
+- **CRNN**: các đặc trưng conv + BiLSTM + CTC. Baseline năm 2015.
+- **VLM-OCR**: một mô hình thị giác-ngôn ngữ được huấn luyện hoặc prompt cho OCR.
+- **DocVQA**: tiêu chuẩn VQA tài liệu. Điểm số được trích dẫn nhiều nhất.
+- **ViDoRe**: Visual Document Retrieval Evaluation. Chỉ số là nDCG@5.
+- **PQ**: product quantization. Thu nhỏ lưu trữ ~8x.
 
 ## Questions
 type: qa
 from: phases/04-computer-vision/19-ocr-document-understanding/docs/en.md, phases/12-multimodal-ai/22-document-diagram-understanding/docs/en.md, phases/12-multimodal-ai/23-colpali-vision-native-rag/docs/en.md, projects/document-extraction-desk/README.md
 
-- **Why CTC?** It trains without character-level alignment.
-- **When do OCR pipelines still win?** Massive scan scale, deterministic failures, auditable output.
-- **Why MaxSim over a mean?** Each query token picks its best patch. Irrelevant patches do not wash it out.
-- **Do offsets prove the value is right?** No. They prove provenance. A reviewer confirms the field.
+- **Tại sao CTC?** Nó huấn luyện không cần căn chỉnh cấp ký tự.
+- **Khi nào các pipeline OCR vẫn thắng?** Quy mô quét khổng lồ, các lỗi tất định, đầu ra có thể kiểm toán.
+- **Tại sao MaxSim thay vì trung bình?** Mỗi token truy vấn chọn patch tốt nhất của nó. Các patch không liên quan không làm loãng nó.
+- **Các offset có chứng minh giá trị đúng không?** Không. Chúng chứng minh nguồn gốc. Một người đánh giá xác nhận trường.

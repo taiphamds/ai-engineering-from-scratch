@@ -2,7 +2,7 @@
 id: notebooks-data-profiling
 title: Notebooks, Data Files and Profiling
 code: ND
-subtitle: Run notebooks safely, load and split datasets, keep big files out of git, profile time and memory, catch silent AI bugs.
+subtitle: Chạy notebook an toàn, tải và chia các tập dữ liệu, giữ các file lớn ngoài git, profile thời gian và bộ nhớ, phát hiện các lỗi AI âm thầm.
 hue: 285
 sources: phases/00-setup-and-tooling/05-jupyter-notebooks, phases/00-setup-and-tooling/09-data-management, phases/00-setup-and-tooling/12-debugging-and-profiling
 source_hash: 51d70b9241509845
@@ -12,45 +12,45 @@ source_hash: 51d70b9241509845
 type: command-table
 from: phases/00-setup-and-tooling/05-jupyter-notebooks/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `pip install jupyterlab` then `jupyter lab` | Start JupyterLab |
-| `Escape` / `Enter` | Command mode / edit mode |
-| `Shift+Enter` | Run cell, move to next |
-| `A` / `B` | Insert cell above / below |
-| `DD` | Delete cell |
-| `M` / `Y` | Convert to markdown / code |
-| `Shift+Tab` | Show function signature |
-| `Ctrl+Shift+H` | Show all shortcuts |
+| `pip install jupyterlab` rồi `jupyter lab` | Khởi động JupyterLab |
+| `Escape` / `Enter` | Chế độ lệnh / chế độ chỉnh sửa |
+| `Shift+Enter` | Chạy ô, chuyển đến ô tiếp theo |
+| `A` / `B` | Chèn ô bên trên / bên dưới |
+| `DD` | Xóa ô |
+| `M` / `Y` | Chuyển thành markdown / mã |
+| `Shift+Tab` | Hiển thị chữ ký hàm |
+| `Ctrl+Shift+H` | Hiển thị tất cả phím tắt |
 
 ## Magic commands
 type: command-table
 from: phases/00-setup-and-tooling/05-jupyter-notebooks/docs/en.md, phases/00-setup-and-tooling/05-jupyter-notebooks/outputs/prompt-notebook-helper.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `%timeit np.random.randn(10000)` | Runs many times and averages. Microbenchmarks |
-| `%%time` | Runs the cell once. Training runs |
-| `%matplotlib inline` | Plots render in the notebook |
-| `!pip install scikit-learn` | `!` runs any shell command |
-| `%env CUDA_VISIBLE_DEVICES` | Check an environment variable |
-| `%who` | List all variables in memory |
-| `!which python` | Check the kernel environment |
+| `%timeit np.random.randn(10000)` | Chạy nhiều lần và lấy trung bình. Các microbenchmark |
+| `%%time` | Chạy ô một lần. Các lần chạy huấn luyện |
+| `%matplotlib inline` | Các biểu đồ được render trong notebook |
+| `!pip install scikit-learn` | `!` chạy bất kỳ lệnh shell nào |
+| `%env CUDA_VISIBLE_DEVICES` | Kiểm tra một biến môi trường |
+| `%who` | Liệt kê tất cả các biến trong bộ nhớ |
+| `!which python` | Kiểm tra môi trường kernel |
 
 ## Notebook troubleshooting
 type: troubleshooting
 from: phases/00-setup-and-tooling/05-jupyter-notebooks/docs/en.md, phases/00-setup-and-tooling/05-jupyter-notebooks/outputs/prompt-notebook-helper.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Works for me, breaks for others | Cells run out of order | Kernel > Restart & Run All before sharing |
-| Clean notebook needs a deleted cell | Hidden state in the kernel | Restart the kernel regularly |
-| RAM keeps growing | Variables persist across cells | `del variable_name` and `gc.collect()` |
-| Kernel dies silently | UI hides the error | Read the terminal that runs Jupyter |
-| `print(df)` shows text | Not the last expression | End the cell with `df` |
-| Import error after pip install | Package in another Python | `!pip install package` in the notebook |
-| Cell runs forever | Waits for `input()` or a loop | Kernel > Interrupt, or `I` twice |
-| Colab files gone | Free session ended after 90 minutes of inactivity | `drive.mount('/content/drive')` |
+| Hoạt động với tôi, hỏng với người khác | Các ô chạy không đúng thứ tự | Kernel > Restart & Run All trước khi chia sẻ |
+| Notebook sạch cần một ô đã xóa | Trạng thái ẩn trong kernel | Khởi động lại kernel thường xuyên |
+| RAM tiếp tục tăng | Các biến tồn tại qua các ô | `del variable_name` và `gc.collect()` |
+| Kernel chết âm thầm | UI che lỗi | Đọc terminal chạy Jupyter |
+| `print(df)` hiển thị văn bản | Không phải biểu thức cuối cùng | Kết thúc ô bằng `df` |
+| Lỗi import sau pip install | Package trong Python khác | `!pip install package` trong notebook |
+| Ô chạy mãi | Chờ `input()` hoặc một vòng lặp | Kernel > Interrupt, hoặc `I` hai lần |
+| Các file Colab biến mất | Phiên miễn phí kết thúc sau 90 phút không hoạt động | `drive.mount('/content/drive')` |
 
 ## Data pipeline
 type: architecture
@@ -90,87 +90,87 @@ model_dir = snapshot_download("sentence-transformers/all-MiniLM-L6-v2")
 type: defaults
 from: phases/00-setup-and-tooling/09-data-management/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| CSV | Slow | Large. Human readability, spreadsheets |
-| JSON | Slow | Large. APIs, nested data |
-| Parquet | Fast | Small. Best storage format for AI work |
-| Arrow | Fastest | Small. In memory, inside `datasets` |
-| Train split | 80% | Validation 10%, test 10% |
-| Dataset cache | `~/.cache/huggingface/datasets/` | Model cache is `~/.cache/huggingface/hub/` |
+| CSV | Chậm | Lớn. Con người đọc được, bảng tính |
+| JSON | Chậm | Lớn. API, dữ liệu lồng nhau |
+| Parquet | Nhanh | Nhỏ. Định dạng lưu trữ tốt nhất cho công việc AI |
+| Arrow | Nhanh nhất | Nhỏ. Trong bộ nhớ, bên trong `datasets` |
+| Phần chia huấn luyện | 80% | Xác thực 10%, kiểm thử 10% |
+| Cache tập dữ liệu | `~/.cache/huggingface/datasets/` | Cache mô hình là `~/.cache/huggingface/hub/` |
 
 ## Keep big files out of git
 type: task-table
 from: phases/00-setup-and-tooling/09-data-management/docs/en.md
 span: 2
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Ignore weights and data | `*.safetensors`, `*.pt`, `data/*.parquet`, `models/` |
-| Track with Git LFS | `git lfs track "*.safetensors"` |
-| Commit the LFS rules | `git add .gitattributes` |
-| Start DVC | `dvc init` |
-| Track data with DVC | `dvc add data/training_set.parquet` |
-| Commit the pointer | `git add data/training_set.parquet.dvc data/.gitignore` |
-| Push data to S3 | `dvc remote add -d myremote s3://my-bucket/dvc-store` then `dvc push` |
+| Bỏ qua trọng số và dữ liệu | `*.safetensors`, `*.pt`, `data/*.parquet`, `models/` |
+| Theo dõi với Git LFS | `git lfs track "*.safetensors"` |
+| Commit các quy tắc LFS | `git add .gitattributes` |
+| Khởi động DVC | `dvc init` |
+| Theo dõi dữ liệu với DVC | `dvc add data/training_set.parquet` |
+| Commit con trỏ | `git add data/training_set.parquet.dvc data/.gitignore` |
+| Push dữ liệu lên S3 | `dvc remote add -d myremote s3://my-bucket/dvc-store` rồi `dvc push` |
 
 ## Debug and profile tools
 type: task-table
 from: phases/00-setup-and-tooling/12-debugging-and-profiling/docs/en.md
 span: 2
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Stop only on a bad loss | `if loss.item() > 100 or torch.isnan(loss): breakpoint()` |
-| Inspect in pdb | `p outputs.shape`, `p loss.item()`, then `c` or `q` |
-| Profile functions | `python -m cProfile -s cumtime train.py` |
-| Profile lines | `@profile`, then `kernprof -l -v train.py` |
-| Memory by line | `python -m memory_profiler your_script.py` |
-| Top allocations | `tracemalloc.take_snapshot().statistics("lineno")` |
-| GPU memory | `torch.cuda.memory_allocated()`, `torch.cuda.memory_reserved()` |
-| Training curves | `SummaryWriter("runs/experiment_1")`, then `tensorboard --logdir=runs` |
+| Chỉ dừng khi loss không tốt | `if loss.item() > 100 or torch.isnan(loss): breakpoint()` |
+| Kiểm tra trong pdb | `p outputs.shape`, `p loss.item()`, rồi `c` hoặc `q` |
+| Profile các hàm | `python -m cProfile -s cumtime train.py` |
+| Profile các dòng | `@profile`, rồi `kernprof -l -v train.py` |
+| Bộ nhớ theo dòng | `python -m memory_profiler your_script.py` |
+| Các cấp phát hàng đầu | `tracemalloc.take_snapshot().statistics("lineno")` |
+| Bộ nhớ GPU | `torch.cuda.memory_allocated()`, `torch.cuda.memory_reserved()` |
+| Các đường cong huấn luyện | `SummaryWriter("runs/experiment_1")`, rồi `tensorboard --logdir=runs` |
 
 ## Debug workflow
 type: flow
 from: phases/00-setup-and-tooling/12-debugging-and-profiling/docs/en.md
 
-1. **Before training**: run `check_shapes` with a sample batch.
-2. **First 10 steps**: `debug_print` loss, outputs and gradients. No NaN.
-3. **During training**: log loss, learning rate and gradient norms to TensorBoard.
-4. **When it breaks**: drop `breakpoint()` at the failure point.
-5. **For speed**: time data loading, forward and backward. Profile memory near OOM.
+1. **Trước huấn luyện**: chạy `check_shapes` với một batch mẫu.
+2. **10 bước đầu tiên**: `debug_print` loss, các đầu ra và gradient. Không có NaN.
+3. **Trong huấn luyện**: ghi log loss, learning rate và các norm gradient vào TensorBoard.
+4. **Khi nó hỏng**: đặt `breakpoint()` tại điểm thất bại.
+5. **Cho tốc độ**: đo thời gian tải dữ liệu, truyền xuôi và truyền ngược. Profile bộ nhớ gần OOM.
 
 ## Silent AI bugs
 type: troubleshooting
 from: phases/00-setup-and-tooling/12-debugging-and-profiling/docs/en.md, phases/00-setup-and-tooling/12-debugging-and-profiling/outputs/prompt-debug-ai-code.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| NaN after a few steps | Learning rate too high | Reduce by 10x. Add gradient clipping |
-| NaN immediately | Log of zero or negative | `torch.log(x + 1e-8)` |
-| Loss stuck at ln(num_classes) | No gradient flow | Remove the accidental `.detach()` |
-| 99% test accuracy | Data leakage | `check_data_leakage(train_set, test_set)` |
-| OOM | Batch too large | Halve the batch. `torch.cuda.empty_cache()` |
-| OOM during backward | Gradients not cleared | `optimizer.zero_grad()` each step |
-| Slow, low GPU use | Data loading bottleneck | `num_workers=4` and `pin_memory=True` |
-| Tensor on the wrong device | CPU tensor, GPU model | `check_devices(model, *tensors)` |
+| NaN sau vài bước | Learning rate quá cao | Giảm 10x. Thêm gradient clipping |
+| NaN ngay lập tức | Log của không hoặc số âm | `torch.log(x + 1e-8)` |
+| Loss kẹt tại ln(num_classes) | Không có luồng gradient | Loại bỏ `.detach()` vô tình |
+| Độ chính xác kiểm thử 99% | Rò rỉ dữ liệu | `check_data_leakage(train_set, test_set)` |
+| OOM | Batch quá lớn | Giảm một nửa batch. `torch.cuda.empty_cache()` |
+| OOM trong truyền ngược | Các gradient chưa được xóa | `optimizer.zero_grad()` mỗi bước |
+| Chậm, mức sử dụng GPU thấp | Nút thắt tải dữ liệu | `num_workers=4` và `pin_memory=True` |
+| Tensor trên thiết bị sai | Tensor CPU, mô hình GPU | `check_devices(model, *tensors)` |
 
 ## Read the curves
 type: qa
 from: phases/00-setup-and-tooling/12-debugging-and-profiling/docs/en.md
 
-- **Loss not decreasing?** Learning rate too low, or an architecture issue.
-- **Loss oscillating wildly?** Learning rate too high.
-- **Train loss down, val loss up?** Overfitting.
-- **Weight histograms collapse to zero?** Vanishing gradients.
-- **Gradient histograms explode?** Add gradient clipping.
+- **Loss không giảm?** Learning rate quá thấp, hoặc một vấn đề kiến trúc.
+- **Loss dao động mạnh?** Learning rate quá cao.
+- **Loss huấn luyện giảm, loss xác thực tăng?** Overfitting.
+- **Các histogram trọng số sụp về không?** Tiêu biến gradient.
+- **Các histogram gradient bùng nổ?** Thêm gradient clipping.
 
 ## Tips
 type: tips
 from: phases/00-setup-and-tooling/05-jupyter-notebooks/docs/en.md, phases/00-setup-and-tooling/09-data-management/docs/en.md, phases/00-setup-and-tooling/12-debugging-and-profiling/docs/en.md
 
-- Explore in notebooks, ship in scripts.
-- Use `%timeit` for microbenchmarks and `%%time` for training runs.
-- Always set a seed. The same seed gives the same split.
-- Use streaming when a dataset does not fit on disk.
-- Data loading often takes 60% of training time. Set `num_workers > 0`.
+- Khám phá trong notebook, đưa vào sử dụng trong script.
+- Sử dụng `%timeit` cho các microbenchmark và `%%time` cho các lần chạy huấn luyện.
+- Luôn đặt một seed. Cùng seed cho cùng phần chia.
+- Sử dụng streaming khi một tập dữ liệu không vừa trên đĩa.
+- Tải dữ liệu thường chiếm 60% thời gian huấn luyện. Đặt `num_workers > 0`.
