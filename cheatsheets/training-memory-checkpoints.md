@@ -2,7 +2,7 @@
 id: training-memory-checkpoints
 title: Training Memory, Accumulation and Checkpoints
 code: TM
-subtitle: Fix NaN steps, memory limits, accumulation scale and broken resumes. Clip, AMP, recompute, atomic checkpoints.
+subtitle: Sửa các bước NaN, giới hạn bộ nhớ, tỷ lệ tích lũy và các lần tiếp tục bị hỏng. Clip, AMP, tính lại, các checkpoint nguyên tử.
 hue: 20
 sources: phases/10-llms-from-scratch/34-gradient-checkpointing, phases/19-capstone-projects/45-gradient-clipping-amp, phases/19-capstone-projects/46-gradient-accumulation, phases/19-capstone-projects/47-checkpoint-save-resume, phases/19-capstone-projects/80-checkpoint-sharded-resume, phases/19-capstone-projects/81-end-to-end-distributed-train
 source_hash: 0ea0fe65eca26d48
@@ -12,29 +12,29 @@ source_hash: 0ea0fe65eca26d48
 type: troubleshooting
 from: phases/19-capstone-projects/45-gradient-clipping-amp/docs/en.md, phases/19-capstone-projects/46-gradient-accumulation/docs/en.md, phases/19-capstone-projects/47-checkpoint-save-resume/docs/en.md, phases/10-llms-from-scratch/34-gradient-checkpointing/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Loss goes vertical after one batch | Gradient norm spike, no clip | `clip_grad_norm_` at `max_norm = 1.0` |
-| Every weight is NaN after a step | FP16 overflow gives Inf, then NaN | `torch.amp.GradScaler` skips the step |
-| Scaling factor never changes | No `scaler.update()` on the skip path | Call `scaler.update()` every step |
-| Clip acts on scaled gradients | Clip runs before unscale | Call `scaler.unscale_(optimizer)` first |
-| Hundreds of skips per epoch | Model is past the FP16 range | Alert on a skip rate above 5 percent |
-| Optimizer step 16 times too big | Micro-batch loss not divided | Divide the loss by `accum_steps` |
-| Resumed loss curve differs | No RNG state in the checkpoint | Save `capture_rng_state()` output |
-| Activations do not fit in memory | Backprop keeps every activation | `torch.utils.checkpoint.checkpoint(fn, input)` |
+| Loss đi thẳng đứng sau một batch | Norm gradient tăng vọt, không clip | `clip_grad_norm_` tại `max_norm = 1.0` |
+| Mọi trọng số là NaN sau một bước | Tràn FP16 cho Inf, rồi NaN | `torch.amp.GradScaler` bỏ qua bước |
+| Hệ số scaling không bao giờ thay đổi | Không có `scaler.update()` trên đường bỏ qua | Gọi `scaler.update()` mỗi bước |
+| Clip tác động lên các gradient đã scale | Clip chạy trước unscale | Gọi `scaler.unscale_(optimizer)` trước |
+| Hàng trăm lần bỏ qua mỗi epoch | Mô hình vượt phạm vi FP16 | Cảnh báo tỷ lệ bỏ qua trên 5 phần trăm |
+| Bước optimizer lớn gấp 16 lần | Loss micro-batch chưa chia | Chia loss cho `accum_steps` |
+| Đường cong loss tiếp tục khác | Không có trạng thái RNG trong checkpoint | Lưu đầu ra `capture_rng_state()` |
+| Các activation không vừa trong bộ nhớ | Backprop giữ mọi activation | `torch.utils.checkpoint.checkpoint(fn, input)` |
 
 ## Checkpoint load failures
 type: troubleshooting
 from: phases/19-capstone-projects/80-checkpoint-sharded-resume/docs/en.md, phases/19-capstone-projects/80-checkpoint-sharded-resume/code/main.py, phases/19-capstone-projects/47-checkpoint-save-resume/code/main.py, phases/19-capstone-projects/47-checkpoint-save-resume/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| `world_size mismatch` | Resume on a different world size | Resume on the same world size |
-| `sha256 mismatch on rank` | Shard truncated mid-flush | Write to .tmp, fsync, then rename |
-| `shard file missing` | Fewer rank files than manifest shards | Enumerate shards, verify each exists |
-| `unknown schema` | Payload schema does not start with ckpt | Branch migrations on the schema string |
-| Loss goes to NaN 100 steps after resume | Partial shard behind a present manifest | Atomic write plus sha256 on load |
-| Disk fills mid-run | No rotation | `rotate_checkpoints` keeps the last K |
+| `world_size mismatch` | Tiếp tục trên một world size khác | Tiếp tục trên cùng world size |
+| `sha256 mismatch on rank` | Shard bị cắt giữa lúc flush | Ghi vào .tmp, fsync, rồi đổi tên |
+| `shard file missing` | Ít file rank hơn các shard manifest | Liệt kê các shard, xác minh mỗi cái tồn tại |
+| `unknown schema` | Schema payload không bắt đầu với ckpt | Phân nhánh các migration theo chuỗi schema |
+| Loss thành NaN 100 bước sau tiếp tục | Shard một phần đằng sau một manifest hiện có | Ghi nguyên tử cộng sha256 khi tải |
+| Đĩa đầy giữa lần chạy | Không luân phiên | `rotate_checkpoints` giữ K gần nhất |
 
 ## Safe AMP step
 type: annotated-code
@@ -82,16 +82,16 @@ type: task-table
 span: 2
 from: phases/19-capstone-projects/45-gradient-clipping-amp/docs/en.md, phases/19-capstone-projects/45-gradient-clipping-amp/code/main.py, phases/19-capstone-projects/46-gradient-accumulation/code/main.py, phases/10-llms-from-scratch/34-gradient-checkpointing/docs/en.md, phases/19-capstone-projects/47-checkpoint-save-resume/code/main.py, phases/19-capstone-projects/80-checkpoint-sharded-resume/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Clip to a global L2 norm | `clip_grad_norm_(parameters, max_norm)` |
-| Log the scaling factor | `scaler.get_scale()` |
-| Scale a micro-batch loss | `loss_scaled_for_accum(logits, target, accum_steps, loss_fn)` |
-| Recompute a segment in backward | `checkpoint(fn, input)` |
-| Save the full state atomically | `save_checkpoint(model, optimizer, scheduler, state, out_path)` |
-| Load an untrusted file | `torch.load(path, map_location="cpu", weights_only=True)` |
-| Save and load per-rank shards | `save_sharded(per_rank_state, dest_dir, step)` |
-| Resume and verify every shard | `load_sharded(src_dir, expected_world_size)` |
+| Clip về một norm L2 toàn cục | `clip_grad_norm_(parameters, max_norm)` |
+| Ghi log hệ số scaling | `scaler.get_scale()` |
+| Scale một loss micro-batch | `loss_scaled_for_accum(logits, target, accum_steps, loss_fn)` |
+| Tính lại một đoạn trong truyền ngược | `checkpoint(fn, input)` |
+| Lưu trạng thái đầy đủ một cách nguyên tử | `save_checkpoint(model, optimizer, scheduler, state, out_path)` |
+| Tải một file không đáng tin cậy | `torch.load(path, map_location="cpu", weights_only=True)` |
+| Lưu và tải các shard mỗi rank | `save_sharded(per_rank_state, dest_dir, step)` |
+| Tiếp tục và xác minh mọi shard | `load_sharded(src_dir, expected_world_size)` |
 
 ## Sharded atomic save
 type: architecture
@@ -117,66 +117,66 @@ edge | ren | load | resume
 type: flow
 from: phases/19-capstone-projects/47-checkpoint-save-resume/docs/en.md, phases/19-capstone-projects/47-checkpoint-save-resume/code/main.py
 
-1. **save_checkpoint**: packs model, optimizer, scheduler, counters and RNG.
-2. **atomic_save**: writes a temp file, then calls `os.replace`.
-3. **load_checkpoint**: calls `torch.load` with `weights_only=True`.
-4. **restore_rng_state**: restores Python, NumPy and torch RNG.
-5. **Training loop**: continues from `batch_in_epoch`. Loss diff under 1e-4.
+1. **save_checkpoint**: đóng gói mô hình, optimizer, scheduler, các bộ đếm và RNG.
+2. **atomic_save**: ghi một file tạm, rồi gọi `os.replace`.
+3. **load_checkpoint**: gọi `torch.load` với `weights_only=True`.
+4. **restore_rng_state**: khôi phục RNG Python, NumPy và torch.
+5. **Vòng lặp huấn luyện**: tiếp tục từ `batch_in_epoch`. Diff loss dưới 1e-4.
 
 ## Run the lessons
 type: command-table
 from: phases/19-capstone-projects/45-gradient-clipping-amp/docs/en.md, phases/19-capstone-projects/46-gradient-accumulation/docs/en.md, phases/19-capstone-projects/46-gradient-accumulation/code/main.py, phases/19-capstone-projects/47-checkpoint-save-resume/code/main.py, phases/19-capstone-projects/80-checkpoint-sharded-resume/docs/en.md, phases/19-capstone-projects/81-end-to-end-distributed-train/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python3 code/main.py` | Lesson 45: 20 steps, rows tagged STEP or SKIP |
-| `--num-steps 100` | Lesson 46: longer sweep for the curve |
-| `--accum-grid 1,2,4,8,16` | Lesson 46: accumulation steps to sweep |
-| `--total-steps 24 --interrupt-at 10` | Lesson 47: resume demo window |
-| `python3 code/main.py` | Lesson 80: 4 shards plus manifest, byte-equal reload |
-| `python3 code/main.py` | Lesson 81: 20 steps, 4 ranks, RESUME VERIFIED |
+| `python3 code/main.py` | Bài học 45: 20 bước, các hàng gắn thẻ STEP hoặc SKIP |
+| `--num-steps 100` | Bài học 46: quét dài hơn cho đường cong |
+| `--accum-grid 1,2,4,8,16` | Bài học 46: các bước tích lũy để quét |
+| `--total-steps 24 --interrupt-at 10` | Bài học 47: cửa sổ demo tiếp tục |
+| `python3 code/main.py` | Bài học 80: 4 shard cộng manifest, tải lại bằng nhau từng byte |
+| `python3 code/main.py` | Bài học 81: 20 bước, 4 rank, RESUME VERIFIED |
 
 ## Defaults in the code
 type: defaults
 from: phases/19-capstone-projects/45-gradient-clipping-amp/code/main.py, phases/10-llms-from-scratch/34-gradient-checkpointing/code/main.py, phases/19-capstone-projects/80-checkpoint-sharded-resume/code/main.py, phases/19-capstone-projects/47-checkpoint-save-resume/code/main.py, phases/19-capstone-projects/81-end-to-end-distributed-train/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `DEFAULT_MAX_NORM` | 1.0 | Clip threshold of `AmpTrainState` |
-| `amp_dtype` on cpu | `torch.bfloat16` | `torch.float16` on cuda |
-| `window` | 1000 | Steps in `rolling_skip_rate` |
-| `k` | 4 | Layers per checkpoint segment |
-| `attention_fraction` | 0.15 | Recompute share, selective mode |
-| `keep_last` | 5 | Checkpoints that `rotate_checkpoints` keeps |
-| `CHECKPOINT_SCHEMA` | ckpt.v1 | Schema string in the payload |
-| `CHECKPOINT_STEP` | 10 | Sharded save step of lesson 81 |
+| `DEFAULT_MAX_NORM` | 1.0 | Ngưỡng clip của `AmpTrainState` |
+| `amp_dtype` trên cpu | `torch.bfloat16` | `torch.float16` trên cuda |
+| `window` | 1000 | Các bước trong `rolling_skip_rate` |
+| `k` | 4 | Các lớp mỗi đoạn checkpoint |
+| `attention_fraction` | 0.15 | Tỷ phần tính lại, chế độ chọn lọc |
+| `keep_last` | 5 | Các checkpoint mà `rotate_checkpoints` giữ |
+| `CHECKPOINT_SCHEMA` | ckpt.v1 | Chuỗi schema trong payload |
+| `CHECKPOINT_STEP` | 10 | Bước lưu shard của bài học 81 |
 
 ## Memory and cost numbers
 type: concepts
 from: phases/10-llms-from-scratch/34-gradient-checkpointing/docs/en.md, phases/19-capstone-projects/46-gradient-accumulation/docs/en.md, phases/19-capstone-projects/81-end-to-end-distributed-train/docs/en.md
 
-- **Activations per layer**: about `12 * B * L * d` floats.
-- **d=8192, L=8192, B=1**: about 1.6 GB per layer in BF16. 64 layers is about 103 GB.
-- **Full checkpointing**: about 33% more FLOPs. A step is 4 units, not 3.
-- **Selective checkpointing**: recompute attention only. About 5% overhead.
-- **sqrt(L) rule**: one checkpoint every sqrt(L) layers. 8 checkpoints for L=64.
-- **Effective batch**: `micro_batch * accum_steps`, times the data parallel world size.
-- **ZeRO-1 optimiser memory**: 12P/N bytes per rank.
+- **Các activation mỗi lớp**: khoảng `12 * B * L * d` số thực.
+- **d=8192, L=8192, B=1**: khoảng 1.6 GB mỗi lớp trong BF16. 64 lớp là khoảng 103 GB.
+- **Checkpointing đầy đủ**: thêm khoảng 33% FLOP. Một bước là 4 đơn vị, không phải 3.
+- **Checkpointing chọn lọc**: chỉ tính lại attention. Chi phí phụ trội khoảng 5%.
+- **Quy tắc sqrt(L)**: một checkpoint mỗi sqrt(L) lớp. 8 checkpoint cho L=64.
+- **Batch hiệu dụng**: `micro_batch * accum_steps`, nhân world size song song dữ liệu.
+- **Bộ nhớ optimizer ZeRO-1**: 12P/N byte mỗi rank.
 
 ## Q&A
 type: qa
 from: phases/19-capstone-projects/45-gradient-clipping-amp/docs/en.md, phases/19-capstone-projects/46-gradient-accumulation/docs/en.md, phases/19-capstone-projects/47-checkpoint-save-resume/docs/en.md, phases/19-capstone-projects/80-checkpoint-sharded-resume/docs/en.md, phases/10-llms-from-scratch/34-gradient-checkpointing/docs/en.md
 
-- **Why does the CPU GradScaler do nothing?** CPU autocast uses BF16. It does not need loss scaling.
-- **When does the factor change?** It doubles after clean stretches. It halves on every skip.
-- **Does accumulation save time?** No. Double `accum_steps` and the wall time per step doubles.
-- **Why `weights_only=True`?** A `.pt` file is a pickle. Unpickling runs code. Use torch 2.6 or newer.
-- **Why one file per rank?** Write bandwidth scales. 4 hours on one rank is 4 minutes on 64.
+- **Tại sao GradScaler CPU không làm gì?** Autocast CPU sử dụng BF16. Nó không cần loss scaling.
+- **Khi nào hệ số thay đổi?** Nó tăng gấp đôi sau các đoạn sạch. Nó giảm một nửa trên mỗi lần bỏ qua.
+- **Tích lũy có tiết kiệm thời gian không?** Không. Tăng gấp đôi `accum_steps` và thời gian thực mỗi bước tăng gấp đôi.
+- **Tại sao `weights_only=True`?** Một file `.pt` là một pickle. Unpickling chạy mã. Sử dụng torch 2.6 hoặc mới hơn.
+- **Tại sao một file mỗi rank?** Băng thông ghi mở rộng. 4 giờ trên một rank là 4 phút trên 64.
 
 ## Tips
 type: tips
 from: phases/19-capstone-projects/45-gradient-clipping-amp/docs/en.md, phases/19-capstone-projects/47-checkpoint-save-resume/docs/en.md, phases/19-capstone-projects/81-end-to-end-distributed-train/docs/en.md
 
-- Match the autocast device to the optimizer device.
-- Raise `ValueError`, not assert. `python -O` strips asserts.
-- On a loss jump above 2x, roll back to the previous checkpoint.
+- Khớp thiết bị autocast với thiết bị optimizer.
+- Ném `ValueError`, không assert. `python -O` loại bỏ các assert.
+- Trên một bước nhảy loss trên 2x, rollback về checkpoint trước.
