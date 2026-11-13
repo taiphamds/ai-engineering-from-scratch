@@ -2,7 +2,7 @@
 id: ml-evaluation-metrics
 title: Model Evaluation, Bias-Variance and Tuning
 code: ME
-subtitle: Splits and cross-validation, metric formulas, bias-variance diagnosis, search strategies and imbalanced classes.
+subtitle: Các phần chia và cross-validation, các công thức thước đo, chẩn đoán độ chệch-phương sai, các chiến lược tìm kiếm và các lớp mất cân bằng.
 hue: 210
 sources: phases/02-ml-fundamentals/09-model-evaluation, phases/02-ml-fundamentals/10-bias-variance, phases/02-ml-fundamentals/12-hyperparameter-tuning, phases/02-ml-fundamentals/17-imbalanced-data
 source_hash: cea3e6a1e5fa41e7
@@ -12,16 +12,16 @@ source_hash: cea3e6a1e5fa41e7
 type: troubleshooting
 from: phases/02-ml-fundamentals/10-bias-variance/docs/en.md, phases/02-ml-fundamentals/09-model-evaluation/docs/en.md, phases/02-ml-fundamentals/12-hyperparameter-tuning/docs/en.md, phases/02-ml-fundamentals/17-imbalanced-data/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| High train error, high test error | High bias | More features, complex model, less regularization |
-| Low train error, high test error | High variance | More data, regularization, simpler model |
-| Train error falls, test error rises | Overfitting in progress | Early stopping |
-| Both curves flat and high | Bias. More data will not help | Change the model |
-| Large gap, validation still falling | Variance that data can fix | Collect more data |
-| 99% accuracy, zero positives caught | Class imbalance | F1, AUPRC or MCC |
-| Validation score too optimistic | Scaler fit before the split | Preprocess inside a `Pipeline` |
-| Best value at the search edge | Range too narrow | Widen the search space |
+| Sai số huấn luyện cao, sai số kiểm thử cao | Độ chệch cao | Thêm đặc trưng, mô hình phức tạp, ít regularization hơn |
+| Sai số huấn luyện thấp, sai số kiểm thử cao | Phương sai cao | Thêm dữ liệu, regularization, mô hình đơn giản hơn |
+| Sai số huấn luyện giảm, sai số kiểm thử tăng | Overfitting đang diễn ra | Dừng sớm |
+| Cả hai đường cong phẳng và cao | Độ chệch. Thêm dữ liệu sẽ không giúp | Thay mô hình |
+| Khoảng cách lớn, xác thực vẫn giảm | Phương sai mà dữ liệu có thể sửa | Thu thập thêm dữ liệu |
+| Độ chính xác 99%, không bắt được mẫu dương nào | Mất cân bằng lớp | F1, AUPRC hoặc MCC |
+| Điểm xác thực quá lạc quan | Scaler fit trước khi chia | Tiền xử lý bên trong một `Pipeline` |
+| Giá trị tốt nhất ở biên tìm kiếm | Khoảng quá hẹp | Mở rộng không gian tìm kiếm |
 
 ## Split, tune, report
 type: architecture
@@ -50,27 +50,27 @@ edge | test | report |
 type: concepts
 from: phases/02-ml-fundamentals/09-model-evaluation/docs/en.md, phases/02-ml-fundamentals/17-imbalanced-data/docs/en.md, phases/02-ml-fundamentals/10-bias-variance/docs/en.md
 
-- **Accuracy**: $(TP + TN) / (TP + TN + FP + FN)$. Misleading with imbalanced classes.
-- **Precision**: $TP / (TP + FP)$. Use it when false positives are costly.
-- **Recall**: $TP / (TP + FN)$. Use it when false negatives are costly.
-- **F1**: $2PR / (P + R)$, the harmonic mean of precision and recall.
-- **F-beta**: $(1+\beta^2) P R / (\beta^2 P + R)$. $\beta > 1$ weights recall. F2 is common for fraud.
-- **MCC**: $(TP \cdot TN - FP \cdot FN) / \sqrt{\ldots}$. It goes from -1 to +1.
-- **AUC-ROC**: 0.5 is random guessing, 1.0 is perfect separation.
-- **AUPRC**: a random model scores the positive class rate.
-- **RMSE and MAE**: RMSE is $\sqrt{\text{MSE}}$ in target units. MAE is robust to outliers.
-- **Decomposition**: expected error $= \text{Bias}^2 + \text{Variance} + \sigma^2$.
+- **Độ chính xác**: $(TP + TN) / (TP + TN + FP + FN)$. Gây hiểu lầm với các lớp mất cân bằng.
+- **Precision**: $TP / (TP + FP)$. Dùng nó khi các dương tính giả tốn kém.
+- **Recall**: $TP / (TP + FN)$. Dùng nó khi các âm tính giả tốn kém.
+- **F1**: $2PR / (P + R)$, trung bình điều hòa của precision và recall.
+- **F-beta**: $(1+\beta^2) P R / (\beta^2 P + R)$. $\beta > 1$ đặt trọng số cho recall. F2 phổ biến cho gian lận.
+- **MCC**: $(TP \cdot TN - FP \cdot FN) / \sqrt{\ldots}$. Nó đi từ -1 đến +1.
+- **AUC-ROC**: 0.5 là đoán ngẫu nhiên, 1.0 là phân tách hoàn hảo.
+- **AUPRC**: một mô hình ngẫu nhiên đạt điểm bằng tỷ lệ lớp dương.
+- **RMSE và MAE**: RMSE là $\sqrt{\text{MSE}}$ theo đơn vị mục tiêu. MAE bền vững với các ngoại lệ.
+- **Phân rã**: sai số kỳ vọng $= \text{Bias}^2 + \text{Variance} + \sigma^2$.
 
 ## Fix a model step by step
 type: flow
 from: phases/02-ml-fundamentals/10-bias-variance/docs/en.md
 
-1. **Train**: compute the train error and the test error.
-2. **Both high**: a bias problem. Go to step 4.
-3. **Train low, test high**: a variance problem. Plot a learning curve. Regularize if data does not help.
-4. **Validation curve**: sweep the main complexity knob. Find the sweet spot.
-5. **Learning curve**: plot it at the sweet spot. A large gap needs data or regularization.
-6. **Alpha sweep**: try Ridge or Lasso alphas with `cross_val_score`. Keep the lowest CV error.
+1. **Huấn luyện**: tính sai số huấn luyện và sai số kiểm thử.
+2. **Cả hai cao**: một vấn đề độ chệch. Đi đến bước 4.
+3. **Huấn luyện thấp, kiểm thử cao**: một vấn đề phương sai. Vẽ một đường cong học. Regularization nếu dữ liệu không giúp.
+4. **Đường cong xác thực**: quét núm độ phức tạp chính. Tìm khoảng tối ưu.
+5. **Đường cong học**: vẽ nó tại khoảng tối ưu. Một khoảng cách lớn cần dữ liệu hoặc regularization.
+6. **Quét alpha**: thử các alpha Ridge hoặc Lasso với `cross_val_score`. Giữ sai số CV thấp nhất.
 
 ## Cross-validate and tune
 type: annotated-code
@@ -95,76 +95,76 @@ outer_scores = cross_val_score(inner_cv, X, y, cv=5, scoring="neg_mean_squared_e
 type: command-table
 from: phases/02-ml-fundamentals/12-hyperparameter-tuning/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| Grid search | Every combination. Cost grows exponentially |
-| Random search | Samples distributions. More unique values per budget |
-| Bayesian optimization | Surrogate plus acquisition. 2-5x fewer evaluations |
-| Hyperband | Many configs on small budgets. 10-50x faster |
-| `MedianPruner` | Stops a trial worse than the median at that step |
-| `GridSearchCV` | Exhaustive grid with cross-validation |
-| `RandomizedSearchCV` | Random search with CV. `n_jobs=-1` uses all cores |
-| `trial.suggest_float` | Optuna sample. Add `log=True` for lr |
+| Tìm kiếm lưới | Mọi tổ hợp. Chi phí tăng theo hàm mũ |
+| Tìm kiếm ngẫu nhiên | Lấy mẫu các phân phối. Nhiều giá trị duy nhất hơn mỗi ngân sách |
+| Tối ưu hóa Bayesian | Surrogate cộng acquisition. Ít lần đánh giá hơn 2-5x |
+| Hyperband | Nhiều cấu hình trên các ngân sách nhỏ. Nhanh hơn 10-50x |
+| `MedianPruner` | Dừng một lần thử kém hơn trung vị tại bước đó |
+| `GridSearchCV` | Lưới vét cạn với cross-validation |
+| `RandomizedSearchCV` | Tìm kiếm ngẫu nhiên với CV. `n_jobs=-1` dùng mọi lõi |
+| `trial.suggest_float` | Mẫu Optuna. Thêm `log=True` cho lr |
 
 ## Pick an imbalance fix
 type: defaults
 from: phases/02-ml-fundamentals/17-imbalanced-data/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Mild, under 70/30 | class weights | Try them first |
-| Moderate, 70/30 to 95/5 | SMOTE + class weights | Or SMOTE with threshold tuning |
-| Severe, over 95/5 | combine multiple strategies | SMOTE, class weights and threshold |
-| Under 1000 samples | Oversample or SMOTE, avoid undersampling | Small data |
-| 1000-10000 samples | SMOTE + threshold tuning | Medium data |
-| Over 10000 samples | Undersampling OK, or class weights | Large data |
+| Nhẹ, dưới 70/30 | các trọng số lớp | Thử chúng trước |
+| Vừa, 70/30 đến 95/5 | SMOTE + các trọng số lớp | Hoặc SMOTE với tinh chỉnh ngưỡng |
+| Nặng, trên 95/5 | kết hợp nhiều chiến lược | SMOTE, các trọng số lớp và ngưỡng |
+| Dưới 1000 mẫu | Oversample hoặc SMOTE, tránh undersampling | Dữ liệu nhỏ |
+| 1000-10000 mẫu | SMOTE + tinh chỉnh ngưỡng | Dữ liệu vừa |
+| Trên 10000 mẫu | Undersampling ổn, hoặc các trọng số lớp | Dữ liệu lớn |
 
 ## Numbers to know
 type: defaults
 from: phases/02-ml-fundamentals/09-model-evaluation/docs/en.md, phases/02-ml-fundamentals/12-hyperparameter-tuning/docs/en.md, phases/02-ml-fundamentals/17-imbalanced-data/docs/en.md, phases/02-ml-fundamentals/10-bias-variance/code/bias_variance.py, phases/02-ml-fundamentals/17-imbalanced-data/code/imbalanced.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| K folds | 5 | Or 10 |
-| Decision threshold | 0.5 | Lower it for rare positives |
-| Random search trials | 60 | 95% chance to land within 5% of the optimum |
-| Hyperband start | 81 | Configs at 1 epoch. Keep the top third |
-| Nested CV fits | 675 | 5 outer x 5 inner x 27 grid points |
-| Bootstrap fits | 200 | `n_bootstrap=200` in the decomposition |
+| K fold | 5 | Hoặc 10 |
+| Ngưỡng quyết định | 0.5 | Hạ nó cho các mẫu dương hiếm |
+| Các lần thử tìm kiếm ngẫu nhiên | 60 | Xác suất 95% rơi trong 5% của tối ưu |
+| Bắt đầu Hyperband | 81 | Các cấu hình ở 1 epoch. Giữ một phần ba đứng đầu |
+| Các lần fit CV lồng | 675 | 5 ngoài x 5 trong x 27 điểm lưới |
+| Các lần fit bootstrap | 200 | `n_bootstrap=200` trong phân rã |
 | SMOTE `k` | 5 | `n_synthetic=100` |
-| Positive class weight | 10.0 | 1000 samples, 50 positive |
+| Trọng số lớp dương | 10.0 | 1000 mẫu, 50 dương |
 
 ## Questions
 type: qa
 from: phases/02-ml-fundamentals/09-model-evaluation/docs/en.md, phases/02-ml-fundamentals/10-bias-variance/docs/en.md, phases/02-ml-fundamentals/12-hyperparameter-tuning/docs/en.md, phases/02-ml-fundamentals/17-imbalanced-data/docs/en.md
 
-- **Why stratified folds?** Each fold keeps the class ratio of the full dataset.
-- **Why use the test set once?** Each look and adjust turns it into a second validation set.
-- **Why random over grid?** Only 1-2 of 6 hyperparameters usually matter.
-- **Bagging or boosting?** Bagging for high variance. Boosting for high bias.
-- **Class weights or oversampling?** Weights equal oversampling in expectation, with no duplicates.
-- **Where is the worst capacity?** At the interpolation threshold, where parameters are near samples.
-- **How do I report a final score?** Use nested CV or a test set you never touch while tuning.
+- **Tại sao các fold phân tầng?** Mỗi fold giữ tỷ lệ lớp của toàn bộ tập dữ liệu.
+- **Tại sao dùng tập kiểm thử một lần?** Mỗi lần xem và điều chỉnh biến nó thành một tập xác thực thứ hai.
+- **Tại sao ngẫu nhiên hơn lưới?** Thường chỉ 1-2 trong 6 siêu tham số quan trọng.
+- **Bagging hay boosting?** Bagging cho phương sai cao. Boosting cho độ chệch cao.
+- **Các trọng số lớp hay oversampling?** Các trọng số bằng oversampling theo kỳ vọng, không có các bản trùng.
+- **Dung lượng tệ nhất ở đâu?** Tại ngưỡng nội suy, nơi số tham số gần số mẫu.
+- **Tôi báo cáo một điểm cuối cùng như thế nào?** Dùng CV lồng hoặc một tập kiểm thử bạn không bao giờ đụng tới trong khi tinh chỉnh.
 
 ## Tips
 type: tips
 from: phases/02-ml-fundamentals/09-model-evaluation/docs/en.md, phases/02-ml-fundamentals/12-hyperparameter-tuning/docs/en.md, phases/02-ml-fundamentals/17-imbalanced-data/docs/en.md
 
-- Split first, then preprocess.
-- Tune the learning rate first. Search it on a log scale.
-- Use early stopping in place of tuning `n_estimators`.
-- Spend 60% of the tuning budget on the top 2 hyperparameters.
-- Start with library defaults. Coarse search 20-50 trials, then fine search 50-100.
-- Sweep thresholds from 0.0 to 1.0 on validation data. Keep the best F1.
+- Chia trước, rồi tiền xử lý.
+- Tinh chỉnh tốc độ học trước. Tìm kiếm nó trên một thang log.
+- Dùng dừng sớm thay cho tinh chỉnh `n_estimators`.
+- Dành 60% ngân sách tinh chỉnh cho 2 siêu tham số đứng đầu.
+- Bắt đầu với các mặc định thư viện. Tìm kiếm thô 20-50 lần thử, rồi tìm kiếm tinh 50-100.
+- Quét các ngưỡng từ 0.0 đến 1.0 trên dữ liệu xác thực. Giữ F1 tốt nhất.
 
 ## From-scratch functions
 type: task-table
 from: phases/02-ml-fundamentals/09-model-evaluation/code/evaluation.py, phases/02-ml-fundamentals/17-imbalanced-data/code/imbalanced.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Stratified folds | `stratified_kfold_split(y, k=5, seed=42)` |
-| ROC area | `auc_roc(y_true, y_scores)` |
-| Synthetic minority rows | `smote(X_minority, k=5, n_synthetic=100)` |
-| Balanced class weights | `compute_class_weights(y)` |
-| Best cutoff by F1 | `find_optimal_threshold(y_true, y_probs)` |
+| Các fold phân tầng | `stratified_kfold_split(y, k=5, seed=42)` |
+| Diện tích ROC | `auc_roc(y_true, y_scores)` |
+| Các hàng thiểu số tổng hợp | `smote(X_minority, k=5, n_synthetic=100)` |
+| Các trọng số lớp cân bằng | `compute_class_weights(y)` |
+| Ngưỡng cắt tốt nhất theo F1 | `find_optimal_threshold(y_true, y_probs)` |

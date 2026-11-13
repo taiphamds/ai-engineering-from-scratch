@@ -2,7 +2,7 @@
 id: ml-model-comparison
 title: Classical Models Compared
 code: CC
-subtitle: Linear and logistic regression, trees and forests, SVM, KNN and Naive Bayes side by side, with when to use each.
+subtitle: Hồi quy tuyến tính và logistic, các cây và rừng, SVM, KNN và Naive Bayes đặt cạnh nhau, với khi nào dùng từng loại.
 hue: 30
 sources: phases/02-ml-fundamentals/02-linear-regression, phases/02-ml-fundamentals/03-logistic-regression, phases/02-ml-fundamentals/04-decision-trees, phases/02-ml-fundamentals/05-support-vector-machines, phases/02-ml-fundamentals/06-knn-and-distances, phases/02-ml-fundamentals/14-naive-bayes
 source_hash: e76464be4e3d4e8a
@@ -13,53 +13,53 @@ type: comparison
 span: 2
 from: phases/02-ml-fundamentals/02-linear-regression/docs/en.md, phases/02-ml-fundamentals/03-logistic-regression/docs/en.md, phases/02-ml-fundamentals/04-decision-trees/docs/en.md, phases/02-ml-fundamentals/05-support-vector-machines/docs/en.md, phases/02-ml-fundamentals/06-knn-and-distances/docs/en.md, phases/02-ml-fundamentals/14-naive-bayes/docs/en.md
 
-| Model | Trains with | Boundary, prediction cost and memory |
+| Mô hình | Huấn luyện bằng | Ranh giới, chi phí dự đoán và bộ nhớ |
 |---|---|---|
-| Linear regression | Gradient descent | A hyperplane. Normal equation is $O(n^3)$ in features |
-| Logistic regression | binary cross-entropy | Always linear. Boundary where p = 0.5 |
-| Decision tree | Gini impurity | Rectangular regions from greedy splits. High variance |
-| Random forest | Bagging | Majority vote or average of many trees |
-| SVM | Hinge loss | Maximum margin. Stores only the support vectors |
-| KNN | Lazy | No training. $O(n \cdot d)$ per query, stores all data |
-| Naive Bayes | Count frequencies | Linear. Prediction is one matrix multiply |
+| Hồi quy tuyến tính | Hạ gradient | Một siêu phẳng. Phương trình chuẩn là $O(n^3)$ theo số đặc trưng |
+| Hồi quy logistic | binary cross-entropy | Luôn tuyến tính. Ranh giới tại p = 0.5 |
+| Cây quyết định | Độ không thuần Gini | Các vùng hình chữ nhật từ các phép chia tham lam. Phương sai cao |
+| Rừng ngẫu nhiên | Bagging | Bỏ phiếu đa số hoặc trung bình của nhiều cây |
+| SVM | Hinge loss | Biên lớn nhất. Chỉ lưu các vector hỗ trợ |
+| KNN | Lười | Không huấn luyện. $O(n \cdot d)$ mỗi truy vấn, lưu toàn bộ dữ liệu |
+| Naive Bayes | Đếm các tần suất | Tuyến tính. Dự đoán là một phép nhân ma trận |
 
 ## Scaling and best data
 type: comparison
 from: phases/02-ml-fundamentals/02-linear-regression/docs/en.md, phases/02-ml-fundamentals/04-decision-trees/docs/en.md, phases/02-ml-fundamentals/05-support-vector-machines/docs/en.md, phases/02-ml-fundamentals/06-knn-and-distances/docs/en.md, phases/02-ml-fundamentals/14-naive-bayes/docs/en.md
 
-| Model | Scale features | Wins on |
+| Mô hình | Đổi tỷ lệ các đặc trưng | Thắng trên |
 |---|---|---|
-| Linear regression | yes | Baselines for every regression task |
-| Trees and forests | no | Tabular data, mixed types, under 10k rows |
-| SVM | yes | Small or high-dimensional sparse data |
-| KNN | yes | Small data, up to about 20-50 features |
-| Multinomial NB | no | Text with few training samples |
-| Gaussian NB | no | Continuous features near a bell curve |
+| Hồi quy tuyến tính | có | Các đường cơ sở cho mọi tác vụ hồi quy |
+| Các cây và rừng | không | Dữ liệu bảng, các kiểu hỗn hợp, dưới 10k hàng |
+| SVM | có | Dữ liệu nhỏ hoặc thưa nhiều chiều |
+| KNN | có | Dữ liệu nhỏ, tối đa khoảng 20-50 đặc trưng |
+| NB đa thức | không | Văn bản với ít mẫu huấn luyện |
+| NB Gaussian | không | Các đặc trưng liên tục gần một đường cong chuông |
 
 ## Use each model when
 type: tips
 from: phases/02-ml-fundamentals/02-linear-regression/docs/en.md, phases/02-ml-fundamentals/03-logistic-regression/docs/en.md, phases/02-ml-fundamentals/04-decision-trees/docs/en.md, phases/02-ml-fundamentals/05-support-vector-machines/docs/en.md, phases/02-ml-fundamentals/06-knn-and-distances/docs/en.md, phases/02-ml-fundamentals/14-naive-bayes/docs/en.md
 
-- Use linear regression as the baseline for every regression task.
-- Use logistic regression for yes-or-no answers with probabilities and a linear boundary.
-- Use a random forest for flat tables. It needs almost no hyperparameter tuning.
-- Use an SVM for small data or sparse text with TF-IDF features.
-- Use KNN when the data changes often and you want zero training time.
-- Use TF-IDF with MultinomialNB for text with fewer than 10,000 training samples.
-- Use BernoulliNB for short text. Set `binary=True` in CountVectorizer.
+- Dùng hồi quy tuyến tính làm đường cơ sở cho mọi tác vụ hồi quy.
+- Dùng hồi quy logistic cho các câu trả lời có-hoặc-không với xác suất và một ranh giới tuyến tính.
+- Dùng một rừng ngẫu nhiên cho các bảng phẳng. Nó gần như không cần tinh chỉnh siêu tham số.
+- Dùng một SVM cho dữ liệu nhỏ hoặc văn bản thưa với các đặc trưng TF-IDF.
+- Dùng KNN khi dữ liệu thay đổi thường xuyên và bạn muốn thời gian huấn luyện bằng không.
+- Dùng TF-IDF với MultinomialNB cho văn bản có ít hơn 10,000 mẫu huấn luyện.
+- Dùng BernoulliNB cho văn bản ngắn. Đặt `binary=True` trong CountVectorizer.
 
 ## Losses and formulas
 type: concepts
 from: phases/02-ml-fundamentals/02-linear-regression/docs/en.md, phases/02-ml-fundamentals/03-logistic-regression/docs/en.md, phases/02-ml-fundamentals/04-decision-trees/docs/en.md, phases/02-ml-fundamentals/05-support-vector-machines/docs/en.md, phases/02-ml-fundamentals/06-knn-and-distances/docs/en.md, phases/02-ml-fundamentals/14-naive-bayes/docs/en.md
 
-- **MSE**: $\frac{1}{n} \sum (\hat{y} - y)^2$. The gradient for w is $\frac{2}{n} \sum (\hat{y} - y) x$.
-- **R squared**: $1 - SS_{\text{res}} / SS_{\text{tot}}$. 1.0 is perfect. 0.0 equals the mean.
-- **Sigmoid**: $\sigma(z) = 1 / (1 + e^{-z})$. At $z = 0$ it gives 0.5.
+- **MSE**: $\frac{1}{n} \sum (\hat{y} - y)^2$. Gradient cho w là $\frac{2}{n} \sum (\hat{y} - y) x$.
+- **R bình phương**: $1 - SS_{\text{res}} / SS_{\text{tot}}$. 1.0 là hoàn hảo. 0.0 bằng trung bình.
+- **Sigmoid**: $\sigma(z) = 1 / (1 + e^{-z})$. Tại $z = 0$ nó cho 0.5.
 - **Binary cross-entropy**: $-\frac{1}{n} \sum (y \log p + (1-y) \log(1-p))$. Gradient $\frac{1}{n} \sum (p - y) x$.
-- **Gini**: $1 - \sum_k p_k^2$. 6 cats and 4 dogs give 0.48.
-- **Hinge**: $\max(0, 1 - y f(x))$. Zero beyond the margin.
-- **RBF kernel**: $\exp(-\gamma \lVert x - z \rVert^2)$. Near 1 for close points.
-- **Multinomial NB**: $(\text{count} + \alpha) / (\text{total} + \alpha \cdot V)$, summed in log space.
+- **Gini**: $1 - \sum_k p_k^2$. 6 mèo và 4 chó cho 0.48.
+- **Hinge**: $\max(0, 1 - y f(x))$. Bằng không ngoài biên.
+- **Kernel RBF**: $\exp(-\gamma \lVert x - z \rVert^2)$. Gần 1 cho các điểm gần.
+- **NB đa thức**: $(\text{count} + \alpha) / (\text{total} + \alpha \cdot V)$, được cộng tổng trong không gian log.
 
 ## Scale, then fit
 type: annotated-code
@@ -84,79 +84,79 @@ mnb.fit(X_train_counts, y_train)
 type: flow
 from: phases/02-ml-fundamentals/04-decision-trees/docs/en.md, phases/02-ml-fundamentals/04-decision-trees/code/trees.py
 
-1. **Bootstrap**: sample rows with replacement. About 63% of rows appear.
-2. **Out-of-bag**: the other rows can validate the tree.
-3. **Feature subset**: each split sees $\sqrt{n_{\text{features}}}$ features for classification.
-4. **Greedy split**: pick the feature and threshold with the highest information gain.
-5. **Stop**: a pure node or a pre-pruning limit ends the branch.
-6. **Repeat**: build `n_trees` trees. The default is 100.
-7. **Aggregate**: majority vote for classes, average for regression.
+1. **Bootstrap**: lấy mẫu các hàng có hoàn lại. Khoảng 63% các hàng xuất hiện.
+2. **Ngoài túi**: các hàng khác có thể xác thực cây.
+3. **Tập con đặc trưng**: mỗi phép chia thấy $\sqrt{n_{\text{features}}}$ đặc trưng cho phân loại.
+4. **Chia tham lam**: chọn đặc trưng và ngưỡng có mức tăng thông tin cao nhất.
+5. **Dừng**: một node thuần hoặc một giới hạn cắt tỉa trước kết thúc nhánh.
+6. **Lặp lại**: xây `n_trees` cây. Mặc định là 100.
+7. **Tổng hợp**: bỏ phiếu đa số cho các lớp, lấy trung bình cho hồi quy.
 
 ## Knobs that trade bias and variance
 type: command-table
 from: phases/02-ml-fundamentals/05-support-vector-machines/docs/en.md, phases/02-ml-fundamentals/06-knn-and-distances/docs/en.md, phases/02-ml-fundamentals/04-decision-trees/docs/en.md, phases/02-ml-fundamentals/14-naive-bayes/docs/en.md, phases/02-ml-fundamentals/02-linear-regression/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| Large `C` | Narrow margin, fewer misclassifications. Overfits |
-| Small `C` | Wide margin, more violations. Underfits |
-| `K = 1` | Zero training error. High variance |
-| `K = N` | Predicts the majority class. Maximum bias |
-| Max depth | Stops the tree early. Pre-pruning |
-| NB `alpha` | Higher alpha gives stronger smoothing |
-| Ridge $\lambda$ | Higher gives smaller weights |
-| SVR $\epsilon$ | Wider tube, fewer support vectors |
+| `C` lớn | Biên hẹp, ít phân loại sai hơn. Overfit |
+| `C` nhỏ | Biên rộng, nhiều vi phạm hơn. Underfit |
+| `K = 1` | Sai số huấn luyện bằng không. Phương sai cao |
+| `K = N` | Dự đoán lớp đa số. Độ chệch lớn nhất |
+| Độ sâu tối đa | Dừng cây sớm. Cắt tỉa trước |
+| NB `alpha` | Alpha cao hơn cho làm trơn mạnh hơn |
+| Ridge $\lambda$ | Cao hơn cho các trọng số nhỏ hơn |
+| SVR $\epsilon$ | Ống rộng hơn, ít vector hỗ trợ hơn |
 
 ## Defaults in the lesson code
 type: defaults
 from: phases/02-ml-fundamentals/04-decision-trees/code/trees.py, phases/02-ml-fundamentals/04-decision-trees/docs/en.md, phases/02-ml-fundamentals/06-knn-and-distances/code/knn.py, phases/02-ml-fundamentals/06-knn-and-distances/docs/en.md, phases/02-ml-fundamentals/05-support-vector-machines/code/svm.py, phases/02-ml-fundamentals/14-naive-bayes/code/naive_bayes.py, phases/02-ml-fundamentals/14-naive-bayes/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Tree `max_depth` | None | Grows until every leaf is pure |
-| Tree `min_samples_split` | 2 | A pre-pruning control |
-| Tree `criterion` | "gini" | Gini and entropy split almost the same |
-| Forest `n_trees` | 100 | scikit-learn uses `n_estimators=100` |
-| Forest `max_features` | "sqrt" | Regression uses n_features/3 |
-| KNN `k` | 5 | Start near sqrt(N). Odd K for binary |
-| SVM `rbf_kernel` gamma | 0.5 | `polynomial_kernel` degree 3 |
-| GaussianNB `var_smoothing` | 1e-9 | Stops division by zero variance |
+| Cây `max_depth` | None | Phát triển đến khi mọi lá thuần |
+| Cây `min_samples_split` | 2 | Một điều khiển cắt tỉa trước |
+| Cây `criterion` | "gini" | Gini và entropy chia gần như giống nhau |
+| Rừng `n_trees` | 100 | scikit-learn dùng `n_estimators=100` |
+| Rừng `max_features` | "sqrt" | Hồi quy dùng n_features/3 |
+| KNN `k` | 5 | Bắt đầu gần sqrt(N). K lẻ cho nhị phân |
+| SVM `rbf_kernel` gamma | 0.5 | `polynomial_kernel` bậc 3 |
+| GaussianNB `var_smoothing` | 1e-9 | Ngăn phép chia cho phương sai không |
 
 ## Failures and fixes
 type: troubleshooting
 from: phases/02-ml-fundamentals/03-logistic-regression/docs/en.md, phases/02-ml-fundamentals/04-decision-trees/docs/en.md, phases/02-ml-fundamentals/05-support-vector-machines/docs/en.md, phases/02-ml-fundamentals/06-knn-and-distances/docs/en.md, phases/02-ml-fundamentals/14-naive-bayes/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Logistic fails on circles | The boundary is always linear | Add polynomial features |
-| SVM accuracy is poor | Unscaled features distort the margin | `StandardScaler` in a `Pipeline` |
-| `SVC` too slow | Dual form is $O(n^2)$ to $O(n^3)$ | `LinearSVC` primal form |
-| KNN degrades with many features | Curse of dimensionality | PCA or UMAP first |
-| One tree changes with the data | A single tree is high variance | Use a random forest |
-| MDI ranks a noise feature high | Bias to high cardinality | Permutation importance |
-| NB gives probability 0 | Unseen word in a class | Laplace smoothing, alpha 1 |
-| MultinomialNB rejects features | Negative feature values | GaussianNB or shift values |
+| Logistic thất bại trên các đường tròn | Ranh giới luôn tuyến tính | Thêm các đặc trưng đa thức |
+| Độ chính xác SVM kém | Các đặc trưng chưa đổi tỷ lệ làm méo biên | `StandardScaler` trong một `Pipeline` |
+| `SVC` quá chậm | Dạng đối ngẫu là $O(n^2)$ đến $O(n^3)$ | Dạng nguyên thủy `LinearSVC` |
+| KNN suy giảm với nhiều đặc trưng | Lời nguyền số chiều | PCA hoặc UMAP trước |
+| Một cây thay đổi theo dữ liệu | Một cây đơn có phương sai cao | Dùng một rừng ngẫu nhiên |
+| MDI xếp hạng một đặc trưng nhiễu cao | Thiên lệch về số lượng giá trị cao | Độ quan trọng hoán vị |
+| NB cho xác suất 0 | Từ chưa thấy trong một lớp | Làm trơn Laplace, alpha 1 |
+| MultinomialNB từ chối các đặc trưng | Các giá trị đặc trưng âm | GaussianNB hoặc dịch chuyển các giá trị |
 
 ## Questions
 type: qa
 from: phases/02-ml-fundamentals/02-linear-regression/docs/en.md, phases/02-ml-fundamentals/03-logistic-regression/docs/en.md, phases/02-ml-fundamentals/04-decision-trees/docs/en.md, phases/02-ml-fundamentals/05-support-vector-machines/docs/en.md, phases/02-ml-fundamentals/14-naive-bayes/docs/en.md
 
-- **Why not MSE for logistic regression?** With a sigmoid, MSE is non-convex. Binary cross-entropy is convex.
-- **Why does NB work with a wrong assumption?** Classification needs correct rankings, not correct probabilities.
-- **Why does a forest beat one tree?** Averaging decorrelated trees reduces variance without more bias.
-- **Why do only support vectors count?** Points beyond the margin have zero hinge loss.
-- **NB or logistic regression?** Start with NB. Switch when data is large and NB plateaus.
-- **Normal equation or gradient descent?** Normal equation for small data. Gradient descent for large data.
-- **Do I trust NB probabilities?** No. Use `CalibratedClassifierCV` with `cv=5`.
+- **Tại sao không MSE cho hồi quy logistic?** Với một sigmoid, MSE không lồi. Binary cross-entropy lồi.
+- **Tại sao NB hoạt động với một giả định sai?** Phân loại cần các thứ hạng đúng, không phải các xác suất đúng.
+- **Tại sao một rừng thắng một cây?** Lấy trung bình các cây đã khử tương quan làm giảm phương sai mà không thêm độ chệch.
+- **Tại sao chỉ các vector hỗ trợ có vai trò?** Các điểm ngoài biên có hinge loss bằng không.
+- **NB hay hồi quy logistic?** Bắt đầu với NB. Chuyển khi dữ liệu lớn và NB chững lại.
+- **Phương trình chuẩn hay hạ gradient?** Phương trình chuẩn cho dữ liệu nhỏ. Hạ gradient cho dữ liệu lớn.
+- **Tôi có tin các xác suất NB không?** Không. Dùng `CalibratedClassifierCV` với `cv=5`.
 
 ## From-scratch classes
 type: task-table
 from: phases/02-ml-fundamentals/02-linear-regression/code/linear_regression.py, phases/02-ml-fundamentals/03-logistic-regression/code/logistic_regression.py, phases/02-ml-fundamentals/04-decision-trees/code/trees.py, phases/02-ml-fundamentals/05-support-vector-machines/code/svm.py, phases/02-ml-fundamentals/14-naive-bayes/code/naive_bayes.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Closed-form line | `LinearRegressionNormal()` |
-| Node impurity | `gini_impurity(labels)` |
-| Kernel value | `rbf_kernel(x, z, gamma=0.5)` |
-| Batch hinge loss | `hinge_loss(X, y, w, b)` |
-| Text classifier | `MultinomialNB(alpha=1.0)` |
+| Đường thẳng dạng đóng | `LinearRegressionNormal()` |
+| Độ không thuần node | `gini_impurity(labels)` |
+| Giá trị kernel | `rbf_kernel(x, z, gamma=0.5)` |
+| Hinge loss batch | `hinge_loss(X, y, w, b)` |
+| Bộ phân loại văn bản | `MultinomialNB(alpha=1.0)` |

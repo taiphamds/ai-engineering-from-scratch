@@ -2,7 +2,7 @@
 id: ml-system-design
 title: ML System Design, Drift and Feature Stores
 code: MS
-subtitle: Frame the task, price serving, beat baselines, roll out safely, catch drift and training-serving skew.
+subtitle: Định khung tác vụ, tính giá phục vụ, vượt các đường cơ sở, triển khai an toàn, bắt drift và độ lệch huấn luyện-phục vụ.
 hue: 220
 sources: phases/02-ml-fundamentals/01-what-is-machine-learning, phases/02-ml-fundamentals/19-ml-system-design, phases/02-ml-fundamentals/20-model-monitoring-and-drift, phases/02-ml-fundamentals/21-feature-stores-and-training-serving-skew
 source_hash: 89d7b8dde8c0353a
@@ -35,29 +35,29 @@ edge | pit | skew |
 type: flow
 from: phases/02-ml-fundamentals/19-ml-system-design/docs/en.md
 
-1. **Task**: name the prediction, the entity, the horizon and the decision that uses it.
-2. **Metrics**: pick offline, online, business and guardrail metrics before the model.
-3. **Baselines**: trivial, heuristic and current system. Set a minimum lift first.
-4. **Data**: check label source, label delay and that every feature exists at prediction time.
-5. **Budgets**: set p99 latency, peak QPS, cost per day and staleness.
-6. **Shadow**: the new model scores a copy of live traffic. Nobody uses its output.
-7. **Canary**: real decisions for 1 to 5 percent of traffic. Roll back on a guardrail break.
-8. **A/B test**: random user split. Measure the business metric with a statistical test.
+1. **Tác vụ**: nêu tên dự đoán, thực thể, chân trời và quyết định sử dụng nó.
+2. **Các thước đo**: chọn các thước đo ngoại tuyến, trực tuyến, kinh doanh và guardrail trước mô hình.
+3. **Các đường cơ sở**: đơn giản, heuristic và hệ thống hiện tại. Đặt một mức tăng tối thiểu trước.
+4. **Dữ liệu**: kiểm tra nguồn nhãn, độ trễ nhãn và rằng mọi đặc trưng tồn tại tại thời điểm dự đoán.
+5. **Các ngân sách**: đặt độ trễ p99, QPS đỉnh, chi phí mỗi ngày và mức lỗi thời.
+6. **Shadow**: mô hình mới chấm điểm một bản sao của lưu lượng trực tiếp. Không ai sử dụng đầu ra của nó.
+7. **Canary**: các quyết định thực cho 1 đến 5 phần trăm lưu lượng. Hoàn tác khi vi phạm một guardrail.
+8. **Kiểm thử A/B**: chia ngẫu nhiên người dùng. Đo thước đo kinh doanh bằng một kiểm định thống kê.
 
 ## Toolkit calls
 type: task-table
 from: phases/02-ml-fundamentals/19-ml-system-design/code/main.py, phases/02-ml-fundamentals/20-model-monitoring-and-drift/code/main.py, phases/02-ml-fundamentals/21-feature-stores-and-training-serving-skew/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Cheapest plan in budget | `choose_serving(workload, costs)` |
-| Lift over the best baseline | `compare_to_baselines(..., min_lift=0.02)` |
-| Score a design doc | `review_design_doc(doc, ready_score=0.85)` |
-| Numeric drift, decile bins | `psi(reference, current, bins=10)` |
-| Largest CDF gap | `ks_statistic(sample_a, sample_b)` |
-| Categorical drift | `chi_square_test(reference_counts, current_counts)` |
-| As-of join with TTL | `point_in_time_join(labels, rows, ttl_days)` |
-| Compare logged features | `detect_skew(training, serving, features)` |
+| Phương án rẻ nhất trong ngân sách | `choose_serving(workload, costs)` |
+| Mức tăng so với đường cơ sở tốt nhất | `compare_to_baselines(..., min_lift=0.02)` |
+| Chấm điểm một tài liệu thiết kế | `review_design_doc(doc, ready_score=0.85)` |
+| Drift số, các bin thập phân vị | `psi(reference, current, bins=10)` |
+| Khoảng cách CDF lớn nhất | `ks_statistic(sample_a, sample_b)` |
+| Drift phân loại | `chi_square_test(reference_counts, current_counts)` |
+| As-of join với TTL | `point_in_time_join(labels, rows, ttl_days)` |
+| So sánh các đặc trưng được ghi nhật ký | `detect_skew(training, serving, features)` |
 
 ## Price batch and online serving
 type: annotated-code
@@ -81,78 +81,78 @@ feasible = costs.online_latency_ms <= workload.latency_budget_ms
 type: command-table
 from: phases/02-ml-fundamentals/19-ml-system-design/docs/en.md, phases/02-ml-fundamentals/20-model-monitoring-and-drift/docs/en.md, phases/02-ml-fundamentals/21-feature-stores-and-training-serving-skew/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python3 code/main.py` | Runs each lesson demo with the standard library |
-| `python3 code/main.py my_design_doc.json` | Reviews your own design document |
-| `stats.ks_2samp(reference_amounts, current_amounts)` | KS statistic and p-value in scipy |
-| `stats.chi2_contingency(table)` | Chi-square statistic, p-value and dof |
-| `DummyClassifier(strategy="most_frequent")` | Majority-class baseline |
-| `feast apply` | Registers feature definitions in Feast |
-| `feast materialize-incremental <end time>` | Copies latest values to the online store |
-| `store.get_historical_features(entity_df=...)` | Point-in-time training features |
+| `python3 code/main.py` | Chạy từng bản minh họa bài học bằng thư viện chuẩn |
+| `python3 code/main.py my_design_doc.json` | Đánh giá tài liệu thiết kế của riêng bạn |
+| `stats.ks_2samp(reference_amounts, current_amounts)` | Thống kê KS và p-value trong scipy |
+| `stats.chi2_contingency(table)` | Thống kê chi-square, p-value và dof |
+| `DummyClassifier(strategy="most_frequent")` | Đường cơ sở lớp đa số |
+| `feast apply` | Đăng ký các định nghĩa đặc trưng trong Feast |
+| `feast materialize-incremental <end time>` | Sao chép các giá trị mới nhất vào kho trực tuyến |
+| `store.get_historical_features(entity_df=...)` | Các đặc trưng huấn luyện đúng thời điểm |
 
 ## Drift and skew formulas
 type: concepts
 from: phases/02-ml-fundamentals/20-model-monitoring-and-drift/docs/en.md, phases/02-ml-fundamentals/19-ml-system-design/docs/en.md
 
-- **Covariate drift**: `P(x)` changes. Input monitors see it.
-- **Prior drift**: `P(y)` changes. Prediction and outcome monitors see it.
-- **Concept drift**: `P(y | x)` changes. Only outcome monitors see it.
-- **PSI**: $\sum (\text{current} - \text{reference}) \cdot \ln(\text{current} / \text{reference})$ over bins.
-- **KS D**: largest gap between two empirical CDFs. 0 for identical, 1 for no overlap.
-- **Cramér's V**: square root of chi2 / grand_total for a two-row table.
-- **Little's law**: in progress = throughput times latency. 400 rps at 50 ms is 20.
-- **Lift**: model score minus the strongest baseline score.
+- **Drift hiệp biến**: `P(x)` thay đổi. Các bộ giám sát đầu vào thấy nó.
+- **Drift tiên nghiệm**: `P(y)` thay đổi. Các bộ giám sát dự đoán và kết quả thấy nó.
+- **Drift khái niệm**: `P(y | x)` thay đổi. Chỉ các bộ giám sát kết quả thấy nó.
+- **PSI**: $\sum (\text{current} - \text{reference}) \cdot \ln(\text{current} / \text{reference})$ trên các bin.
+- **KS D**: khoảng cách lớn nhất giữa hai CDF thực nghiệm. 0 cho giống hệt, 1 cho không chồng lấp.
+- **Cramér's V**: căn bậc hai của chi2 / grand_total cho một bảng hai hàng.
+- **Định luật Little**: đang xử lý = thông lượng nhân độ trễ. 400 rps ở 50 ms là 20.
+- **Mức tăng**: điểm mô hình trừ điểm đường cơ sở mạnh nhất.
 
 ## Defaults and numbers
 type: defaults
 from: phases/02-ml-fundamentals/20-model-monitoring-and-drift/code/main.py, phases/02-ml-fundamentals/20-model-monitoring-and-drift/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `family_alpha` | 0.01 | Bonferroni, 0.005 for each of two tests |
-| `psi_warn` | 0.10 | PSI below 0.1 is stable |
-| `psi_drift` | 0.25 | Above 0.25 is a significant shift |
-| `ks_drift` | 0.10 | D must pass and p below alpha |
-| `min_cramers_v` | 0.10 | Effect size for categories |
-| `patience` | 2 | Consecutive drift windows before an alert |
+| `family_alpha` | 0.01 | Bonferroni, 0.005 cho mỗi trong hai kiểm định |
+| `psi_warn` | 0.10 | PSI dưới 0.1 ổn định |
+| `psi_drift` | 0.25 | Trên 0.25 là một dịch chuyển đáng kể |
+| `ks_drift` | 0.10 | D phải vượt và p dưới alpha |
+| `min_cramers_v` | 0.10 | Kích thước hiệu ứng cho các danh mục |
+| `patience` | 2 | Các cửa sổ drift liên tiếp trước một cảnh báo |
 | `window_size` | 500 | step=250, label_delay=500 |
-| PSI share clip | 0.0001 | Stops an infinite log |
+| Chặn tỷ phần PSI | 0.0001 | Ngăn một log vô hạn |
 
 ## Failures and fixes
 type: troubleshooting
 from: phases/02-ml-fundamentals/19-ml-system-design/docs/en.md, phases/02-ml-fundamentals/20-model-monitoring-and-drift/docs/en.md, phases/02-ml-fundamentals/21-feature-stores-and-training-serving-skew/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Model service times out | No plan for the failure | Use the heuristic baseline |
-| Nightly batch job fails | Scores go missing | Serve last good scores, then the rule |
-| Score distribution jumps | Wrong decisions at scale | Pause actions and alert a person |
-| Inputs drift, accuracy stable | Covariate drift | Often none. Watch the outcome |
-| Accuracy drops, inputs quiet | Concept drift | Collect new labels, then retrain |
-| Offline 0.948, live worse | Naive join reads future rows | Point-in-time join |
-| Serving default -1, training 365 | Two code paths | One registry definition |
-| 60 false alarms per day | 50 features hourly at 0.05 | Bonferroni, effect size, persistence |
+| Dịch vụ mô hình hết thời gian chờ | Không có kế hoạch cho thất bại | Dùng đường cơ sở heuristic |
+| Job batch hằng đêm thất bại | Các điểm số bị thiếu | Phục vụ các điểm tốt cuối cùng, rồi quy tắc |
+| Phân phối điểm nhảy vọt | Các quyết định sai ở quy mô lớn | Tạm dừng các hành động và cảnh báo một người |
+| Các đầu vào drift, độ chính xác ổn định | Drift hiệp biến | Thường không cần gì. Theo dõi kết quả |
+| Độ chính xác giảm, các đầu vào yên tĩnh | Drift khái niệm | Thu thập các nhãn mới, rồi huấn luyện lại |
+| Ngoại tuyến 0.948, trực tiếp kém hơn | Join ngây thơ đọc các hàng tương lai | Join đúng thời điểm |
+| Mặc định phục vụ -1, huấn luyện 365 | Hai đường mã | Một định nghĩa registry |
+| 60 cảnh báo giả mỗi ngày | 50 đặc trưng hằng giờ ở 0.05 | Bonferroni, kích thước hiệu ứng, tính bền bỉ |
 
 ## Abbreviations
 type: glossary
 from: phases/02-ml-fundamentals/19-ml-system-design/docs/en.md, phases/02-ml-fundamentals/20-model-monitoring-and-drift/docs/en.md, phases/02-ml-fundamentals/21-feature-stores-and-training-serving-skew/docs/en.md
 
-- **PSI**: Population Stability Index. From credit scoring.
-- **KS**: Kolmogorov-Smirnov. Two-sample test on CDFs. Needs no bins.
-- **TTL**: time to live. An older value counts as missing.
-- **QPS**: queries per second. Size for the peak, not the average.
-- **p99**: the latency that 99 of 100 requests stay under.
-- **CBPE**: Confidence-based Performance Estimation. Fails on concept drift.
+- **PSI**: Chỉ số ổn định quần thể. Từ chấm điểm tín dụng.
+- **KS**: Kolmogorov-Smirnov. Kiểm định hai mẫu trên các CDF. Không cần các bin.
+- **TTL**: thời gian sống. Một giá trị cũ hơn được tính là thiếu.
+- **QPS**: các truy vấn mỗi giây. Tính quy mô cho đỉnh, không phải trung bình.
+- **p99**: độ trễ mà 99 trong 100 yêu cầu giữ dưới.
+- **CBPE**: Ước tính hiệu năng dựa trên độ tin cậy. Thất bại trên drift khái niệm.
 
 ## Questions
 type: qa
 from: phases/02-ml-fundamentals/01-what-is-machine-learning/docs/en.md, phases/02-ml-fundamentals/19-ml-system-design/docs/en.md, phases/02-ml-fundamentals/21-feature-stores-and-training-serving-skew/docs/en.md, phases/02-ml-fundamentals/20-model-monitoring-and-drift/docs/en.md
 
-- **When not to use ML?** A short rule works, no labels, nobody acts, or one error is unacceptable.
-- **Why not AUC?** It averages over thresholds you never use. Match the decision instead.
-- **How to split data?** Train 60-80%, validation 10-20%, test 10-20%. Hold out the newest period.
-- **How to break a feedback loop?** Keep a random holdout that never gets the intervention.
-- **How to find the skew cause?** Compare online read, fresh compute and second code path.
-- **After retraining?** Test on recent labels, shadow and canary, then reset the reference window.
+- **Khi nào không dùng ML?** Một quy tắc ngắn hoạt động, không có nhãn, không ai hành động, hoặc một lỗi là không thể chấp nhận.
+- **Tại sao không AUC?** Nó lấy trung bình trên các ngưỡng bạn không bao giờ dùng. Thay vào đó, khớp quyết định.
+- **Chia dữ liệu như thế nào?** Huấn luyện 60-80%, xác thực 10-20%, kiểm thử 10-20%. Giữ riêng giai đoạn mới nhất.
+- **Phá một vòng lặp phản hồi như thế nào?** Giữ một phần giữ riêng ngẫu nhiên không bao giờ nhận can thiệp.
+- **Tìm nguyên nhân độ lệch như thế nào?** So sánh lần đọc trực tuyến, tính toán mới và đường mã thứ hai.
+- **Sau huấn luyện lại?** Kiểm thử trên các nhãn gần đây, shadow và canary, rồi đặt lại cửa sổ tham chiếu.
