@@ -2,7 +2,7 @@
 id: research-agent-pipeline
 title: Research Agent Pipeline from Scratch
 code: RP
-subtitle: Generate hypotheses, retrieve papers, run sandboxed experiments, judge results, and publish a cited report.
+subtitle: Sinh các giả thuyết, truy xuất các bài báo, chạy các thí nghiệm trong sandbox, đánh giá các kết quả, và xuất bản một báo cáo có trích dẫn.
 hue: 165
 sources: phases/19-capstone-projects/05-autonomous-research-agent, phases/19-capstone-projects/50-hypothesis-generator, phases/19-capstone-projects/51-literature-retrieval, phases/19-capstone-projects/52-experiment-runner, phases/19-capstone-projects/53-result-evaluator, projects/research-report-agent
 source_hash: e3bed71e0634229b
@@ -35,32 +35,32 @@ type: command-table
 span: 2
 from: phases/19-capstone-projects/50-hypothesis-generator/code/main.py, phases/19-capstone-projects/51-literature-retrieval/code/main.py, phases/19-capstone-projects/52-experiment-runner/code/main.py, phases/19-capstone-projects/53-result-evaluator/code/main.py, phases/19-capstone-projects/05-autonomous-research-agent/code/main.py, phases/19-capstone-projects/05-autonomous-research-agent/docs/en.md, projects/research-report-agent/README.md, projects/research-report-agent/solution/run_report.py
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python3 code/main.py` | Lessons 50 to 53 demo. Prints JSON |
-| `python main.py` | Lesson 05 tree search, budget $30 |
-| `docker run --network=none --memory=8g --cpus=2 --pids-limit=256 --read-only` | Sandbox for one experiment |
-| `run_report.py "<question>" --out out/ --code <dir>` | Report, trace and evidence JSON |
-| `run_report.py --eval heldout/questions.json` | Score the public fixtures |
-| `run_report.py "<question>" --model replay --cassette <file>` | Plan from recorded replies |
-| `run_report.py "<question>" --corpus <dir> --compare <old>/report.json` | Write `changes.json` |
-| `project_test.py research-report-agent --stage <n> --path <dir>` | Grade a stage and all earlier ones |
+| `python3 code/main.py` | Demo các bài học 50 đến 53. In JSON |
+| `python main.py` | Tìm kiếm cây Bài học 05, ngân sách $30 |
+| `docker run --network=none --memory=8g --cpus=2 --pids-limit=256 --read-only` | Sandbox cho một thí nghiệm |
+| `run_report.py "<question>" --out out/ --code <dir>` | Báo cáo, trace và JSON bằng chứng |
+| `run_report.py --eval heldout/questions.json` | Chấm điểm các fixture công khai |
+| `run_report.py "<question>" --model replay --cassette <file>` | Lập kế hoạch từ các phản hồi đã ghi lại |
+| `run_report.py "<question>" --corpus <dir> --compare <old>/report.json` | Ghi `changes.json` |
+| `project_test.py research-report-agent --stage <n> --path <dir>` | Chấm một giai đoạn và tất cả các giai đoạn trước |
 
 ## Loop calls in code
 type: task-table
 span: 2
 from: phases/19-capstone-projects/50-hypothesis-generator/code/main.py, phases/19-capstone-projects/51-literature-retrieval/code/main.py, phases/19-capstone-projects/52-experiment-runner/code/main.py, phases/19-capstone-projects/53-result-evaluator/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Configure the ramp | `GeneratorConfig(n_passes=4, t_min=0.2, t_max=1.1)` |
-| Draft and rank | `queue, logs = generator.run(seed_prompt)` |
-| Build a retriever | `build_client(RetrievalConfig(top_k_lexical=5, max_hops=2))` |
-| Search papers | `result = client.search(query)` |
-| Run one spec | `ExperimentRunner().run(spec)` |
-| Sweep one knob | `AblationRunner(runner).sweep(base, "k", [4, 8, 16, 32])` |
-| Pick the metric | `MetricSpec(name="perplexity", direction=LOWER, scale=LOG)` |
-| Judge the runs | `evaluator.evaluate(1, metric_spec, candidates, baselines)` |
+| Cấu hình mức tăng dần | `GeneratorConfig(n_passes=4, t_min=0.2, t_max=1.1)` |
+| Soạn nháp và xếp hạng | `queue, logs = generator.run(seed_prompt)` |
+| Xây dựng một retriever | `build_client(RetrievalConfig(top_k_lexical=5, max_hops=2))` |
+| Tìm kiếm các bài báo | `result = client.search(query)` |
+| Chạy một đặc tả | `ExperimentRunner().run(spec)` |
+| Quét một núm | `AblationRunner(runner).sweep(base, "k", [4, 8, 16, 32])` |
+| Chọn chỉ số | `MetricSpec(name="perplexity", direction=LOWER, scale=LOG)` |
+| Đánh giá các lần chạy | `evaluator.evaluate(1, metric_spec, candidates, baselines)` |
 
 ## Spec a sandboxed experiment
 type: annotated-code
@@ -87,80 +87,80 @@ ablate(base, "k", [4, 8])                     # spec_id demo_base_k_4
 type: flow
 from: projects/research-report-agent/solution/report_agent/pipeline.py, projects/research-report-agent/solution/report_agent/critic.py, projects/research-report-agent/solution/report_agent/writer.py, projects/research-report-agent/solution/report_agent/planner.py, projects/research-report-agent/README.md
 
-1. **index**: `BM25Index(documents)` ranks the markdown corpus in Rust.
-2. **plan**: `plan_research` splits the question into up to 4 facets.
-3. **gather**: `gather_snippets` keeps 3 snippets per facet with offsets.
-4. **write**: `write_report` composes sentences with `[S1]` markers.
-5. **verify**: `review` scores each sentence. `apply_verdicts` drops the rest.
-6. **state**: `decide_state` gives completed, needs_review or failed.
-7. **publish**: `write_outputs` writes report.html, report.json and trace.json.
+1. **index**: `BM25Index(documents)` xếp hạng corpus markdown trong Rust.
+2. **plan**: `plan_research` tách câu hỏi thành tối đa 4 khía cạnh.
+3. **gather**: `gather_snippets` giữ 3 đoạn trích mỗi khía cạnh với các offset.
+4. **write**: `write_report` soạn các câu với các dấu `[S1]`.
+5. **verify**: `review` chấm điểm mỗi câu. `apply_verdicts` loại bỏ phần còn lại.
+6. **state**: `decide_state` cho completed, needs_review hoặc failed.
+7. **publish**: `write_outputs` ghi report.html, report.json và trace.json.
 
 ## Scores and formulas
 type: concepts
 from: phases/19-capstone-projects/50-hypothesis-generator/docs/en.md, phases/19-capstone-projects/51-literature-retrieval/docs/en.md, phases/19-capstone-projects/53-result-evaluator/docs/en.md, phases/19-capstone-projects/05-autonomous-research-agent/code/main.py, projects/research-report-agent/solution/report_agent/evaluate.py
 
-- **Cosine distance**: `1 - dot(a, b)` on unit vectors.
-- **rank_score**: 0.4 novelty + 0.3 specificity + 0.3 testability.
-- **final_score**: 0.5 normalized BM25 + 0.3 graph + 0.2 recency.
-- **graph_score**: 1 for a lexical hit, 0.6 at one hop, 0.3 at two hops.
-- **Node score**: novelty 0.4 + quality 0.5 + budget weight 0.1.
-- **Improvement**: (baseline - candidate) / abs(baseline) when lower is better.
-- **Paired t**: `t_stat = mean / sqrt(variance / n)`, df is n - 1.
-- **Report score**: 100 x (0.4 precision + 0.3 recall + 0.3 facts).
+- **Khoảng cách cosine**: `1 - dot(a, b)` trên các vector đơn vị.
+- **rank_score**: 0.4 tính mới + 0.3 tính cụ thể + 0.3 khả năng kiểm thử.
+- **final_score**: 0.5 BM25 chuẩn hóa + 0.3 đồ thị + 0.2 độ gần đây.
+- **graph_score**: 1 cho một kết quả từ vựng, 0.6 tại một hop, 0.3 tại hai hop.
+- **Điểm nút**: tính mới 0.4 + chất lượng 0.5 + trọng số ngân sách 0.1.
+- **Cải thiện**: (baseline - candidate) / abs(baseline) khi thấp hơn tốt hơn.
+- **t ghép cặp**: `t_stat = mean / sqrt(variance / n)`, df là n - 1.
+- **Điểm báo cáo**: 100 x (0.4 precision + 0.3 recall + 0.3 sự kiện).
 
 ## Loop defaults
 type: defaults
 from: phases/19-capstone-projects/50-hypothesis-generator/code/main.py, phases/19-capstone-projects/51-literature-retrieval/code/main.py, phases/19-capstone-projects/52-experiment-runner/code/main.py, phases/19-capstone-projects/53-result-evaluator/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `n_passes` | 6 | `t_min` 0.2 to `t_max` 1.2 |
-| `novelty_threshold` | 0.25 | Lower distance is a duplicate |
-| BM25 `k1`, `b` | 1.5 | `b` is 0.75 |
-| `top_k_lexical` | 10 | Seeds for the graph walk |
-| `max_hops` | 2 | Values above 2 are clamped |
-| `wall_timeout_s` | 30.0 | `memory_cap_mb` is 512 |
-| `improvement_threshold` | 0.02 | Smaller change is noise |
-| `significance_threshold` | 0.05 | Larger p value is noise |
+| `n_passes` | 6 | `t_min` 0.2 đến `t_max` 1.2 |
+| `novelty_threshold` | 0.25 | Khoảng cách thấp hơn là một bản trùng lặp |
+| BM25 `k1`, `b` | 1.5 | `b` là 0.75 |
+| `top_k_lexical` | 10 | Các seed cho lượt đi đồ thị |
+| `max_hops` | 2 | Các giá trị trên 2 được chặn |
+| `wall_timeout_s` | 30.0 | `memory_cap_mb` là 512 |
+| `improvement_threshold` | 0.02 | Thay đổi nhỏ hơn là nhiễu |
+| `significance_threshold` | 0.05 | p-value lớn hơn là nhiễu |
 
 ## Report agent defaults
 type: defaults
 from: projects/research-report-agent/solution/report_agent/critic.py, projects/research-report-agent/solution/report_agent/evaluate.py, projects/research-report-agent/solution/report_agent/writer.py, projects/research-report-agent/solution/report_agent/planner.py, projects/research-report-agent/solution/run_report.py, projects/research-report-agent/README.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `--model` | rules | Also replay or live |
-| Budget `max_steps` | 50 | `BudgetExceeded` gives failed |
-| Budget `max_tokens` | 20000 | `estimate_tokens` is len / 4 |
-| `review` threshold | 0.6 | Overlap needed to keep a sentence |
-| `citation_precision` threshold | 0.8 | Stricter than the critic |
-| `max_facets` | 4 | Overview, how, risks, when |
-| `max_sentences` | 3 | Per section |
-| Reference score | 87.5 | Six public questions, out of 100 |
+| `--model` | rules | Cũng replay hoặc live |
+| Ngân sách `max_steps` | 50 | `BudgetExceeded` cho failed |
+| Ngân sách `max_tokens` | 20000 | `estimate_tokens` là len / 4 |
+| Ngưỡng `review` | 0.6 | Độ chồng lấp cần để giữ một câu |
+| Ngưỡng `citation_precision` | 0.8 | Nghiêm ngặt hơn critic |
+| `max_facets` | 4 | Tổng quan, cách thức, rủi ro, khi nào |
+| `max_sentences` | 3 | Mỗi phần |
+| Điểm tham chiếu | 87.5 | Sáu câu hỏi công khai, trên 100 |
 
 ## Failures and fixes
 type: troubleshooting
 from: phases/19-capstone-projects/50-hypothesis-generator/code/main.py, phases/19-capstone-projects/50-hypothesis-generator/docs/en.md, phases/19-capstone-projects/52-experiment-runner/docs/en.md, phases/19-capstone-projects/53-result-evaluator/docs/en.md, phases/19-capstone-projects/53-result-evaluator/code/main.py, phases/19-capstone-projects/05-autonomous-research-agent/code/main.py, projects/research-report-agent/solution/report_agent/critic.py, projects/research-report-agent/solution/report_agent/planner.py, projects/research-report-agent/README.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Log shows `parse:no hypothesis block found` | Reply has no tagged block | Keep temperature at or below 1.2 |
-| Every pass logs `duplicate` | Drafts share most nouns | Widen the seed prompt and run again |
-| `terminal` is `crash` with metrics | Non-zero exit code | Fix the script. Partial runs count as failed |
-| `PairingError` | Seeds differ between the lists | Rerun both arms on the same seeds |
-| Verdict `noise` with a big gain | Fewer than 2 pairs, no p value | Run more seeds |
-| Node fails `loss_diverged` | Loss above 4.0 | Drop that branch. Expand others |
-| Sentence dropped: names or numbers not in source | Swapped name or changed number | Keep writing extractive |
-| Plan `source` is `rules-fallback` | Bad model JSON or cassette miss | Read the plan note. Rerecord the cassette |
+| Log hiển thị `parse:no hypothesis block found` | Phản hồi không có khối được gắn thẻ | Giữ temperature tại hoặc dưới 1.2 |
+| Mỗi lượt ghi log `duplicate` | Các bản nháp chia sẻ hầu hết danh từ | Mở rộng seed prompt và chạy lại |
+| `terminal` là `crash` với các chỉ số | Mã thoát khác không | Sửa script. Các lần chạy một phần được tính là thất bại |
+| `PairingError` | Các seed khác nhau giữa các danh sách | Chạy lại cả hai nhánh với cùng các seed |
+| Phán quyết `noise` với một mức tăng lớn | Ít hơn 2 cặp, không p-value | Chạy thêm các seed |
+| Nút thất bại `loss_diverged` | Loss trên 4.0 | Loại bỏ nhánh đó. Mở rộng các nhánh khác |
+| Câu bị loại bỏ: các tên hoặc số không trong nguồn | Tên bị hoán đổi hoặc số bị thay đổi | Giữ cách viết trích xuất |
+| `source` kế hoạch là `rules-fallback` | JSON mô hình không hợp lệ hoặc cassette miss | Đọc ghi chú kế hoạch. Ghi lại cassette |
 
 ## Questions
 type: qa
 from: phases/19-capstone-projects/50-hypothesis-generator/docs/en.md, phases/19-capstone-projects/51-literature-retrieval/docs/en.md, phases/19-capstone-projects/52-experiment-runner/docs/en.md, phases/19-capstone-projects/53-result-evaluator/docs/en.md, projects/research-report-agent/stages/05-verify-every-claim/docs/en.md
 
-- **Why ramp the temperature?** Later drafts wander. Below 0.2 the model parrots the seed.
-- **Why walk the citation graph?** It finds papers that use other words than the query.
-- **Why only two hops?** Three hops blows up the result and drifts off topic.
-- **Why a subprocess?** Untrusted code must not crash the orchestrator.
-- **Why one knob at a time?** Full factorial sweeps grow exponentially.
-- **Why a paired test?** Each seed gives a difference. Noise floor is their standard error.
-- **Is needs_review a failure?** No. It tells a human exactly where to look.
+- **Tại sao tăng dần temperature?** Các bản nháp sau đi xa hơn. Dưới 0.2 mô hình lặp lại seed.
+- **Tại sao đi trên đồ thị trích dẫn?** Nó tìm các bài báo sử dụng các từ khác truy vấn.
+- **Tại sao chỉ hai hop?** Ba hop làm kết quả bùng nổ và lệch chủ đề.
+- **Tại sao một tiến trình con?** Mã không đáng tin cậy không được làm bộ điều phối gặp sự cố.
+- **Tại sao một núm mỗi lần?** Các lượt quét toàn phần giai thừa tăng theo hàm mũ.
+- **Tại sao một kiểm định ghép cặp?** Mỗi seed cho một chênh lệch. Sàn nhiễu là sai số chuẩn của chúng.
+- **needs_review có phải một thất bại không?** Không. Nó cho một người biết chính xác nơi cần xem.
