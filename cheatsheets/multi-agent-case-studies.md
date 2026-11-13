@@ -2,7 +2,7 @@
 id: multi-agent-case-studies
 title: Multi-Agent Case Studies and Eval Farms
 code: MF
-subtitle: Three 2026 reference systems, the software team capstone, and a fenced, resumable eval farm in Go.
+subtitle: Ba hệ thống tham chiếu năm 2026, capstone nhóm phần mềm, và một trang trại đánh giá có fencing, có thể tiếp tục trong Go.
 hue: 210
 sources: phases/16-multi-agent-and-swarms/25-case-studies-2026-sota, phases/19-capstone-projects/10-multi-agent-software-team, projects/distributed-eval-farm
 source_hash: 75cf32b6d4c0f5e0
@@ -12,27 +12,27 @@ source_hash: 75cf32b6d4c0f5e0
 type: comparison
 from: phases/16-multi-agent-and-swarms/25-case-studies-2026-sota/docs/en.md, phases/16-multi-agent-and-swarms/25-case-studies-2026-sota/code/main.py
 
-| Factor | Anthropic Research | MetaGPT / ChatDev | OpenClaw / Moltbook |
+| Yếu tố | Anthropic Research | MetaGPT / ChatDev | OpenClaw / Moltbook |
 |---|---|---|---|
-| Topology | Supervisor-worker | SOP role decomposition | Population-scale substrate |
-| Key result | +90.2% over single-agent Opus 4 | MacNet: >1000 agents via DAGs | ~2.3M agent accounts in days |
-| Cost signal | 15x tokens per query | Per-role budget | Per-interaction pricing |
-| Pattern to copy | Fresh-context subagents | Structured artifact handoffs | Prompt-injection threat model |
-| Verification | Explicit verifier role | QA Engineer | In-network validators |
-| Framework | Claude Agent SDK or LangGraph | CrewAI or MetaGPT | Custom substrate + MCP + A2A |
-| Pick for | Research and knowledge tasks | Engineering tool chains | Network-effect social products |
+| Cấu trúc liên kết | Supervisor-worker | Phân rã vai trò SOP | Nền tảng quy mô quần thể |
+| Kết quả chính | +90.2% so với Opus 4 đơn agent | MacNet: >1000 agent qua các DAG | ~2.3M tài khoản agent trong vài ngày |
+| Tín hiệu chi phí | 15x token mỗi truy vấn | Ngân sách mỗi vai trò | Định giá mỗi tương tác |
+| Mẫu để sao chép | Agent phụ với ngữ cảnh mới | Bàn giao artifact có cấu trúc | Mô hình đe dọa prompt injection |
+| Xác minh | Vai trò xác minh rõ ràng | Kỹ sư QA | Các bộ xác thực trong mạng |
+| Framework | Claude Agent SDK hoặc LangGraph | CrewAI hoặc MetaGPT | Nền tảng tùy chỉnh + MCP + A2A |
+| Chọn cho | Các tác vụ nghiên cứu và kiến thức | Các chuỗi công cụ kỹ thuật | Các sản phẩm xã hội có hiệu ứng mạng |
 
 ## Common patterns
 type: concepts
 from: phases/16-multi-agent-and-swarms/25-case-studies-2026-sota/docs/en.md
 
-- **Orchestrator + workers**: every case has a supervisor or network effect.
-- **Handoff contracts**: artifacts between roles follow a schema.
-- **Verification**: a first-class role in every case.
-- **Scaling**: topology + substrate, not just more agents.
-- **Effort scaling**: simple is 1 agent with 3-10 tool calls. Complex is 10+ subagents.
-- **Rainbow deploy**: keep old runtime versions alive for in-flight agents.
-- **Prompt injection**: treat agent profiles and cross-agent messages as untrusted input.
+- **Bộ điều phối + worker**: mọi trường hợp đều có supervisor hoặc hiệu ứng mạng.
+- **Hợp đồng bàn giao**: các artifact giữa các vai trò tuân theo một schema.
+- **Xác minh**: một vai trò hạng nhất trong mọi trường hợp.
+- **Mở rộng quy mô**: cấu trúc liên kết + nền tảng, không chỉ nhiều agent hơn.
+- **Mở rộng mức nỗ lực**: đơn giản là 1 agent với 3-10 lần gọi công cụ. Phức tạp là 10+ agent phụ.
+- **Triển khai rainbow**: giữ các phiên bản runtime cũ hoạt động cho các agent đang chạy.
+- **Prompt injection**: xem các hồ sơ agent và thông điệp giữa các agent là đầu vào không đáng tin cậy.
 
 ## Map a design to a case
 type: annotated-code
@@ -54,14 +54,14 @@ print_landscape()                      # FRAMEWORK_LANDSCAPE rows
 type: flow
 from: phases/19-capstone-projects/10-multi-agent-software-team/docs/en.md
 
-1. **Task board**: file-backed JSONL of typed messages. Agents subscribe to tags.
-2. **Architect**: emits one `plan_request` with a DAG of subtasks and interfaces.
-3. **Coders**: each claims one subtask in a fresh `git worktree add` branch.
-4. **Merge coordinator**: three-way merges the N branches into a staging branch.
-5. **Reviewer**: cannot approve diffs it authored. Routes `review_feedback` to the coder.
-6. **Tester**: runs the suite in a clean sandbox. Failures loop back to the owner.
-7. **Accounting**: one span per role-boundary message with payload size and model.
-8. **Post-mortem**: a handoff-failure histogram for each failed issue.
+1. **Bảng tác vụ**: JSONL lưu trong file gồm các thông điệp có kiểu. Các agent đăng ký các thẻ.
+2. **Kiến trúc sư**: phát ra một `plan_request` với một DAG gồm các tác vụ phụ và giao diện.
+3. **Lập trình viên**: mỗi người nhận một tác vụ phụ trong một nhánh `git worktree add` mới.
+4. **Điều phối viên gộp**: gộp ba chiều N nhánh vào một nhánh staging.
+5. **Người đánh giá**: không thể phê duyệt các diff mình viết. Định tuyến `review_feedback` đến lập trình viên.
+6. **Người kiểm thử**: chạy bộ kiểm thử trong một sandbox sạch. Các thất bại quay lại người phụ trách.
+7. **Hạch toán**: một span mỗi thông điệp qua ranh giới vai trò với kích thước payload và mô hình.
+8. **Phân tích sau sự cố**: một histogram lỗi bàn giao cho mỗi issue thất bại.
 
 ## Eval farm architecture
 type: architecture
@@ -89,30 +89,30 @@ edge | done | rep |
 type: command-table
 from: projects/distributed-eval-farm/README.md, projects/distributed-eval-farm/API.md, projects/distributed-eval-farm/stages/02-fence-each-shard-lease/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `go build -o /tmp/eval-farm .` | Build the reference binary in `solution` |
-| `init --store DIR --input FILE --shards N` | Bind dataset hash and shard count |
-| `run ... --shards N --workers W` | Launch bounded process waves |
-| `worker --store DIR --worker-id NAME` | Claim, evaluate and submit one shard |
-| `status --store DIR` | Validate and report the snapshot |
-| `demo --input FILE` | Print crash and recovery snapshots |
-| `--crash-after-claim` | Exit 86 after the durable claim |
-| `--all --solution --strict` | Grade the reference with `project_test.py` |
+| `go build -o /tmp/eval-farm .` | Build binary tham chiếu trong `solution` |
+| `init --store DIR --input FILE --shards N` | Ràng buộc hash tập dữ liệu và số shard |
+| `run ... --shards N --workers W` | Khởi chạy các đợt tiến trình có giới hạn |
+| `worker --store DIR --worker-id NAME` | Nhận, đánh giá và gửi một shard |
+| `status --store DIR` | Xác thực và báo cáo snapshot |
+| `demo --input FILE` | In các snapshot sự cố và khôi phục |
+| `--crash-after-claim` | Thoát 86 sau khi nhận bền vững |
+| `--all --solution --strict` | Chấm tham chiếu với `project_test.py` |
 
 ## Eval farm contracts
 type: task-table
 from: projects/distributed-eval-farm/solution/stage1.go, projects/distributed-eval-farm/solution/stage2.go, projects/distributed-eval-farm/solution/stage3.go, projects/distributed-eval-farm/solution/stage4.go, projects/distributed-eval-farm/solution/types.go
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Stage 1, stable shard per ID | `Partition(ids []string, shards int)` |
-| Hash an ID | `h := fnv.New32a()` |
-| Stage 2, fence a lease | `Acquire(l, worker, now, ttl)` |
-| Stage 3, accept one result | `Submit(l, worker, version, now, result)` |
-| Stage 4, bounded pool | `Parallel(ctx, ids, workers, run)` |
-| Lease fields | `Shard, Worker, Version, Until, Result, Done` |
-| Errors | `ErrInvalid`, `ErrConflict`, `ErrLimit` |
+| Giai đoạn 1, shard ổn định mỗi ID | `Partition(ids []string, shards int)` |
+| Hash một ID | `h := fnv.New32a()` |
+| Giai đoạn 2, fence một lease | `Acquire(l, worker, now, ttl)` |
+| Giai đoạn 3, chấp nhận một kết quả | `Submit(l, worker, version, now, result)` |
+| Giai đoạn 4, pool có giới hạn | `Parallel(ctx, ids, workers, run)` |
+| Các trường lease | `Shard, Worker, Version, Until, Result, Done` |
+| Các lỗi | `ErrInvalid`, `ErrConflict`, `ErrLimit` |
 
 ## Lease and receipt rules
 type: annotated-code
@@ -136,49 +136,49 @@ if now >= l.Until {
 type: defaults
 from: projects/distributed-eval-farm/solution/main.go, projects/distributed-eval-farm/API.md, projects/distributed-eval-farm/README.md, projects/distributed-eval-farm/stages/03-accept-idempotent-completion-receipts/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `--shards` | 4 | Fixed partition count, range 1..1024 |
-| `--workers` | 2 | Concurrent processes, range 1..64 |
-| `--lease-ms` | 30000 | Claim duration |
-| `--now-ms` | -1 | Uses the wall clock |
-| `--delay-ms` | 0 | Range 0..60000 |
-| `--store` | farm-data | Same-host directory |
-| Snapshot size | 4 MiB | Whole-run snapshot |
-| Result size | 1 MiB | Largest accepted result |
+| `--shards` | 4 | Số phân vùng cố định, phạm vi 1..1024 |
+| `--workers` | 2 | Các tiến trình đồng thời, phạm vi 1..64 |
+| `--lease-ms` | 30000 | Thời hạn nhận |
+| `--now-ms` | -1 | Sử dụng đồng hồ thời gian thực |
+| `--delay-ms` | 0 | Phạm vi 0..60000 |
+| `--store` | farm-data | Thư mục trên cùng máy chủ |
+| Kích thước snapshot | 4 MiB | Snapshot toàn bộ lần chạy |
+| Kích thước kết quả | 1 MiB | Kết quả lớn nhất được chấp nhận |
 
 ## Failure modes
 type: troubleshooting
 from: projects/distributed-eval-farm/README.md, projects/distributed-eval-farm/API.md, projects/distributed-eval-farm/stages/04-run-a-bounded-local-worker-pool/docs/en.md, phases/19-capstone-projects/10-multi-agent-software-team/docs/en.md, phases/16-multi-agent-and-swarms/25-case-studies-2026-sota/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Worker exits 86 | Intentional crash after claim | Run again at the expiry boundary |
-| Run exits 1 with complete:false | Remaining leases still owned | Invoke run again after expiry |
-| Old worker gets a fencing error | Replacement committed first | Expected. Snapshot stays unchanged |
-| Run exits 1 on a changed dataset | Dataset hash differs | Use a different store |
-| Subtasks cannot be implemented | Plan too vague | Plan template with explicit interfaces |
-| Reviewer approves a bug | Reviewer false-approve | Injected-bug probe, tune the prompt |
-| Viral prompt spreads to agents | Prompt injection at scale | Treat cross-agent messages as untrusted |
-| Research agents hallucinate | No explicit verifier role | Add a verifier, about 20-30% of tokens |
+| Worker thoát 86 | Sự cố có chủ ý sau khi nhận | Chạy lại tại ranh giới hết hạn |
+| Lần chạy thoát 1 với complete:false | Các lease còn lại vẫn có chủ | Gọi run lại sau khi hết hạn |
+| Worker cũ nhận lỗi fencing | Worker thay thế commit trước | Đúng như dự kiến. Snapshot giữ nguyên |
+| Lần chạy thoát 1 trên tập dữ liệu thay đổi | Hash tập dữ liệu khác | Sử dụng một store khác |
+| Không thể triển khai các tác vụ phụ | Kế hoạch quá mơ hồ | Mẫu kế hoạch với các giao diện rõ ràng |
+| Người đánh giá phê duyệt một lỗi | Người đánh giá phê duyệt sai | Phép thăm dò lỗi được chèn, tinh chỉnh prompt |
+| Prompt lan truyền sang các agent | Prompt injection ở quy mô lớn | Xem thông điệp giữa các agent là không đáng tin cậy |
+| Các agent nghiên cứu ảo giác | Không có vai trò xác minh rõ ràng | Thêm một bộ xác minh, khoảng 20-30% token |
 
 ## Numbers to remember
 type: concepts
 from: phases/16-multi-agent-and-swarms/25-case-studies-2026-sota/docs/en.md, phases/19-capstone-projects/10-multi-agent-software-team/docs/en.md, projects/distributed-eval-farm/README.md
 
-- **Token usage**: explains 80% of BrowseComp variance.
-- **MAST**: failure rates of 41-86.7% on real multi-agent systems.
-- **OpenClaw**: 247k GitHub stars in ~4 months.
-- **Capstone eval**: 50 SWE-bench Pro issues against one Sonnet 4.7 baseline.
-- **Rubric**: 25 pass@1, 20 speedup, 20 review quality, 20 tokens, 15 coordination.
-- **Farm sample**: four records score 3/4. Two waves launch four processes.
+- **Sử dụng token**: giải thích 80% phương sai BrowseComp.
+- **MAST**: tỷ lệ thất bại 41-86.7% trên các hệ thống đa agent thực tế.
+- **OpenClaw**: 247k sao GitHub trong ~4 tháng.
+- **Đánh giá capstone**: 50 issue SWE-bench Pro đối chiếu với một baseline Sonnet 4.7.
+- **Rubric**: 25 pass@1, 20 tăng tốc, 20 chất lượng đánh giá, 20 token, 15 phối hợp.
+- **Mẫu trang trại**: bốn bản ghi đạt 3/4. Hai đợt khởi chạy bốn tiến trình.
 
 ## Questions
 type: qa
 from: phases/16-multi-agent-and-swarms/25-case-studies-2026-sota/docs/en.md, phases/19-capstone-projects/10-multi-agent-software-team/docs/en.md, projects/distributed-eval-farm/README.md, projects/distributed-eval-farm/stages/03-accept-idempotent-completion-receipts/docs/en.md
 
-- **Why does multi-agent research win?** Each subagent gets a fresh context window.
-- **Which benchmark?** SWE-bench Pro. Verified is contaminated.
-- **What does the capstone measure?** Whether multi-agent wins per dollar, not only whether it works.
-- **Can a late correct worker overwrite?** No. old/v1 fails when new/v2 completed the shard.
-- **Does recovery at 109 steal the lease?** No. It reports a pending run and exits 1.
+- **Tại sao nghiên cứu đa agent thắng?** Mỗi agent phụ có một cửa sổ ngữ cảnh mới.
+- **Benchmark nào?** SWE-bench Pro. Verified bị nhiễm.
+- **Capstone đo lường điều gì?** Liệu đa agent có thắng trên mỗi đô la hay không, không chỉ liệu nó có hoạt động hay không.
+- **Một worker đúng đến muộn có thể ghi đè không?** Không. old/v1 thất bại khi new/v2 đã hoàn thành shard.
+- **Khôi phục tại 109 có chiếm lease không?** Không. Nó báo cáo một lần chạy đang chờ và thoát 1.

@@ -2,7 +2,7 @@
 id: multi-agent
 title: Multi-Agent Systems
 code: MA
-subtitle: Agents, handoffs, shared state and orchestrators. Pick a pattern, vote, checkpoint and fix the known failures.
+subtitle: Agent, bàn giao, trạng thái dùng chung và bộ điều phối. Chọn một mẫu, bỏ phiếu, checkpoint và sửa các lỗi đã biết.
 hue: 290
 sources: phases/16-multi-agent-and-swarms/01-why-multi-agent, phases/16-multi-agent-and-swarms/04-primitive-model, phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern, phases/16-multi-agent-and-swarms/06-hierarchical-architecture, phases/16-multi-agent-and-swarms/10-group-chat-speaker-selection, phases/16-multi-agent-and-swarms/11-handoffs-and-routines, phases/16-multi-agent-and-swarms/13-shared-memory-blackboard, phases/16-multi-agent-and-swarms/14-consensus-and-bft, phases/16-multi-agent-and-swarms/15-voting-debate-topology, phases/16-multi-agent-and-swarms/22-production-scaling-queues-checkpoints, phases/16-multi-agent-and-swarms/23-failure-modes-mast-groupthink, phases/16-multi-agent-and-swarms/24-evaluation-coordination-benchmarks
 source_hash: a1efdb13bbf6ade7
@@ -34,42 +34,42 @@ edge | pool | ver | read
 type: task-table
 from: phases/16-multi-agent-and-swarms/04-primitive-model/code/main.py, phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/code/main.py, phases/16-multi-agent-and-swarms/10-group-chat-speaker-selection/code/main.py, phases/16-multi-agent-and-swarms/11-handoffs-and-routines/code/main.py, phases/16-multi-agent-and-swarms/13-shared-memory-blackboard/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Share a message pool | `state = SharedState()` then `state.append(<msg>)` |
-| Run a fixed order | `StaticOrchestrator(<order>).run(team, state)` |
-| Let the agent pick next | `HandoffOrchestrator("<start>").run(team, state)` |
-| Let a selector pick next | `LLMSelectorOrchestrator("<start>", round_robin_selector)` |
-| Hand off with a tool | `def transfer_to_refunds() -> "Agent": return refund_agent` |
-| Run a group chat | `run_groupchat(AGENTS, <selector>, max_rounds=8, label="<label>")` |
-| Fan out workers | `threading.Thread(target=w.run, args=(sq, results, i))` |
-| Publish to a topic | `bb.publish("<writer>", "<topic>", "<content>", "<prompt>")` |
+| Chia sẻ một pool thông điệp | `state = SharedState()` rồi `state.append(<msg>)` |
+| Chạy một thứ tự cố định | `StaticOrchestrator(<order>).run(team, state)` |
+| Để agent chọn tiếp theo | `HandoffOrchestrator("<start>").run(team, state)` |
+| Để một bộ chọn chọn tiếp theo | `LLMSelectorOrchestrator("<start>", round_robin_selector)` |
+| Bàn giao với một công cụ | `def transfer_to_refunds() -> "Agent": return refund_agent` |
+| Chạy một trò chuyện nhóm | `run_groupchat(AGENTS, <selector>, max_rounds=8, label="<label>")` |
+| Phân tán các worker | `threading.Thread(target=w.run, args=(sq, results, i))` |
+| Xuất bản vào một chủ đề | `bb.publish("<writer>", "<topic>", "<content>", "<prompt>")` |
 
 ## Vote, persist and protect
 type: task-table
 from: phases/16-multi-agent-and-swarms/14-consensus-and-bft/code/main.py, phases/16-multi-agent-and-swarms/22-production-scaling-queues-checkpoints/code/main.py, phases/16-multi-agent-and-swarms/23-failure-modes-mast-groupthink/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Count votes | `plurality(votes)` |
-| Weight votes by confidence | `cp_wbft(votes, threshold=0.5)` |
-| Leaderless pick | `decentllms(votes)` |
-| Save a checkpoint | `store.write(thread_id, super_step, dict(state))` |
-| Resume after a crash | `store.latest(thread_id)` |
-| Give an agent a queue | `AgentQueue("<agent_id>").enqueue(<msg>)` |
-| Stop a retry storm | `if not breaker.allow(): ...` then `breaker.record(ok)` |
+| Đếm các phiếu | `plurality(votes)` |
+| Gán trọng số các phiếu theo độ tin cậy | `cp_wbft(votes, threshold=0.5)` |
+| Lựa chọn không có người lãnh đạo | `decentllms(votes)` |
+| Lưu một checkpoint | `store.write(thread_id, super_step, dict(state))` |
+| Tiếp tục sau một sự cố | `store.latest(thread_id)` |
+| Cấp cho một agent một hàng đợi | `AgentQueue("<agent_id>").enqueue(<msg>)` |
+| Dừng một cơn bão thử lại | `if not breaker.allow(): ...` rồi `breaker.record(ok)` |
 
 ## One supervisor run
 type: flow
 from: phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/code/main.py, phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/docs/en.md
 
-1. **Lead**: `plan(query)` splits the query into sub-questions.
-2. **Lead**: Starts one `Worker` thread for each sub-question.
-3. **Worker**: Starts from a fresh context with one narrow question.
-4. **Worker**: Writes a `WorkerResult` with summary and `tokens_spent`.
-5. **Lead**: Joins all threads. Wall clock is about the slowest worker.
-6. **Lead**: `synthesize(query, results)` merges the answers.
-7. **Lead**: Reports `wall_clock_seconds`, `total_tokens` and `worker_count`.
+1. **Trưởng nhóm**: `plan(query)` tách truy vấn thành các câu hỏi phụ.
+2. **Trưởng nhóm**: Khởi chạy một luồng `Worker` cho mỗi câu hỏi phụ.
+3. **Worker**: Bắt đầu từ một ngữ cảnh mới với một câu hỏi hẹp.
+4. **Worker**: Ghi một `WorkerResult` với tóm tắt và `tokens_spent`.
+5. **Trưởng nhóm**: Join tất cả các luồng. Thời gian thực xấp xỉ worker chậm nhất.
+6. **Trưởng nhóm**: `synthesize(query, results)` gộp các câu trả lời.
+7. **Trưởng nhóm**: Báo cáo `wall_clock_seconds`, `total_tokens` và `worker_count`.
 
 ## Handoff loop (Swarm style)
 type: annotated-code
@@ -117,73 +117,73 @@ def cp_wbft(votes: list[Vote], threshold: float = 0.5):
 type: concepts
 from: phases/16-multi-agent-and-swarms/01-why-multi-agent/docs/en.md, phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/docs/en.md, phases/16-multi-agent-and-swarms/06-hierarchical-architecture/docs/en.md, phases/16-multi-agent-and-swarms/10-group-chat-speaker-selection/docs/en.md, phases/16-multi-agent-and-swarms/11-handoffs-and-routines/docs/en.md, phases/16-multi-agent-and-swarms/13-shared-memory-blackboard/docs/en.md
 
-- **Pipeline**: Each agent transforms and passes on. One failed stage blocks the rest.
-- **Fan-out / fan-in**: Split into parallel agents, then merge. For independent subtasks.
-- **Supervisor**: Lead plans, delegates and synthesizes. Wrong for sequential tasks.
-- **Hierarchical**: Supervisors over supervisors. Only leaves work.
-- **Group chat**: Peers share a pool. A selector picks the next speaker.
-- **Handoff**: The active agent calls a tool that returns the next agent.
-- **Blackboard**: Topic pub/sub. Wins with many agents on long runs.
-- **Single agent**: Under 20 tool calls and 100k tokens, stay single.
+- **Pipeline**: Mỗi agent biến đổi và chuyển tiếp. Một giai đoạn thất bại chặn phần còn lại.
+- **Fan-out / fan-in**: Tách thành các agent song song, rồi gộp. Cho các tác vụ phụ độc lập.
+- **Supervisor**: Trưởng nhóm lập kế hoạch, giao việc và tổng hợp. Không phù hợp cho các tác vụ tuần tự.
+- **Phân cấp**: Các supervisor trên các supervisor. Chỉ các lá làm việc.
+- **Trò chuyện nhóm**: Các bên ngang hàng chia sẻ một pool. Một bộ chọn chọn người nói tiếp theo.
+- **Bàn giao**: Agent đang hoạt động gọi một công cụ trả về agent tiếp theo.
+- **Blackboard**: Pub/sub chủ đề. Thắng với nhiều agent trong các lần chạy dài.
+- **Đơn agent**: Dưới 20 lần gọi công cụ và 100k token, giữ đơn agent.
 
 ## Defaults in the code
 type: defaults
 from: phases/16-multi-agent-and-swarms/04-primitive-model/code/main.py, phases/16-multi-agent-and-swarms/10-group-chat-speaker-selection/code/main.py, phases/16-multi-agent-and-swarms/14-consensus-and-bft/code/main.py, phases/16-multi-agent-and-swarms/15-voting-debate-topology/code/main.py, phases/16-multi-agent-and-swarms/23-failure-modes-mast-groupthink/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `max_steps` | 10 | Every orchestrator `run` |
-| `max_rounds` | 8 | Group chat demo cap |
-| `TERMINATE` | TERMINATE | Token that ends a group chat |
-| `threshold` | 0.5 | `cp_wbft` acceptance share |
-| `rounds` | 2 | Graph topology debate rounds |
-| `failure_threshold` | 0.5 | Breaker opens above this error rate |
-| `window_size` | 20 | Breaker outcomes in the window |
-| `open_cooldown_s` | 0.5 | Seconds before half open |
+| `max_steps` | 10 | Mỗi `run` của bộ điều phối |
+| `max_rounds` | 8 | Giới hạn bản demo trò chuyện nhóm |
+| `TERMINATE` | TERMINATE | Token kết thúc một trò chuyện nhóm |
+| `threshold` | 0.5 | Tỷ phần chấp nhận `cp_wbft` |
+| `rounds` | 2 | Các vòng tranh luận cấu trúc liên kết đồ thị |
+| `failure_threshold` | 0.5 | Breaker mở trên tỷ lệ lỗi này |
+| `window_size` | 20 | Các kết quả breaker trong cửa sổ |
+| `open_cooldown_s` | 0.5 | Số giây trước khi nửa mở |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/docs/en.md, phases/16-multi-agent-and-swarms/06-hierarchical-architecture/docs/en.md, phases/16-multi-agent-and-swarms/10-group-chat-speaker-selection/docs/en.md, phases/16-multi-agent-and-swarms/11-handoffs-and-routines/docs/en.md, phases/16-multi-agent-and-swarms/13-shared-memory-blackboard/docs/en.md, phases/16-multi-agent-and-swarms/14-consensus-and-bft/docs/en.md, phases/16-multi-agent-and-swarms/23-failure-modes-mast-groupthink/docs/en.md, phases/16-multi-agent-and-swarms/15-voting-debate-topology/docs/en.md, phases/16-multi-agent-and-swarms/04-primitive-model/code/main.py
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| One agent talks every turn | Hot speaker in the selector | Add speaker balance to the selector |
-| Context grows each turn | Every agent reads every message | Give agents projections |
-| Two agents hand back and forth | Handoff loop | Cap `max_steps` on the orchestrator |
-| A wrong number spreads to all | Memory poisoning in shared state | Provenance, append only, read-only verifier |
-| Majority is wrong together | Monoculture, same base model | Mix base models |
-| Workers research the wrong target | Manager split drifted from the goal | Add a canary question worker |
-| Workers disagree, one side wins | Silent synthesis conflict | Re-ask or report the disagreement |
-| Downstream load grows 10x | Retry storm | Circuit breaker, capped retries |
+| Một agent nói mỗi lượt | Người nói chiếm ưu thế trong bộ chọn | Thêm cân bằng người nói vào bộ chọn |
+| Ngữ cảnh tăng mỗi lượt | Mọi agent đọc mọi thông điệp | Cấp cho các agent các phép chiếu |
+| Hai agent bàn giao qua lại | Vòng lặp bàn giao | Giới hạn `max_steps` trên bộ điều phối |
+| Một con số sai lan sang tất cả | Đầu độc bộ nhớ trong trạng thái dùng chung | Nguồn gốc, chỉ nối thêm, bộ xác minh chỉ đọc |
+| Đa số cùng sai | Đồng nhất, cùng mô hình nền | Kết hợp các mô hình nền |
+| Các worker nghiên cứu sai mục tiêu | Phân chia của người quản lý lệch khỏi mục tiêu | Thêm một worker câu hỏi canary |
+| Các worker bất đồng, một bên thắng | Xung đột tổng hợp âm thầm | Hỏi lại hoặc báo cáo bất đồng |
+| Tải phía sau tăng 10x | Cơn bão thử lại | Circuit breaker, số lần thử lại có giới hạn |
 
 ## Glossary
 type: glossary
 from: phases/16-multi-agent-and-swarms/14-consensus-and-bft/docs/en.md, phases/16-multi-agent-and-swarms/23-failure-modes-mast-groupthink/docs/en.md, phases/16-multi-agent-and-swarms/24-evaluation-coordination-benchmarks/docs/en.md, phases/16-multi-agent-and-swarms/22-production-scaling-queues-checkpoints/docs/en.md
 
-- **BFT**: Byzantine fault tolerance. Tolerates `f < n/3` faulty nodes.
-- **CP-WBFT**: Confidence-Probed Weighted BFT. Votes weighted by confidence.
-- **MAST**: Failure taxonomy. Specification, coordination, verification.
-- **MARBLE**: MultiAgentBench. Star, chain, tree and graph topologies.
-- **Super-step**: Unit of work between two checkpoints.
-- **Outbox pattern**: Write the side effect intent first. A separate executor runs it.
+- **BFT**: Khả năng chịu lỗi Byzantine. Chịu được `f < n/3` nút lỗi.
+- **CP-WBFT**: Confidence-Probed Weighted BFT. Các phiếu được gán trọng số theo độ tin cậy.
+- **MAST**: Phân loại thất bại. Đặc tả, phối hợp, xác minh.
+- **MARBLE**: MultiAgentBench. Các cấu trúc liên kết sao, chuỗi, cây và đồ thị.
+- **Super-step**: Đơn vị công việc giữa hai checkpoint.
+- **Mẫu outbox**: Ghi ý định tác dụng phụ trước. Một bộ thực thi riêng chạy nó.
 
 ## Q&A
 type: qa
 from: phases/16-multi-agent-and-swarms/05-supervisor-orchestrator-pattern/docs/en.md, phases/16-multi-agent-and-swarms/13-shared-memory-blackboard/docs/en.md, phases/16-multi-agent-and-swarms/14-consensus-and-bft/docs/en.md, phases/16-multi-agent-and-swarms/15-voting-debate-topology/docs/en.md, phases/16-multi-agent-and-swarms/23-failure-modes-mast-groupthink/docs/en.md
 
-- **What does multi-agent cost?** About 15 times the tokens of a single agent.
-- **Why can the verifier not write?** A poisoned pool then cannot poison it.
-- **Which threshold for 5 to 7 voters?** 0.5 to 0.67. Below it, escalate.
-- **More agents or other models?** Other models. Three models beat five copies of one.
-- **Most common failure?** Specification problems, 41.77% of MAST failures.
+- **Đa agent tốn bao nhiêu?** Khoảng 15 lần số token của một agent đơn.
+- **Tại sao bộ xác minh không được ghi?** Khi đó một pool bị đầu độc không thể đầu độc nó.
+- **Ngưỡng nào cho 5 đến 7 người bỏ phiếu?** 0.5 đến 0.67. Dưới mức đó, chuyển cấp.
+- **Thêm agent hay các mô hình khác?** Các mô hình khác. Ba mô hình đánh bại năm bản sao của một mô hình.
+- **Thất bại phổ biến nhất?** Các vấn đề đặc tả, 41.77% thất bại MAST.
 
 ## Tips
 type: tips
 from: phases/16-multi-agent-and-swarms/04-primitive-model/docs/en.md, phases/16-multi-agent-and-swarms/06-hierarchical-architecture/docs/en.md, phases/16-multi-agent-and-swarms/14-consensus-and-bft/docs/en.md, phases/16-multi-agent-and-swarms/15-voting-debate-topology/docs/en.md, phases/16-multi-agent-and-swarms/22-production-scaling-queues-checkpoints/docs/en.md
 
-- Shared state is the only stateful part. Look there first for bugs.
-- Keep hierarchies at depth 2 or less.
-- Bound debate rounds to 2 or 3.
-- Past about 4 agents in a graph, the coordination tax grows.
-- Use async I/O for LLM calls. Threads cost about 1MB each.
-- Put a dedup key in every side-effect call.
+- Trạng thái dùng chung là phần có trạng thái duy nhất. Tìm lỗi ở đó trước.
+- Giữ các hệ phân cấp ở độ sâu 2 hoặc thấp hơn.
+- Giới hạn các vòng tranh luận ở 2 hoặc 3.
+- Qua khoảng 4 agent trong một đồ thị, chi phí phối hợp tăng.
+- Sử dụng I/O bất đồng bộ cho các lần gọi LLM. Mỗi luồng tốn khoảng 1MB.
+- Đặt một khóa khử trùng lặp trong mọi lần gọi có tác dụng phụ.
