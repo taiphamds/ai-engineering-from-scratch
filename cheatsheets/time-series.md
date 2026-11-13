@@ -2,7 +2,7 @@
 id: time-series
 title: Time Series Fundamentals
 code: TS
-subtitle: Check stationarity, build lag features, validate walk-forward, beat naive baselines. Random walks and Markov chains.
+subtitle: Kiểm tra tính dừng, xây dựng các đặc trưng trễ, xác thực walk-forward, đánh bại các baseline ngây thơ. Các bước đi ngẫu nhiên và chuỗi Markov.
 hue: 170
 sources: phases/02-ml-fundamentals/15-time-series, phases/01-math-foundations/22-stochastic-processes, phases/02-ml-fundamentals/16-anomaly-detection
 source_hash: 32f26254a2e7a0f0
@@ -34,27 +34,27 @@ edge | base | score |
 type: flow
 from: phases/02-ml-fundamentals/15-time-series/docs/en.md
 
-1. **Train**: fit on data up to time t.
-2. **Predict**: forecast t+1, or t+1 to t+k for multi-step.
-3. **Slide**: move the window forward.
-4. **Repeat**: each test fold comes after all its training data.
-5. **Expanding window**: training set grows. Use it when old data stays relevant.
-6. **Sliding window**: fixed size. Use it when the world changes and old data hurts.
+1. **Huấn luyện**: fit trên dữ liệu đến thời điểm t.
+2. **Dự đoán**: dự báo t+1, hoặc t+1 đến t+k cho nhiều bước.
+3. **Trượt**: di chuyển cửa sổ về phía trước.
+4. **Lặp lại**: mỗi fold kiểm thử đến sau tất cả dữ liệu huấn luyện của nó.
+5. **Cửa sổ mở rộng**: tập huấn luyện tăng. Sử dụng nó khi dữ liệu cũ vẫn liên quan.
+6. **Cửa sổ trượt**: kích thước cố định. Sử dụng nó khi thế giới thay đổi và dữ liệu cũ gây hại.
 
 ## Tasks in code
 type: task-table
 from: phases/02-ml-fundamentals/15-time-series/code/time_series.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Remove a trend | `difference(series, order=1)` |
-| Rolling stats and a verdict | `check_stationarity(series, window=50)` |
-| ACF up to a lag | `autocorrelation(series, max_lag=20)` |
-| Series to X and y | `make_lag_features(series, n_lags)` |
-| Time-ordered folds | `walk_forward_split(n_samples, n_splits=5, min_train=50)` |
-| AR on lag features | `SimpleAR(n_lags=5).fit_series(series)` |
-| Recursive multi-step | `forecast(last_values, n_steps)` |
-| Percent error, skips zeros | `mape(y_true, y_pred)` |
+| Loại bỏ một xu hướng | `difference(series, order=1)` |
+| Các thống kê cuộn và một phán quyết | `check_stationarity(series, window=50)` |
+| ACF đến một độ trễ | `autocorrelation(series, max_lag=20)` |
+| Chuỗi thành X và y | `make_lag_features(series, n_lags)` |
+| Các fold theo thứ tự thời gian | `walk_forward_split(n_samples, n_splits=5, min_train=50)` |
+| AR trên các đặc trưng trễ | `SimpleAR(n_lags=5).fit_series(series)` |
+| Nhiều bước đệ quy | `forecast(last_values, n_steps)` |
+| Sai số phần trăm, bỏ qua các giá trị không | `mape(y_true, y_pred)` |
 
 ## Library versions
 type: annotated-code
@@ -78,58 +78,58 @@ scores = cross_val_score(model, X, y, cv=TimeSeriesSplit(n_splits=5))
 type: concepts
 from: phases/02-ml-fundamentals/15-time-series/docs/en.md
 
-- **Components**: trend, seasonality and residual. A white-noise residual means the split worked.
-- **Stationary**: mean, variance and autocorrelation do not change over time.
-- **Differencing**: $\text{diff}[t] = \text{value}[t] - \text{value}[t-1]$
-- **ACF**: correlation of the series with a lagged copy. Use lags up to where it is negligible.
-- **PACF**: autocorrelation at lag k after the effect of shorter lags is removed.
-- **ARIMA(p, d, q)**: p past values, d rounds of differencing, q past errors.
-- **MAE / RMSE / MAPE**: mean absolute error, squared error root, percent error.
-- **Target alignment**: target at t. Every feature uses t-1 or earlier.
+- **Các thành phần**: xu hướng, tính mùa vụ và phần dư. Một phần dư nhiễu trắng nghĩa là phân tách hoạt động.
+- **Dừng**: trung bình, phương sai và tự tương quan không thay đổi theo thời gian.
+- **Lấy sai phân**: $\text{diff}[t] = \text{value}[t] - \text{value}[t-1]$
+- **ACF**: tương quan của chuỗi với một bản sao có độ trễ. Sử dụng các độ trễ đến nơi nó không đáng kể.
+- **PACF**: tự tương quan tại độ trễ k sau khi ảnh hưởng của các độ trễ ngắn hơn được loại bỏ.
+- **ARIMA(p, d, q)**: p giá trị trước đây, d vòng lấy sai phân, q lỗi trước đây.
+- **MAE / RMSE / MAPE**: sai số tuyệt đối trung bình, căn sai số bình phương, sai số phần trăm.
+- **Căn chỉnh mục tiêu**: mục tiêu tại t. Mọi đặc trưng sử dụng t-1 hoặc trước đó.
 
 ## Pick an approach
 type: command-table
 from: phases/02-ml-fundamentals/15-time-series/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| Lag features + ML | Many external features. Strongest start with boosting |
-| ARIMA | One univariate series, short term. SARIMA for seasons |
-| Exponential smoothing | Simple trend + seasonality with Holt-Winters |
-| Neural networks | Long sequences, many series |
-| Recursive forecast | Feeds predictions back. Use for 1-5 steps |
-| Direct forecast | One model per horizon. Use for long horizons |
-| Multi-output | One model outputs all horizons |
+| Các đặc trưng trễ + ML | Nhiều đặc trưng bên ngoài. Khởi đầu mạnh nhất với boosting |
+| ARIMA | Một chuỗi đơn biến, ngắn hạn. SARIMA cho các mùa |
+| Làm trơn hàm mũ | Xu hướng đơn giản + tính mùa vụ với Holt-Winters |
+| Các mạng neural | Các chuỗi dài, nhiều chuỗi |
+| Dự báo đệ quy | Đưa các dự đoán trở lại. Sử dụng cho 1-5 bước |
+| Dự báo trực tiếp | Một mô hình mỗi chân trời. Sử dụng cho các chân trời dài |
+| Nhiều đầu ra | Một mô hình xuất tất cả các chân trời |
 
 ## Defaults and numbers
 type: defaults
 from: phases/02-ml-fundamentals/15-time-series/docs/en.md, phases/02-ml-fundamentals/15-time-series/code/time_series.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `check_stationarity` window | 50 | Rolling window size |
-| Mean shift limit | 0.5 | Times the series std, half against half |
-| Variance ratio limit | 2.0 | Above it, flagged non-stationary |
-| ADF p-value | 0.05 | Below it, reject non-stationary |
-| `max_lag` | 20 | Autocorrelation default |
-| `n_splits`, `min_train` | 5 | min_train=50 rows before the first test |
-| Rolling windows | 7 and 14 | Mean, std, min, max in days |
-| Weekly seasonality | lag 7 | Possibly 14 too |
+| Cửa sổ `check_stationarity` | 50 | Kích thước cửa sổ cuộn |
+| Giới hạn dịch chuyển trung bình | 0.5 | Nhân độ lệch chuẩn chuỗi, nửa đối chiếu với nửa |
+| Giới hạn tỷ lệ phương sai | 2.0 | Trên nó, được gắn cờ không dừng |
+| p-value ADF | 0.05 | Dưới nó, bác bỏ không dừng |
+| `max_lag` | 20 | Mặc định tự tương quan |
+| `n_splits`, `min_train` | 5 | min_train=50 hàng trước kiểm thử đầu tiên |
+| Các cửa sổ cuộn | 7 và 14 | Trung bình, độ lệch chuẩn, tối thiểu, tối đa theo ngày |
+| Tính mùa vụ hằng tuần | độ trễ 7 | Có thể cả 14 |
 
 ## Mistakes and fixes
 type: troubleshooting
 from: phases/02-ml-fundamentals/15-time-series/docs/en.md, phases/02-ml-fundamentals/15-time-series/code/time_series.py
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Random split MSE lower | Future leakage | Walk-forward or temporal split |
-| Near-perfect backtest | Feature at time t included | Audit every feature alignment |
-| Misses the seasonal pattern | Test set shorter than one cycle | Hold out a full seasonal cycle |
-| Revenue doubles, model lags | Absolute scale changed | Model percentage change |
-| Overfit with many lags | "More history is better" | Pick lags from the ACF |
-| Linear model drifts | Trend not removed | Difference first, model second |
-| Loses to seasonal naive | Leakage, wrong eval, or random series | Fix the bug before tuning |
-| Errors rise in production | World changed | Retrain on recent data |
+| MSE chia ngẫu nhiên thấp hơn | Rò rỉ tương lai | Walk-forward hoặc chia theo thời gian |
+| Backtest gần hoàn hảo | Đặc trưng tại thời điểm t được bao gồm | Kiểm toán mọi căn chỉnh đặc trưng |
+| Bỏ lỡ mẫu mùa vụ | Tập kiểm thử ngắn hơn một chu kỳ | Giữ lại một chu kỳ mùa vụ đầy đủ |
+| Doanh thu tăng gấp đôi, mô hình chậm theo | Thang tuyệt đối thay đổi | Mô hình hóa thay đổi phần trăm |
+| Overfit với nhiều độ trễ | "Nhiều lịch sử hơn tốt hơn" | Chọn các độ trễ từ ACF |
+| Mô hình tuyến tính drift | Xu hướng chưa được loại bỏ | Lấy sai phân trước, mô hình hóa sau |
+| Thua seasonal naive | Rò rỉ, đánh giá sai, hoặc chuỗi ngẫu nhiên | Sửa lỗi trước tinh chỉnh |
+| Các lỗi tăng trong production | Thế giới thay đổi | Huấn luyện lại trên dữ liệu gần đây |
 
 ## Stochastic processes in code
 type: annotated-code
@@ -152,32 +152,32 @@ samples_flat = samples[10000:, 0]                 # burn-in discarded
 type: concepts
 from: phases/01-math-foundations/22-stochastic-processes/docs/en.md
 
-- **Random walk**: mean 0, standard deviation $\sqrt{n}$. 10000 steps gives about 100.
-- **Markov property**: the next state depends only on the current state.
-- **Stationary distribution**: $\pi P = \pi$. Weather chain gives [0.55, 0.18, 0.27].
-- **Convergence**: needs an irreducible and aperiodic chain.
-- **Spectral gap**: 1 minus the second eigenvalue. A gap of 0.2 mixes in about 5 steps.
-- **Brownian step**: $B(t + dt) = B(t) + \sqrt{dt} \, z$
+- **Bước đi ngẫu nhiên**: trung bình 0, độ lệch chuẩn $\sqrt{n}$. 10000 bước cho khoảng 100.
+- **Tính chất Markov**: trạng thái tiếp theo chỉ phụ thuộc trạng thái hiện tại.
+- **Phân phối dừng**: $\pi P = \pi$. Chuỗi thời tiết cho [0.55, 0.18, 0.27].
+- **Hội tụ**: cần một chuỗi bất khả quy và phi chu kỳ.
+- **Spectral gap**: 1 trừ trị riêng thứ hai. Một gap 0.2 trộn trong khoảng 5 bước.
+- **Bước Brown**: $B(t + dt) = B(t) + \sqrt{dt} \, z$
 - **Langevin**: $x_{t+1} = x_t - dt \, \nabla U(x_t) + \sqrt{2 T \, dt} \, z_t$
-- **Metropolis-Hastings**: accept with $\min(1, a)$. Aim for about 23% acceptance.
+- **Metropolis-Hastings**: chấp nhận với $\min(1, a)$. Nhắm khoảng 23% chấp nhận.
 
 ## Anomalies in time
 type: tips
 from: phases/02-ml-fundamentals/16-anomaly-detection/docs/en.md
 
-- 90 degrees is normal in summer and anomalous in winter. Contextual anomalies need time features.
-- Collective anomalies need sequence-aware methods. Fifty failed logins in a row is an attack.
-- Add rolling statistics, ratios and time-since-last-event features.
-- Rolling statistics over 30 days need 30 days of buffered history at scoring time.
-- Track the anomaly score distribution. A fixed threshold drifts out of date.
+- 90 độ bình thường vào mùa hè và bất thường vào mùa đông. Các bất thường theo ngữ cảnh cần các đặc trưng thời gian.
+- Các bất thường tập thể cần các phương pháp nhận biết chuỗi. Năm mươi lần đăng nhập thất bại liên tiếp là một cuộc tấn công.
+- Thêm các thống kê cuộn, tỷ lệ và đặc trưng thời gian từ sự kiện cuối.
+- Các thống kê cuộn trên 30 ngày cần 30 ngày lịch sử được đệm tại thời điểm chấm điểm.
+- Theo dõi phân phối điểm bất thường. Một ngưỡng cố định drift lỗi thời.
 
 ## Questions
 type: qa
 from: phases/02-ml-fundamentals/15-time-series/docs/en.md
 
-- **Why not k-fold?** Samples are not independent. Random folds leak the future into training.
-- **How many differences?** Most real series need at most two rounds.
-- **How many lags?** Use the ACF. Spikes at lag 12 on monthly data mean yearly seasonality.
-- **Do trees need differencing?** Tree models handle trends. Linear models need stationarity.
-- **Skewed revenue?** Forecast in log space, then exponentiate.
-- **Which baseline first?** Last value, then seasonal naive, then moving average.
+- **Tại sao không k-fold?** Các mẫu không độc lập. Các fold ngẫu nhiên làm rò rỉ tương lai vào huấn luyện.
+- **Bao nhiêu lần sai phân?** Hầu hết các chuỗi thực cần tối đa hai vòng.
+- **Bao nhiêu độ trễ?** Sử dụng ACF. Các đỉnh tại độ trễ 12 trên dữ liệu hằng tháng nghĩa là tính mùa vụ hằng năm.
+- **Các cây có cần lấy sai phân không?** Các mô hình cây xử lý các xu hướng. Các mô hình tuyến tính cần tính dừng.
+- **Doanh thu lệch?** Dự báo trong không gian log, rồi lấy hàm mũ.
+- **Baseline nào trước?** Giá trị cuối, rồi seasonal naive, rồi trung bình trượt.

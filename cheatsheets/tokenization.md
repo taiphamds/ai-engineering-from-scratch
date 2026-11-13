@@ -2,7 +2,7 @@
 id: tokenization
 title: Tokenization and BPE
 code: TB
-subtitle: Train, encode and decode a byte-level BPE tokenizer, then slice the id stream into training windows.
+subtitle: Huấn luyện, encode và decode một tokenizer BPE cấp byte, rồi cắt luồng id thành các cửa sổ huấn luyện.
 hue: 45
 sources: phases/05-nlp-foundations-to-advanced/19-subword-tokenization, phases/10-llms-from-scratch/01-tokenizers, phases/10-llms-from-scratch/02-building-a-tokenizer, phases/19-capstone-projects/30-bpe-tokenizer-from-scratch, phases/19-capstone-projects/31-tokenized-dataset-sliding-window
 source_hash: 61eb8b567821c32e
@@ -12,16 +12,16 @@ source_hash: 61eb8b567821c32e
 type: task-table
 from: phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/code/main.py, phases/10-llms-from-scratch/01-tokenizers/docs/en.md, phases/10-llms-from-scratch/02-building-a-tokenizer/docs/en.md, phases/05-nlp-foundations-to-advanced/19-subword-tokenization/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Train byte-level BPE | `train(tokenizer, <corpus>, target_vocab_size=320)` |
-| Encode with special tokens | `encode(tokenizer, text, allow_special=True)` |
-| Decode ids to text | `decode(tokenizer, ids)` |
-| Normalize Unicode first | `unicodedata.normalize("NFKC", text)` |
-| Encode with tiktoken | `enc = tiktoken.get_encoding("cl100k_base")` then `enc.encode(text)` |
-| Train with HF tokenizers | `tokenizer.train(["corpus.txt"], trainer)` |
-| Train SentencePiece | `spm.SentencePieceTrainer.train(input="corpus.txt", vocab_size=8000)` |
-| Load a model tokenizer | `AutoTokenizer.from_pretrained("meta-llama/Llama-3.1-8B")` |
+| Huấn luyện BPE cấp byte | `train(tokenizer, <corpus>, target_vocab_size=320)` |
+| Encode với các token đặc biệt | `encode(tokenizer, text, allow_special=True)` |
+| Decode các id thành văn bản | `decode(tokenizer, ids)` |
+| Chuẩn hóa Unicode trước | `unicodedata.normalize("NFKC", text)` |
+| Encode với tiktoken | `enc = tiktoken.get_encoding("cl100k_base")` rồi `enc.encode(text)` |
+| Huấn luyện với HF tokenizers | `tokenizer.train(["corpus.txt"], trainer)` |
+| Huấn luyện SentencePiece | `spm.SentencePieceTrainer.train(input="corpus.txt", vocab_size=8000)` |
+| Tải một tokenizer mô hình | `AutoTokenizer.from_pretrained("meta-llama/Llama-3.1-8B")` |
 
 ## Tokenizer and data pipeline
 type: architecture
@@ -71,13 +71,13 @@ while tokenizer.vocab_size < target_vocab_size:
 type: flow
 from: phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/docs/en.md, phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/code/main.py
 
-1. **Specials**: with `allow_special=True`, literal special strings get reserved ids.
-2. **Pre-tokenize**: `_pretokenize` splits text into whitespace and word runs.
-3. **Bytes**: each chunk becomes its UTF-8 byte ids.
-4. **Rank**: find the lowest-ranked merge that applies to the chunk.
-5. **Merge**: replace that pair with its merged id.
-6. **Repeat**: stop when no merge in the table applies.
-7. **Join**: concatenate the ids of all chunks in order.
+1. **Các token đặc biệt**: với `allow_special=True`, các chuỗi đặc biệt nguyên văn nhận các id dành riêng.
+2. **Pre-tokenize**: `_pretokenize` tách văn bản thành các dãy khoảng trắng và từ.
+3. **Các byte**: mỗi chunk trở thành các id byte UTF-8 của nó.
+4. **Thứ hạng**: tìm phép gộp có thứ hạng thấp nhất áp dụng cho chunk.
+5. **Gộp**: thay cặp đó bằng id đã gộp của nó.
+6. **Lặp lại**: dừng khi không phép gộp nào trong bảng áp dụng.
+7. **Nối**: nối các id của tất cả các chunk theo thứ tự.
 
 ## Sliding window dataset
 type: annotated-code
@@ -100,75 +100,75 @@ inputs, targets = next(iter(loader))           # (B, T) and (B, T)
 type: concepts
 from: phases/10-llms-from-scratch/01-tokenizers/docs/en.md, phases/05-nlp-foundations-to-advanced/19-subword-tokenization/docs/en.md, phases/19-capstone-projects/31-tokenized-dataset-sliding-window/docs/en.md
 
-- **BPE**: merge the most frequent adjacent pair until the target vocabulary size.
-- **Byte-level BPE**: base vocabulary of exactly 256 bytes. No unknown token.
-- **WordPiece**: merges by `count(AB) / (count(A) * count(B))`. Continuation pieces get `##`.
-- **Unigram**: start large, prune tokens whose removal least increases corpus log-likelihood.
-- **SentencePiece**: trains BPE or Unigram on raw Unicode. Space is `▁`.
-- **tiktoken**: fast encoder for pre-built vocabularies. It does not train.
-- **Naive encode cost**: $O(n \cdot \lvert \text{merges} \rvert)$ for one word.
-- **Window count**: `max(0, 1 + (N - (T + 1)) // S)` for N ids, context T, stride S.
+- **BPE**: gộp cặp liền kề thường gặp nhất cho đến kích thước từ vựng mục tiêu.
+- **BPE cấp byte**: từ vựng cơ sở đúng 256 byte. Không có token chưa biết.
+- **WordPiece**: gộp theo `count(AB) / (count(A) * count(B))`. Các mảnh tiếp diễn nhận `##`.
+- **Unigram**: bắt đầu lớn, cắt tỉa các token mà việc loại bỏ tăng log-likelihood corpus ít nhất.
+- **SentencePiece**: huấn luyện BPE hoặc Unigram trên Unicode thô. Khoảng trắng là `▁`.
+- **tiktoken**: bộ encode nhanh cho các từ vựng được xây dựng trước. Nó không huấn luyện.
+- **Chi phí encode ngây thơ**: $O(n \cdot \lvert \text{merges} \rvert)$ cho một từ.
+- **Số cửa sổ**: `max(0, 1 + (N - (T + 1)) // S)` cho N id, ngữ cảnh T, stride S.
 
 ## Defaults and numbers
 type: defaults
 from: phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/docs/en.md, phases/05-nlp-foundations-to-advanced/19-subword-tokenization/docs/en.md, phases/10-llms-from-scratch/01-tokenizers/docs/en.md, phases/19-capstone-projects/31-tokenized-dataset-sliding-window/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Byte alphabet | 256 | ids for bytes 0x00 to 0xFF |
-| GPT-2 vocabulary | 50,257 | 256 bytes, 50,000 merges, 1 special |
-| BERT WordPiece vocabulary | 30,522 | `##` continuation prefix |
-| Llama 3 vocabulary | 128,256 | byte-level BPE |
-| GPT-4o vocabulary | 200,019 | `o200k_base` encoding |
-| SentencePiece character_coverage | 0.9995 | 0.995 for Japanese |
-| SlidingWindowDataset stride | context_length | used when stride is None |
-| make_dataloader num_workers | 0 | slices an in-memory tensor |
+| Bảng chữ cái byte | 256 | Các id cho các byte 0x00 đến 0xFF |
+| Từ vựng GPT-2 | 50,257 | 256 byte, 50,000 phép gộp, 1 token đặc biệt |
+| Từ vựng BERT WordPiece | 30,522 | Tiền tố tiếp diễn `##` |
+| Từ vựng Llama 3 | 128,256 | BPE cấp byte |
+| Từ vựng GPT-4o | 200,019 | Encoding `o200k_base` |
+| SentencePiece character_coverage | 0.9995 | 0.995 cho tiếng Nhật |
+| SlidingWindowDataset stride | context_length | sử dụng khi stride là None |
+| make_dataloader num_workers | 0 | cắt một tensor trong bộ nhớ |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/05-nlp-foundations-to-advanced/19-subword-tokenization/docs/en.md, phases/10-llms-from-scratch/02-building-a-tokenizer/docs/en.md, phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/docs/en.md, phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/code/main.py, phases/19-capstone-projects/31-tokenized-dataset-sliding-window/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Model outputs garbage after deploy | trained on vocab A, deployed with vocab B | check the tokenizer file hash in CI |
-| "hello" and " hello" get different ids | whitespace ambiguity | set `add_special_tokens` and `add_prefix_space` explicitly |
-| Chat model gives garbage | chat template differs from training | match the training format exactly |
-| Non-Latin text costs 5-10x more tokens | English-heavy vocabulary | train a larger multilingual vocabulary |
-| `\p{L}` pattern fails | stdlib `re` has no Unicode property escapes | install `regex` |
-| Special token encodes as bytes | `allow_special` is off | pass `allow_special=True` |
-| `KeyError` unknown token id | id is not in the vocabulary | decode only ids this tokenizer made |
-| Last window missing | tail shorter than T+1 ids | expected. The slicer drops it |
+| Mô hình xuất rác sau triển khai | huấn luyện trên từ vựng A, triển khai với từ vựng B | kiểm tra hash file tokenizer trong CI |
+| "hello" và " hello" nhận các id khác nhau | nhập nhằng khoảng trắng | đặt `add_special_tokens` và `add_prefix_space` rõ ràng |
+| Mô hình chat cho rác | template chat khác huấn luyện | khớp định dạng huấn luyện chính xác |
+| Văn bản phi Latin tốn nhiều token hơn 5-10x | Từ vựng nặng tiếng Anh | huấn luyện một từ vựng đa ngôn ngữ lớn hơn |
+| Mẫu `\p{L}` thất bại | stdlib `re` không có escape thuộc tính Unicode | cài `regex` |
+| Token đặc biệt encode thành các byte | `allow_special` tắt | truyền `allow_special=True` |
+| `KeyError` id token chưa biết | id không có trong từ vựng | chỉ decode các id tokenizer này tạo |
+| Cửa sổ cuối bị thiếu | đuôi ngắn hơn T+1 id | được dự kiến. Bộ cắt lát loại bỏ nó |
 
 ## Terms
 type: glossary
 from: phases/10-llms-from-scratch/01-tokenizers/docs/en.md, phases/10-llms-from-scratch/02-building-a-tokenizer/docs/en.md, phases/05-nlp-foundations-to-advanced/19-subword-tokenization/docs/en.md
 
-- **BPE**: Byte Pair Encoding. Iterative merge of the most frequent pair.
-- **NFKC**: Unicode normalization. The "fi" ligature becomes "fi".
-- **Merge table**: ordered list of pair merges. It is the tokenizer.
-- **Pre-tokenization**: splitting rules before BPE, so merges stay inside words.
-- **Fertility**: average tokens per word. 1.0 is perfect.
-- **Compression ratio**: tokens produced divided by input bytes. Lower is better.
-- **Chat template**: model-specific format from messages to a flat token sequence.
-- **Special tokens**: reserved ids that bypass BPE, such as [BOS], [EOS], [PAD].
+- **BPE**: Byte Pair Encoding. Gộp lặp cặp thường gặp nhất.
+- **NFKC**: chuẩn hóa Unicode. Chữ ghép "fi" trở thành "fi".
+- **Bảng gộp**: danh sách có thứ tự các phép gộp cặp. Nó là tokenizer.
+- **Pre-tokenization**: các quy tắc tách trước BPE, để các phép gộp ở trong các từ.
+- **Fertility**: số token trung bình mỗi từ. 1.0 là hoàn hảo.
+- **Tỷ lệ nén**: số token được tạo chia cho các byte đầu vào. Thấp hơn tốt hơn.
+- **Template chat**: định dạng riêng theo mô hình từ các thông điệp đến một chuỗi token phẳng.
+- **Các token đặc biệt**: các id dành riêng bỏ qua BPE, như [BOS], [EOS], [PAD].
 
 ## Questions
 type: qa
 from: phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/docs/en.md, phases/10-llms-from-scratch/01-tokenizers/docs/en.md, phases/19-capstone-projects/31-tokenized-dataset-sliding-window/docs/en.md
 
-- **Why a byte alphabet?** Every UTF-8 input fits the vocabulary before any merge. No unknown token.
-- **Why pre-tokenize?** Without it, merges cross word boundaries and fill the vocabulary with phrases.
-- **Why apply merges in rank order?** Encoding is then deterministic and matches training.
-- **Large or small vocabulary?** Large gives shorter sequences but a larger embedding matrix.
-- **Why seed the shuffle?** Two runs that differ in one hyperparameter then see the same data order.
+- **Tại sao một bảng chữ cái byte?** Mọi đầu vào UTF-8 vừa từ vựng trước bất kỳ phép gộp nào. Không có token chưa biết.
+- **Tại sao pre-tokenize?** Không có nó, các phép gộp vượt các ranh giới từ và lấp đầy từ vựng bằng các cụm từ.
+- **Tại sao áp dụng các phép gộp theo thứ tự thứ hạng?** Encoding khi đó tất định và khớp huấn luyện.
+- **Từ vựng lớn hay nhỏ?** Lớn cho các chuỗi ngắn hơn nhưng một ma trận embedding lớn hơn.
+- **Tại sao seed việc xáo trộn?** Hai lần chạy khác nhau một siêu tham số khi đó thấy cùng thứ tự dữ liệu.
 
 ## Tips
 type: tips
 from: phases/19-capstone-projects/30-bpe-tokenizer-from-scratch/docs/en.md, phases/10-llms-from-scratch/01-tokenizers/docs/en.md, phases/19-capstone-projects/31-tokenized-dataset-sliding-window/docs/en.md, phases/05-nlp-foundations-to-advanced/19-subword-tokenization/docs/en.md
 
-- Test the round trip on unseen text, an emoji and a literal <|endoftext|>.
-- Measure the compression ratio on held-out text, not on the training corpus.
-- Encode the corpus once at build time, then slice the id stream.
-- Insert <|endoftext|> ids between documents.
-- Use a stride equal to the context length for a large corpus.
-- Size the vocabulary to the model: 32k for under 1B params, 50-100k for 1-10B.
+- Kiểm thử lượt đi-về trên văn bản chưa thấy, một emoji và một <|endoftext|> nguyên văn.
+- Đo tỷ lệ nén trên văn bản giữ lại, không trên corpus huấn luyện.
+- Encode corpus một lần tại thời điểm build, rồi cắt luồng id.
+- Chèn các id <|endoftext|> giữa các tài liệu.
+- Sử dụng một stride bằng độ dài ngữ cảnh cho một corpus lớn.
+- Định cỡ từ vựng theo mô hình: 32k cho dưới 1B tham số, 50-100k cho 1-10B.
