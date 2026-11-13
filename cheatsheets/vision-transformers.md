@@ -2,7 +2,7 @@
 id: vision-transformers
 title: Vision Transformers and Patch Tokens
 code: VT
-subtitle: Patchify, embed, add CLS and position, run pre-LN blocks. Token counts, parameter math and any-resolution packing.
+subtitle: Chia patch, nhúng, thêm CLS và vị trí, chạy các block pre-LN. Số lượng token, toán tham số và đóng gói độ phân giải bất kỳ.
 hue: 220
 sources: phases/04-computer-vision/14-vision-transformers, phases/07-transformers-deep-dive/09-vision-transformers, phases/12-multimodal-ai/01-vision-transformer-patch-tokens, phases/12-multimodal-ai/06-any-resolution-patch-n-pack, phases/19-capstone-projects/58-vision-encoder-patches, phases/19-capstone-projects/59-vit-transformer
 source_hash: 75419a9d2b4e8c01
@@ -34,14 +34,14 @@ edge | take | head |
 type: concepts
 from: phases/12-multimodal-ai/01-vision-transformer-patch-tokens/docs/en.md, phases/19-capstone-projects/58-vision-encoder-patches/docs/en.md, phases/19-capstone-projects/59-vit-transformer/docs/en.md, phases/04-computer-vision/14-vision-transformers/docs/en.md
 
-- **Grid**: $(H/P) \times (W/P)$ patches. 224 at patch 16 gives 14x14 = 196 tokens.
-- **Patch vector**: $3P^2$ values. At P = 16 that is 768.
-- **Projection**: `nn.Conv2d(3, D, kernel_size=P, stride=P)` equals unfold then linear.
-- **Sequence**: patches + 1 CLS + registers. ViT-B/16 at 224 is 197.
-- **Attention cost**: $n^2$. 196 tokens give 38,416 scores. 150,528 pixels give 22.6 billion.
-- **Head dim**: `head_dim = hidden / num_heads`. 768 / 12 = 64.
-- **Block params**: $12 D^2$ + 3k. About 7.1M at D = 768. 12 blocks are 85M.
-- **Patch embed params**: `3 * P * P * hidden + hidden`. 590,592 for ViT-Base/16.
+- **Lưới**: $(H/P) \times (W/P)$ patch. 224 với patch 16 cho 14x14 = 196 token.
+- **Vector patch**: $3P^2$ giá trị. Với P = 16 đó là 768.
+- **Phép chiếu**: `nn.Conv2d(3, D, kernel_size=P, stride=P)` tương đương unfold rồi linear.
+- **Chuỗi**: patch + 1 CLS + register. ViT-B/16 ở 224 là 197.
+- **Chi phí attention**: $n^2$. 196 token cho 38,416 điểm. 150,528 pixel cho 22.6 tỷ.
+- **Chiều head**: `head_dim = hidden / num_heads`. 768 / 12 = 64.
+- **Tham số block**: $12 D^2$ + 3k. Khoảng 7.1M ở D = 768. 12 block là 85M.
+- **Tham số patch embed**: `3 * P * P * hidden + hidden`. 590,592 cho ViT-Base/16.
 
 ## Tiny ViT forward
 type: annotated-code
@@ -79,101 +79,101 @@ tokens, cls = encoder(img)                        # (1, 197, 768) and (1, 768)
 type: task-table
 from: phases/04-computer-vision/14-vision-transformers/docs/en.md, phases/19-capstone-projects/58-vision-encoder-patches/code/main.py, phases/12-multimodal-ai/01-vision-transformer-patch-tokens/code/main.py, phases/12-multimodal-ai/06-any-resolution-patch-n-pack/code/main.py, phases/07-transformers-deep-dive/09-vision-transformers/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Pretrained ViT-B/16 | `timm.create_model("vit_base_patch16_224")` |
-| Flat patches, stdlib | `patchify(image, patch_size)` |
-| Fixed 2D position table | `sinusoidal_2d(grid_h, grid_w, dim)` |
-| Check the Conv2d math | `unfold_then_linear(x, weight, bias, patch_size)` |
-| Sequence length | `seq_length(cfg)` |
-| FLOPs per forward | `flops_per_forward(cfg)` |
-| Pack mixed sizes | `pack_batch(images, patch)` |
-| Block-diagonal mask | `build_dense_mask(pack)` |
+| ViT-B/16 tiền huấn luyện | `timm.create_model("vit_base_patch16_224")` |
+| Patch phẳng, stdlib | `patchify(image, patch_size)` |
+| Bảng vị trí 2D cố định | `sinusoidal_2d(grid_h, grid_w, dim)` |
+| Kiểm tra toán Conv2d | `unfold_then_linear(x, weight, bias, patch_size)` |
+| Độ dài chuỗi | `seq_length(cfg)` |
+| FLOPs mỗi lượt forward | `flops_per_forward(cfg)` |
+| Đóng gói kích thước hỗn hợp | `pack_batch(images, patch)` |
+| Mask chéo khối | `build_dense_mask(pack)` |
 
 ## Commands
 type: command-table
 from: phases/19-capstone-projects/58-vision-encoder-patches/docs/en.md, phases/19-capstone-projects/59-vit-transformer/docs/en.md, phases/12-multimodal-ai/01-vision-transformer-patch-tokens/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python3 code/main.py` (19.58) | Front end gives (1, 197, 768) |
-| `python3 code/main.py` (19.59) | Full encoder. About 86M params |
-| `python3 -m unittest code/test_main.py` | Runs the shape and equivalence tests |
-| `code/main.py` (12.01) | Patch tokenizer and geometry calculator |
+| `python3 code/main.py` (19.58) | Front end cho (1, 197, 768) |
+| `python3 code/main.py` (19.59) | Bộ mã hóa đầy đủ. Khoảng 86M tham số |
+| `python3 -m unittest code/test_main.py` | Chạy kiểm thử hình dạng và tính tương đương |
+| `code/main.py` (12.01) | Bộ tokenize patch và bộ tính hình học |
 
 ## Model sizes
 type: defaults
 from: phases/04-computer-vision/14-vision-transformers/docs/en.md, phases/07-transformers-deep-dive/09-vision-transformers/docs/en.md, phases/19-capstone-projects/59-vit-transformer/docs/en.md, phases/12-multimodal-ai/01-vision-transformer-patch-tokens/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
 | ViT-B/16 | 86M | dim=768, depth=12, heads=12 |
 | ViT-Large | ~307M | hidden=1024, depth=24, heads=16 |
-| ViT-Huge | ~632M | Feature dim 1280 |
+| ViT-Huge | ~632M | Chiều đặc trưng 1280 |
 | SigLIP So400M | 400M | hidden=1152, depth=27, heads=16 |
-| Tiny ViT (lesson 4.14) | 2.8M | dim=192, depth=6, CPU |
-| MLP expansion | 4x | 2x underfits, 8x overfits |
-| Register tokens | 4 | DINOv2 and SigLIP 2 |
-| MAE mask | 75% | Encoder sees the visible 25% |
+| Tiny ViT (bài học 4.14) | 2.8M | dim=192, depth=6, CPU |
+| Mở rộng MLP | 4x | 2x underfit, 8x overfit |
+| Token register | 4 | DINOv2 và SigLIP 2 |
+| Mask MAE | 75% | Bộ mã hóa thấy 25% nhìn thấy được |
 
 ## Patch size and token count
 type: defaults
 from: phases/04-computer-vision/14-vision-transformers/docs/en.md, phases/12-multimodal-ai/01-vision-transformer-patch-tokens/docs/en.md, phases/12-multimodal-ai/06-any-resolution-patch-n-pack/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| 224, patch 16 | 196 tokens | Standard |
-| 224, patch 32 | 49 tokens | Faster, lower resolution |
-| 224, patch 8 | 784 tokens | Finer, quadratic cost |
-| SigLIP 2 SO400m/14 at 384 | 729 patch tokens | 2026 default VLM tower |
-| NaFlex budgets | 256, 729, 1024 | One checkpoint, pick at inference |
-| AnyRes 672x672, 2x2 + thumbnail | 2880 | 4 * 576 + 576 |
-| OCR and documents | 1024-4096 tokens | Natural photos need 256-576 |
+| 224, patch 16 | 196 token | Tiêu chuẩn |
+| 224, patch 32 | 49 token | Nhanh hơn, độ phân giải thấp hơn |
+| 224, patch 8 | 784 token | Chi tiết hơn, chi phí bậc hai |
+| SigLIP 2 SO400m/14 ở 384 | 729 token patch | Tháp VLM mặc định năm 2026 |
+| Ngân sách NaFlex | 256, 729, 1024 | Một checkpoint, chọn khi suy luận |
+| AnyRes 672x672, 2x2 + ảnh thu nhỏ | 2880 | 4 * 576 + 576 |
+| OCR và tài liệu | 1024-4096 token | Ảnh tự nhiên cần 256-576 |
 
 ## Patch-n'-pack a mixed batch
 type: flow
 from: phases/12-multimodal-ai/06-any-resolution-patch-n-pack/docs/en.md, phases/12-multimodal-ai/06-any-resolution-patch-n-pack/code/main.py
 
-1. **Grid**: compute each native patch grid at patch size 14.
-2. **Flatten**: each image becomes its own variable-length sequence.
-3. **Concat**: join all sequences into one. Offsets give `cu_seqlens`.
-4. **Mask**: build a block-diagonal mask. Patches attend only inside their image.
-5. **Position**: give each patch 2D RoPE or fractional positions.
-6. **Result**: 576 + 256 + 768 tokens give one 1600-token sequence. No padding.
+1. **Lưới**: tính từng lưới patch gốc ở kích thước patch 14.
+2. **Làm phẳng**: mỗi ảnh trở thành chuỗi có độ dài biến đổi riêng.
+3. **Nối**: ghép tất cả chuỗi thành một. Offset cho `cu_seqlens`.
+4. **Mask**: tạo mask chéo khối. Patch chỉ attention bên trong ảnh của chúng.
+5. **Vị trí**: cấp cho mỗi patch RoPE 2D hoặc vị trí phân số.
+6. **Kết quả**: 576 + 256 + 768 token cho một chuỗi 1600 token. Không padding.
 
 ## Pooling and position choices
 type: concepts
 from: phases/12-multimodal-ai/01-vision-transformer-patch-tokens/docs/en.md, phases/07-transformers-deep-dive/09-vision-transformers/docs/en.md, phases/19-capstone-projects/58-vision-encoder-patches/docs/en.md, phases/12-multimodal-ai/06-any-resolution-patch-n-pack/docs/en.md
 
-- **[CLS] token**: its final hidden state is the image. Original ViT and CLIP use it.
-- **Mean pool**: average of patch outputs. SigLIP and DINOv2 use it.
-- **Register tokens**: 4 to 16 extra tokens absorb high-norm artifacts. Drop them before the LLM.
-- **Learned 1D position**: ties the model to the training resolution.
-- **2D sinusoidal**: fixed, 0 parameters. Half the dim is row, half is column.
-- **2D-RoPE, M-RoPE**: rotate q and k by (row, col). No position table.
-- **VLM handoff**: skip pooling. Every patch becomes an LLM input token.
+- **Token [CLS]**: hidden state cuối của nó là ảnh. ViT gốc và CLIP dùng nó.
+- **Mean pool**: trung bình các đầu ra patch. SigLIP và DINOv2 dùng nó.
+- **Token register**: 4 đến 16 token bổ sung hấp thụ artifact norm cao. Bỏ chúng trước LLM.
+- **Vị trí 1D được học**: gắn mô hình với độ phân giải huấn luyện.
+- **Sinusoidal 2D**: cố định, 0 tham số. Một nửa chiều là hàng, một nửa là cột.
+- **2D-RoPE, M-RoPE**: quay q và k theo (hàng, cột). Không có bảng vị trí.
+- **Chuyển giao VLM**: bỏ qua pooling. Mỗi patch trở thành một token đầu vào LLM.
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/04-computer-vision/14-vision-transformers/docs/en.md, phases/12-multimodal-ai/01-vision-transformer-patch-tokens/docs/en.md, phases/12-multimodal-ai/06-any-resolution-patch-n-pack/docs/en.md, phases/19-capstone-projects/58-vision-encoder-patches/code/main.py, phases/19-capstone-projects/59-vit-transformer/code/main.py
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| ViT loses to ResNet on ImageNet-1k | No CNN priors, too little data | DeiT recipe or MAE pretraining |
-| Deep stack fails to train | Post-LN past 6-8 layers | Use pre-LN |
-| New resolution breaks positions | Learned 1D table | Interpolate, or use 2D-RoPE |
-| Squished text, lost chart labels | Square resize | Encode at native resolution |
-| 50%+ of tokens are padding | Pad to the longest side | Patch-n'-pack with a mask |
-| High-norm artifact patches | No sink token | Add register tokens |
-| ValueError on the grid | `patch_size` does not divide `image_size` | Pick a dividing patch size |
-| `sinusoidal_2d` raises | dim not divisible by 4 | Use a dim that is a multiple of 4 |
+| ViT thua ResNet trên ImageNet-1k | Không có tiên nghiệm CNN, quá ít dữ liệu | Công thức DeiT hoặc tiền huấn luyện MAE |
+| Stack sâu không huấn luyện được | Post-LN vượt 6-8 lớp | Dùng pre-LN |
+| Độ phân giải mới làm hỏng vị trí | Bảng 1D được học | Nội suy, hoặc dùng 2D-RoPE |
+| Chữ bị ép, mất nhãn biểu đồ | Đổi kích thước vuông | Mã hóa ở độ phân giải gốc |
+| 50%+ token là padding | Pad đến cạnh dài nhất | Patch-n'-pack với mask |
+| Patch artifact norm cao | Không có token sink | Thêm token register |
+| ValueError trên lưới | `patch_size` không là ước của `image_size` | Chọn kích thước patch chia hết kích thước ảnh |
+| `sinusoidal_2d` phát sinh lỗi | dim không chia hết cho 4 | Dùng dim là bội của 4 |
 
 ## Questions
 type: qa
 from: phases/04-computer-vision/14-vision-transformers/docs/en.md, phases/07-transformers-deep-dive/09-vision-transformers/docs/en.md, phases/12-multimodal-ai/01-vision-transformer-patch-tokens/docs/en.md, phases/19-capstone-projects/58-vision-encoder-patches/docs/en.md
 
-- **Why patches, not pixels?** A 224x224 image is 150,528 pixel tokens. Attention is quadratic.
-- **Why pre-LN?** It trains deep stacks stably without warmup.
-- **Patch 14 or 16?** Patch 14 gives more tokens. Better for OCR and dense tasks, slower.
-- **Which backbone for dense features?** DINOv2. Use CLIP or SigLIP to match text.
-- **Learned or sinusoidal position?** Learned wins at fixed resolution. Sinusoidal wins when resolution changes.
+- **Tại sao patch, không phải pixel?** Một ảnh 224x224 là 150,528 token pixel. Attention có độ phức tạp bậc hai.
+- **Tại sao pre-LN?** Nó huấn luyện stack sâu ổn định mà không warmup.
+- **Patch 14 hay 16?** Patch 14 cho nhiều token hơn. Tốt hơn cho OCR và tác vụ dense, chậm hơn.
+- **Backbone nào cho đặc trưng dense?** DINOv2. Dùng CLIP hoặc SigLIP để khớp văn bản.
+- **Vị trí được học hay sinusoidal?** Được học thắng ở độ phân giải cố định. Sinusoidal thắng khi độ phân giải thay đổi.
