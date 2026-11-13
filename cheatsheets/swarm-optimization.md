@@ -2,7 +2,7 @@
 id: swarm-optimization
 title: Swarm Optimization and MARL for Agents
 code: SM
-subtitle: PSO and ACO for prompts and routing, queue swarms, and MADDPG, QMIX, MAPPO and self-play set side by side.
+subtitle: PSO và ACO cho các prompt và định tuyến, các swarm hàng đợi, và MADDPG, QMIX, MAPPO và self-play đặt cạnh nhau.
 hue: 160
 sources: phases/16-multi-agent-and-swarms/19-swarm-optimization-pso-aco, phases/16-multi-agent-and-swarms/20-marl-maddpg-qmix-mappo, phases/16-multi-agent-and-swarms/09-parallel-swarm-networks, phases/09-reinforcement-learning/10-multi-agent-rl
 source_hash: 9890d657357bead1
@@ -12,80 +12,80 @@ source_hash: 9890d657357bead1
 type: comparison
 from: phases/16-multi-agent-and-swarms/19-swarm-optimization-pso-aco/docs/en.md, phases/16-multi-agent-and-swarms/19-swarm-optimization-pso-aco/code/main.py
 
-| Factor | PSO | ACO |
+| Yếu tố | PSO | ACO |
 |---|---|---|
-| Problem | Continuous search space | Routing or path selection |
-| Memory | `p_best` and `g_best` | Pheromone per task-type × agent |
-| Agent use | LMPSO, Model Swarms | AMRO-S routing |
-| Reported gain | 13.3% over 12 baselines | 4.7x speedup |
-| Population | 10-30 particles | 3 agents, 4 task types in the demo |
-| Update rule | Inertia + cognitive + social | Decay, then gated deposit |
-| Demo function | `run_lmpso()` | `run_amro_s()` |
+| Bài toán | Không gian tìm kiếm liên tục | Định tuyến hoặc chọn đường |
+| Bộ nhớ | `p_best` và `g_best` | Pheromone mỗi kiểu tác vụ × agent |
+| Sử dụng agent | LMPSO, Model Swarms | Định tuyến AMRO-S |
+| Mức tăng được báo cáo | 13.3% so với 12 baseline | Tăng tốc 4.7x |
+| Quần thể | 10-30 hạt | 3 agent, 4 kiểu tác vụ trong demo |
+| Quy tắc cập nhật | Quán tính + nhận thức + xã hội | Suy giảm, rồi lắng đọng có gate |
+| Hàm demo | `run_lmpso()` | `run_amro_s()` |
 
 ## MARL algorithms
 type: comparison
 from: phases/16-multi-agent-and-swarms/20-marl-maddpg-qmix-mappo/docs/en.md, phases/16-multi-agent-and-swarms/20-marl-maddpg-qmix-mappo/code/main.py
 
-| Factor | MADDPG | QMIX | MAPPO |
+| Yếu tố | MADDPG | QMIX | MAPPO |
 |---|---|---|---|
-| Year, venue | NeurIPS 2017 | ICML 2018 | NeurIPS 2022 |
-| Setting | Coop, competitive, mixed | Cooperative only | Cooperative |
-| Training signal | Per-agent critic sees all actions | Monotone mixer of per-agent Qs | Centralized value function |
-| Policy type | Off-policy | Off-policy | On-policy PPO |
-| Testbed | Particle World | SMAC | Football, Hanabi, MPE |
-| Limit | Past ~10 agents critics grow | Reward must be monotone | Default baseline to beat |
+| Năm, hội nghị | NeurIPS 2017 | ICML 2018 | NeurIPS 2022 |
+| Thiết lập | Hợp tác, cạnh tranh, hỗn hợp | Chỉ hợp tác | Hợp tác |
+| Tín hiệu huấn luyện | Critic mỗi agent thấy tất cả các hành động | Bộ trộn đơn điệu các Q mỗi agent | Hàm giá trị tập trung |
+| Kiểu chính sách | Off-policy | Off-policy | On-policy PPO |
+| Môi trường kiểm thử | Particle World | SMAC | Football, Hanabi, MPE |
+| Giới hạn | Qua ~10 agent các critic tăng | Phần thưởng phải đơn điệu | Baseline mặc định cần đánh bại |
 | Demo | `run_maddpg_style` | `run_qmix_style` | `run_mappo_style` |
 
 ## MARL regimes
 type: comparison
 from: phases/09-reinforcement-learning/10-multi-agent-rl/docs/en.md
 
-| Factor | IQL / IPPO | CTDE | Self-play | League play |
+| Yếu tố | IQL / IPPO | CTDE | Self-play | League play |
 |---|---|---|---|---|
-| Idea | Others are environment | Central critic, local policy | Copy of past self | Population of past policies |
-| Fits | Loosely-coupled tasks | Cooperative navigation | Zero-sum games | Strategy cycles |
-| Examples | Independent Q | MADDPG, COMA, MAPPO, QMIX | AlphaZero | AlphaStar |
-| Note | Theoretical convergence: none | Most common modern paradigm | Can stick in a dominance cycle | Adds exploiters and main exploiters |
+| Ý tưởng | Những bên khác là môi trường | Critic trung tâm, chính sách cục bộ | Bản sao của bản thân trước đây | Quần thể các chính sách trước đây |
+| Phù hợp | Các tác vụ liên kết lỏng | Điều hướng hợp tác | Các trò chơi tổng bằng không | Các chu kỳ chiến lược |
+| Các ví dụ | Q độc lập | MADDPG, COMA, MAPPO, QMIX | AlphaZero | AlphaStar |
+| Ghi chú | Hội tụ lý thuyết: không có | Mô thức hiện đại phổ biến nhất | Có thể kẹt trong một chu kỳ thống trị | Thêm các exploiter và main exploiter |
 
 ## Queue swarm vs fixed assignment
 type: comparison
 from: phases/16-multi-agent-and-swarms/09-parallel-swarm-networks/docs/en.md, phases/16-multi-agent-and-swarms/09-parallel-swarm-networks/code/main.py
 
-| Factor | Sequential | Fixed assignment | Swarm |
+| Yếu tố | Tuần tự | Phân công cố định | Swarm |
 |---|---|---|---|
-| Who picks work | One worker | Pre-assigned worker id | Workers pull from a shared queue |
-| Function | `run_sequential` | `run_fixed_assignment` | `run_swarm` |
-| Load balance | None | Fast workers sit idle | Automatic |
-| Fits | Baseline only | Durations known ahead | Many independent tasks |
-| Weak point | Wall-clock time | Worker 0 gets all slow tasks | Ordering and debugging |
+| Ai chọn công việc | Một worker | Id worker được phân công trước | Các worker lấy từ một hàng đợi dùng chung |
+| Hàm | `run_sequential` | `run_fixed_assignment` | `run_swarm` |
+| Cân bằng tải | Không có | Các worker nhanh nhàn rỗi | Tự động |
+| Phù hợp | Chỉ baseline | Các thời lượng biết trước | Nhiều tác vụ độc lập |
+| Điểm yếu | Thời gian thực | Worker 0 nhận tất cả các tác vụ chậm | Thứ tự và gỡ lỗi |
 
 ## Use each method when
 type: concepts
 from: phases/16-multi-agent-and-swarms/19-swarm-optimization-pso-aco/docs/en.md, phases/16-multi-agent-and-swarms/20-marl-maddpg-qmix-mappo/docs/en.md, phases/16-multi-agent-and-swarms/09-parallel-swarm-networks/docs/en.md, phases/09-reinforcement-learning/10-multi-agent-rl/docs/en.md
 
-- **PSO**: continuous parameters, cheap automatic fitness, population 10-30.
-- **ACO**: routing that repeats over time and needs interpretable evidence.
-- **Neither**: fitness needs human review, or latency must be strict.
-- **Genetic algorithm**: discrete combinatorial space that PSO does not cover.
-- **Swarm**: many independent tasks with variable duration.
-- **Supervisor**: the task needs one coherent global plan.
-- **MAPPO**: start here for cooperative MARL.
-- **Self-play**: zero-sum games. League play when strategies cycle.
+- **PSO**: các tham số liên tục, fitness tự động rẻ, quần thể 10-30.
+- **ACO**: định tuyến lặp lại theo thời gian và cần bằng chứng có thể diễn giải.
+- **Không cái nào**: fitness cần con người đánh giá, hoặc độ trễ phải nghiêm ngặt.
+- **Thuật toán di truyền**: không gian tổ hợp rời rạc mà PSO không bao phủ.
+- **Swarm**: nhiều tác vụ độc lập với thời lượng thay đổi.
+- **Supervisor**: tác vụ cần một kế hoạch toàn cục mạch lạc.
+- **MAPPO**: bắt đầu ở đây cho MARL hợp tác.
+- **Self-play**: các trò chơi tổng bằng không. League play khi các chiến lược tuần hoàn.
 
 ## Run the patterns
 type: task-table
 from: phases/16-multi-agent-and-swarms/19-swarm-optimization-pso-aco/code/main.py, phases/16-multi-agent-and-swarms/20-marl-maddpg-qmix-mappo/code/main.py, phases/16-multi-agent-and-swarms/09-parallel-swarm-networks/code/main.py, phases/09-reinforcement-learning/10-multi-agent-rl/code/main.py, phases/16-multi-agent-and-swarms/19-swarm-optimization-pso-aco/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Run any lesson demo | `python3 code/main.py` |
-| PSO over 2 prompt parameters | `history = run_lmpso()` |
-| ACO routing vs random | `run_amro_s(n_tasks=200, seed=0)` |
-| Print the trail | `print_pheromone_table(router)` |
-| Steps-to-goal per MARL style | `bench(label, runner)` over 500 trials |
-| Pull from a shared queue | `run_swarm(tasks, n_workers)` |
-| Independent Q on the grid | `independent_q(episodes=1500)` |
-| Joint Q over 16 actions | `joint_q_learning(episodes=1500)` |
+| Chạy bất kỳ demo bài học nào | `python3 code/main.py` |
+| PSO trên 2 tham số prompt | `history = run_lmpso()` |
+| Định tuyến ACO so với ngẫu nhiên | `run_amro_s(n_tasks=200, seed=0)` |
+| In vệt | `print_pheromone_table(router)` |
+| Số bước đến mục tiêu mỗi kiểu MARL | `bench(label, runner)` trên 500 lần thử |
+| Lấy từ một hàng đợi dùng chung | `run_swarm(tasks, n_workers)` |
+| Q độc lập trên lưới | `independent_q(episodes=1500)` |
+| Q chung trên 16 hành động | `joint_q_learning(episodes=1500)` |
 
 ## PSO update
 type: annotated-code
@@ -141,49 +141,49 @@ edge | critic | a2 | gradient
 type: defaults
 from: phases/16-multi-agent-and-swarms/19-swarm-optimization-pso-aco/code/main.py, phases/09-reinforcement-learning/10-multi-agent-rl/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `n_particles` | 20 | `run_lmpso` population |
-| `iterations` | 30 | PSO iterations |
-| `decay` | 0.05 | Pheromone decay per deposit |
-| `reinforce` | 0.2 | Deposit is reinforce times quality |
-| `quality_threshold` | 0.6 | No deposit below it |
-| `n_tasks` | 200 | Routed tasks in `run_amro_s` |
-| `epsilon` | 0.15 | Exploration in `independent_q` |
-| `gamma` | 0.95 | Discount, with `alpha` 0.1 |
+| `n_particles` | 20 | Quần thể `run_lmpso` |
+| `iterations` | 30 | Các vòng lặp PSO |
+| `decay` | 0.05 | Suy giảm pheromone mỗi lần lắng đọng |
+| `reinforce` | 0.2 | Lắng đọng là reinforce nhân chất lượng |
+| `quality_threshold` | 0.6 | Không lắng đọng dưới nó |
+| `n_tasks` | 200 | Các tác vụ được định tuyến trong `run_amro_s` |
+| `epsilon` | 0.15 | Khám phá trong `independent_q` |
+| `gamma` | 0.95 | Chiết khấu, với `alpha` 0.1 |
 
 ## Failure modes
 type: troubleshooting
 from: phases/16-multi-agent-and-swarms/19-swarm-optimization-pso-aco/docs/en.md, phases/16-multi-agent-and-swarms/09-parallel-swarm-networks/docs/en.md, phases/09-reinforcement-learning/10-multi-agent-rl/docs/en.md, phases/16-multi-agent-and-swarms/20-marl-maddpg-qmix-mappo/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Router locks on a bad agent | Fast-but-wrong agent got pheromone | Quality-gate the deposits |
-| Best fitness diverges | Catastrophic drift after data shift | Reset or double the decay rate |
-| Swarm forgets good solutions | Decay too fast | Slower decay, monitor best fitness |
-| Long tasks never run | Queue starvation | Priority queue with aging |
-| Task output appears twice | Worker crashed mid-run | Idempotent workers, durable queue |
-| Agents chase each other | Policy drift, non-stationarity | Centralized critic, slow learning rates |
-| Old replay hurts learning | Transitions from obsolete opponents | Relabel or weight by recency |
-| Auction agents bid zero | Reward hacking via coordination | Careful reward design, constraints |
+| Router khóa vào một agent tệ | Agent nhanh nhưng sai nhận pheromone | Gate chất lượng các lần lắng đọng |
+| Fitness tốt nhất phân kỳ | Drift thảm họa sau dịch chuyển dữ liệu | Đặt lại hoặc tăng gấp đôi tốc độ suy giảm |
+| Swarm quên các giải pháp tốt | Suy giảm quá nhanh | Suy giảm chậm hơn, giám sát fitness tốt nhất |
+| Các tác vụ dài không bao giờ chạy | Đói hàng đợi | Hàng đợi ưu tiên với aging |
+| Đầu ra tác vụ xuất hiện hai lần | Worker gặp sự cố giữa lần chạy | Các worker idempotent, hàng đợi bền vững |
+| Các agent đuổi theo nhau | Drift chính sách, tính không dừng | Critic tập trung, các learning rate chậm |
+| Replay cũ gây hại học | Các chuyển tiếp từ các đối thủ lỗi thời | Gán nhãn lại hoặc gán trọng số theo độ gần đây |
+| Các agent đấu giá đặt giá bằng không | Reward hacking qua phối hợp | Thiết kế phần thưởng cẩn thận, các ràng buộc |
 
 ## Questions
 type: qa
 from: phases/16-multi-agent-and-swarms/19-swarm-optimization-pso-aco/docs/en.md, phases/16-multi-agent-and-swarms/20-marl-maddpg-qmix-mappo/docs/en.md, phases/09-reinforcement-learning/10-multi-agent-rl/docs/en.md
 
-- **Why gradient-free for prompts?** A prompt is a discrete string. PSO and ACO need only an evaluator.
-- **What does a 20-particle, 50-iteration PSO cost?** About $20 at ~$0.02 per call.
-- **Why does QMIX decentralize?** Monotone mixing lets each agent take its own argmax.
-- **Why not train MARL for LLM agents?** Most systems prompt policies. Train only with data, reward and infrastructure.
-- **Why is the joint-Q demo slow to scale?** Its action space is `|A|² = 16` for two agents.
+- **Tại sao không gradient cho các prompt?** Một prompt là một chuỗi rời rạc. PSO và ACO chỉ cần một bộ đánh giá.
+- **Một PSO 20 hạt, 50 vòng lặp tốn bao nhiêu?** Khoảng $20 tại ~$0.02 mỗi lần gọi.
+- **Tại sao QMIX phi tập trung hóa?** Trộn đơn điệu cho phép mỗi agent lấy argmax riêng.
+- **Tại sao không huấn luyện MARL cho các agent LLM?** Hầu hết hệ thống prompt các chính sách. Chỉ huấn luyện với dữ liệu, phần thưởng và hạ tầng.
+- **Tại sao demo joint-Q mở rộng chậm?** Không gian hành động của nó là `|A|² = 16` cho hai agent.
 
 ## Ship checklist
 type: tips
 from: phases/16-multi-agent-and-swarms/19-swarm-optimization-pso-aco/docs/en.md, phases/16-multi-agent-and-swarms/20-marl-maddpg-qmix-mappo/docs/en.md, phases/16-multi-agent-and-swarms/09-parallel-swarm-networks/docs/en.md
 
-- Start with 10-20 particles and 20-50 iterations.
-- Log pheromones or g_best per iteration.
-- Emit a cost-per-iteration metric.
-- Give every swarm task a trace ID. Apply back-pressure when the queue grows.
-- Let the execution path see only `o_i`.
-- Log every agent's observation and action stream.
+- Bắt đầu với 10-20 hạt và 20-50 vòng lặp.
+- Ghi log các pheromone hoặc g_best mỗi vòng lặp.
+- Xuất một chỉ số chi phí mỗi vòng lặp.
+- Cấp cho mọi tác vụ swarm một trace ID. Áp dụng back-pressure khi hàng đợi tăng.
+- Để đường thực thi chỉ thấy `o_i`.
+- Ghi log luồng quan sát và hành động của mọi agent.
