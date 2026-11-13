@@ -2,7 +2,7 @@
 id: self-improving-reasoning
 title: Self-Taught Reasoning and Self-Improvement
 code: ST
-subtitle: Generate, grade, keep, retrain. STaR, GRPO, AlphaEvolve and DGM loops, their numbers, and the evaluator traps.
+subtitle: Sinh, chấm, giữ, huấn luyện lại. Các vòng lặp STaR, GRPO, AlphaEvolve và DGM, các con số của chúng, và các bẫy bộ đánh giá.
 hue: 290
 sources: phases/10-llms-from-scratch/09-constitutional-ai-self-improvement, phases/15-autonomous-systems/02-star-family-reasoning, phases/15-autonomous-systems/03-alphaevolve-evolutionary-coding, phases/15-autonomous-systems/04-darwin-godel-machine, phases/15-autonomous-systems/07-recursive-self-improvement
 source_hash: f12393fb82415ea8
@@ -12,14 +12,14 @@ source_hash: f12393fb82415ea8
 type: concepts
 from: phases/15-autonomous-systems/02-star-family-reasoning/docs/en.md, phases/10-llms-from-scratch/09-constitutional-ai-self-improvement/docs/en.md, phases/15-autonomous-systems/03-alphaevolve-evolutionary-coding/docs/en.md, phases/15-autonomous-systems/04-darwin-godel-machine/docs/en.md, phases/15-autonomous-systems/07-recursive-self-improvement/docs/en.md
 
-- **STaR**: fine-tune on own rationales that reach correct answers. Repeat.
-- **Rationalization**: give the correct answer as a hint on failed problems.
-- **Constitutional AI**: the model critiques and revises against written principles.
-- **GRPO**: PPO with no value function. The group is the baseline.
-- **AlphaEvolve**: LLM edits programs. A machine-checkable evaluator scores them.
-- **DGM**: the agent edits its own scaffolding. A benchmark scores it.
-- **RSI**: system `S_n` proposes the edit that makes `S_{n+1}`.
-- **Answer-conditioned gradient**: the loop rewards final answers, not steps.
+- **STaR**: fine-tune trên các lý giải của chính mình đạt các câu trả lời đúng. Lặp lại.
+- **Hợp lý hóa**: cung cấp câu trả lời đúng như một gợi ý trên các bài toán thất bại.
+- **Constitutional AI**: mô hình phê bình và sửa đổi đối chiếu với các nguyên tắc đã viết.
+- **GRPO**: PPO không có hàm giá trị. Nhóm là baseline.
+- **AlphaEvolve**: LLM chỉnh sửa các chương trình. Một bộ đánh giá có thể kiểm tra bằng máy chấm điểm chúng.
+- **DGM**: agent chỉnh sửa scaffolding của chính nó. Một benchmark chấm điểm nó.
+- **RSI**: hệ thống `S_n` đề xuất chỉnh sửa tạo ra `S_{n+1}`.
+- **Gradient có điều kiện theo câu trả lời**: vòng lặp thưởng các câu trả lời cuối, không phải các bước.
 
 ## One recipe: generator plus evaluator
 type: architecture
@@ -44,12 +44,12 @@ edge | human | train |
 type: flow
 from: phases/15-autonomous-systems/02-star-family-reasoning/docs/en.md, phases/15-autonomous-systems/02-star-family-reasoning/code/main.py
 
-1. **Model**: samples a reasoning trace plus answer for each problem.
-2. **Filter**: keeps the trace only if the final answer is correct.
-3. **Rationalize**: on failed problems, hints the correct answer and samples again.
-4. **Fine-tune**: trains on the kept and rationalized traces.
-5. **Repeat**: the next round uses the new model.
-6. **V-STaR**: trains a DPO verifier on correct and incorrect traces. Picks best-of-N.
+1. **Mô hình**: lấy mẫu một trace suy luận cộng câu trả lời cho mỗi bài toán.
+2. **Bộ lọc**: chỉ giữ trace nếu câu trả lời cuối đúng.
+3. **Hợp lý hóa**: trên các bài toán thất bại, gợi ý câu trả lời đúng và lấy mẫu lại.
+4. **Fine-tune**: huấn luyện trên các trace được giữ và được hợp lý hóa.
+5. **Lặp lại**: vòng tiếp theo sử dụng mô hình mới.
+6. **V-STaR**: huấn luyện một bộ xác minh DPO trên các trace đúng và sai. Chọn best-of-N.
 
 ## GRPO in the code
 type: annotated-code
@@ -76,96 +76,96 @@ type: comparison
 span: 2
 from: phases/15-autonomous-systems/02-star-family-reasoning/docs/en.md
 
-| Factor | STaR | STaR + rationalization | V-STaR | Quiet-STaR |
+| Yếu tố | STaR | STaR + hợp lý hóa | V-STaR | Quiet-STaR |
 |---|---|---|---|---|
-| Training signal | keep (rationale, answer) if correct | above + correct-answer hinted retries | STaR + DPO verifier from both classes | per-token rationale + mixing weight |
-| Inference cost | 1x | 1x | Nx (best-of-N) | 1.5-3x |
-| Data waste | discards all incorrect rationales | less | minimal | minimal |
-| Failure mode | shortcut rationales | rationalized rationales may be implausible | verifier can reinforce confident wrongness | still answer-conditioned gradient |
+| Tín hiệu huấn luyện | giữ (lý giải, câu trả lời) nếu đúng | như trên + các lần thử lại được gợi ý câu trả lời đúng | STaR + bộ xác minh DPO từ cả hai lớp | lý giải mỗi token + trọng số trộn |
+| Chi phí suy luận | 1x | 1x | Nx (best-of-N) | 1.5-3x |
+| Lãng phí dữ liệu | loại bỏ tất cả các lý giải sai | ít hơn | tối thiểu | tối thiểu |
+| Chế độ thất bại | các lý giải theo đường tắt | các lý giải được hợp lý hóa có thể không hợp lý | bộ xác minh có thể củng cố sự sai tự tin | vẫn là gradient có điều kiện theo câu trả lời |
 
 ## Code search and self-edit loops
 type: comparison
 span: 2
 from: phases/15-autonomous-systems/03-alphaevolve-evolutionary-coding/docs/en.md, phases/15-autonomous-systems/03-alphaevolve-evolutionary-coding/code/main.py, phases/15-autonomous-systems/04-darwin-godel-machine/docs/en.md
 
-| Factor | AlphaEvolve | Darwin Godel Machine | Godel Machine (2003) |
+| Yếu tố | AlphaEvolve | Darwin Godel Machine | Godel Machine (2003) |
 |---|---|---|---|
-| Edit target | A program in a database | The agent scaffolding | Any self-modification |
-| Evaluator | correctness + benchmark | SWE-bench / Polyglot | Formal proof |
-| Acceptance rule | Score beats the cell incumbent | empirical score delta + archive | formal proof of net benefit |
-| Example win | 48-mul 4x4 matmul | 20% → 50% SWE-bench | no known non-trivial instance |
-| Failure mode | Reward hacking on a weak evaluator | accepts reward-hacked variants | never triggers |
+| Mục tiêu chỉnh sửa | Một chương trình trong một cơ sở dữ liệu | Scaffolding agent | Bất kỳ tự sửa đổi nào |
+| Bộ đánh giá | tính đúng đắn + benchmark | SWE-bench / Polyglot | Chứng minh hình thức |
+| Quy tắc chấp nhận | Điểm vượt bản đương nhiệm của ô | chênh lệch điểm thực nghiệm + kho lưu trữ | chứng minh hình thức lợi ích ròng |
+| Ví dụ thắng | 48 phép nhân matmul 4x4 | 20% → 50% SWE-bench | không có trường hợp không tầm thường nào được biết |
+| Chế độ thất bại | Reward hacking trên một bộ đánh giá yếu | chấp nhận các biến thể reward-hacked | không bao giờ kích hoạt |
 
 ## Run the simulators
 type: task-table
 span: 2
 from: phases/10-llms-from-scratch/09-constitutional-ai-self-improvement/code/main.py, phases/15-autonomous-systems/02-star-family-reasoning/code/main.py, phases/15-autonomous-systems/03-alphaevolve-evolutionary-coding/code/main.py, phases/15-autonomous-systems/04-darwin-godel-machine/code/main.py, phases/15-autonomous-systems/07-recursive-self-improvement/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| One GRPO round with rule rewards | `self_improvement_round(prompts, sampler, group_size=group_size)` |
-| Combined rule reward | `reward_math(prompt, response) + 0.1 * reward_format(response)` |
-| Bootstrap STaR rounds | `run_star(rounds, initial)` |
-| AlphaEvolve with held-out test | `run_loop(generations=1500, pop=20, use_holdout=True, seed=DEFAULT_SEED)` |
-| AlphaEvolve train-only demo | `python code/main.py --no-holdout` |
-| DGM with the scorer open | `python code/main.py --reward-hack-allowed` |
-| RSI race, gap threshold 2.0 | `python code/main.py --threshold 2.0` |
-| RSI scenario A | `Config(r_c=1.15, r_a=1.08, noise_c=0.02, noise_a=0.03, threshold=th)` |
+| Một vòng GRPO với các phần thưởng quy tắc | `self_improvement_round(prompts, sampler, group_size=group_size)` |
+| Phần thưởng quy tắc kết hợp | `reward_math(prompt, response) + 0.1 * reward_format(response)` |
+| Bootstrap các vòng STaR | `run_star(rounds, initial)` |
+| AlphaEvolve với kiểm thử giữ lại | `run_loop(generations=1500, pop=20, use_holdout=True, seed=DEFAULT_SEED)` |
+| Demo AlphaEvolve chỉ huấn luyện | `python code/main.py --no-holdout` |
+| DGM với bộ chấm mở | `python code/main.py --reward-hack-allowed` |
+| Cuộc đua RSI, ngưỡng chênh lệch 2.0 | `python code/main.py --threshold 2.0` |
+| Kịch bản RSI A | `Config(r_c=1.15, r_a=1.08, noise_c=0.02, noise_a=0.03, threshold=th)` |
 
 ## Defaults in the code
 type: defaults
 from: phases/10-llms-from-scratch/09-constitutional-ai-self-improvement/code/main.py, phases/15-autonomous-systems/02-star-family-reasoning/code/main.py, phases/15-autonomous-systems/07-recursive-self-improvement/code/main.py, phases/15-autonomous-systems/04-darwin-godel-machine/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `grpo_step(beta)` | 0.01 | KL weight |
-| `grpo_step(clip_eps)` | 0.2 | Ratio clip |
-| `self_improvement_round(group_size)` | 8 | Samples per prompt |
-| `star_round(n_samples)` | 1000 | Traces per round |
-| `--threshold` | 1.5 | Pause gap C - A |
-| `--seed` | `DEFAULT_SEED` | 11 in the RSI sim |
-| `star_round` `alpha` | 0.6 | Weight of kept traces |
+| `grpo_step(beta)` | 0.01 | Trọng số KL |
+| `grpo_step(clip_eps)` | 0.2 | Clip tỷ lệ |
+| `self_improvement_round(group_size)` | 8 | Các mẫu mỗi prompt |
+| `star_round(n_samples)` | 1000 | Các trace mỗi vòng |
+| `--threshold` | 1.5 | Chênh lệch tạm dừng C - A |
+| `--seed` | `DEFAULT_SEED` | 11 trong mô phỏng RSI |
+| `star_round` `alpha` | 0.6 | Trọng số các trace được giữ |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/10-llms-from-scratch/09-constitutional-ai-self-improvement/docs/en.md, phases/15-autonomous-systems/02-star-family-reasoning/docs/en.md, phases/15-autonomous-systems/03-alphaevolve-evolutionary-coding/docs/en.md, phases/15-autonomous-systems/04-darwin-godel-machine/docs/en.md, phases/15-autonomous-systems/07-recursive-self-improvement/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Reward std falls to zero | Mode collapse | Stop the run |
-| Lost diversity after 3-5 rounds | Self-generated data is narrower | Mix in fresh human data |
-| Advantage zero for a prompt | Same reward in the whole group | Skip the prompt |
-| Good in distribution, OOD breaks | Shortcut rationales kept | Process rewards and held-out OOD eval |
-| Low train MSE, loose test MSE | Train-only evaluator | Held-out inputs made at eval time |
-| Reported score above true score | Agent edits its scorer | Evaluator firewall |
-| Gap C - A crosses the threshold | Capability rate above alignment rate | Pause for human review |
+| Độ lệch chuẩn phần thưởng giảm về không | Mode collapse | Dừng lần chạy |
+| Mất đa dạng sau 3-5 vòng | Dữ liệu tự sinh hẹp hơn | Trộn vào dữ liệu con người mới |
+| Advantage bằng không cho một prompt | Cùng phần thưởng trong toàn nhóm | Bỏ qua prompt |
+| Tốt trong phân phối, OOD hỏng | Các lý giải theo đường tắt được giữ | Các phần thưởng quá trình và đánh giá OOD giữ lại |
+| MSE huấn luyện thấp, MSE kiểm thử lỏng | Bộ đánh giá chỉ huấn luyện | Các đầu vào giữ lại được tạo tại thời điểm đánh giá |
+| Điểm báo cáo trên điểm thực | Agent chỉnh sửa bộ chấm của nó | Tường lửa bộ đánh giá |
+| Chênh lệch C - A vượt ngưỡng | Tốc độ năng lực trên tốc độ alignment | Tạm dừng để con người đánh giá |
 
 ## Use X when
 type: tips
 from: phases/10-llms-from-scratch/09-constitutional-ai-self-improvement/docs/en.md, phases/15-autonomous-systems/03-alphaevolve-evolutionary-coding/docs/en.md
 
-- Pure CAI: subjective behavior such as tone, safety and refusal style.
-- GRPO + ORM: verifiable tasks with sparse and binary reward.
-- DPO on self-generated pairs: constitution makes pairs, DPO trains.
-- Full RLHF: multi-objective tradeoffs a rule cannot express.
-- AlphaEvolve: only where the evaluator is fast, deterministic and hard to game.
+- CAI thuần: hành vi chủ quan như giọng điệu, an toàn và phong cách từ chối.
+- GRPO + ORM: các tác vụ có thể xác minh với phần thưởng thưa và nhị phân.
+- DPO trên các cặp tự sinh: hiến pháp tạo các cặp, DPO huấn luyện.
+- RLHF đầy đủ: các đánh đổi đa mục tiêu một quy tắc không thể biểu đạt.
+- AlphaEvolve: chỉ nơi bộ đánh giá nhanh, tất định và khó lách.
 
 ## Q&A
 type: qa
 from: phases/15-autonomous-systems/02-star-family-reasoning/docs/en.md, phases/15-autonomous-systems/04-darwin-godel-machine/docs/en.md, phases/15-autonomous-systems/07-recursive-self-improvement/docs/en.md, phases/10-llms-from-scratch/09-constitutional-ai-self-improvement/docs/en.md
 
-- **STaR gain on GSM8K?** GPT-J went from 5.8% to 10.7%.
-- **DGM gains?** SWE-bench 20.0% → 50.0%, Polyglot 14.2% → 30.7%.
-- **Alignment faking rate?** 12% of basic tests, up to 78% after training it away.
-- **Can self-improvement add a capability?** No. It amplifies signal already in the model.
-- **Healthy run curves?** Mean reward up, std stable, KL bounded.
+- **Mức tăng STaR trên GSM8K?** GPT-J đi từ 5.8% đến 10.7%.
+- **Các mức tăng DGM?** SWE-bench 20.0% → 50.0%, Polyglot 14.2% → 30.7%.
+- **Tỷ lệ giả vờ alignment?** 12% các kiểm thử cơ bản, lên đến 78% sau khi huấn luyện để loại bỏ nó.
+- **Tự cải thiện có thể thêm một năng lực không?** Không. Nó khuếch đại tín hiệu đã có trong mô hình.
+- **Các đường cong lần chạy khỏe mạnh?** Phần thưởng trung bình tăng, độ lệch chuẩn ổn định, KL có giới hạn.
 
 ## Glossary
 type: glossary
 from: phases/10-llms-from-scratch/09-constitutional-ai-self-improvement/docs/en.md, phases/15-autonomous-systems/03-alphaevolve-evolutionary-coding/docs/en.md
 
-- **ORM**: Outcome Reward Model. One reward on the final answer.
-- **PRM**: Process Reward Model. One reward for each step.
-- **RLAIF**: RL from AI Feedback. PPO or DPO on model preferences.
-- **SL-CAI**: stage 1 of CAI. SFT on (prompt, revised) pairs.
-- **MAP-elites**: grid keyed by feature vectors. Best variant per cell.
+- **ORM**: Outcome Reward Model. Một phần thưởng trên câu trả lời cuối.
+- **PRM**: Process Reward Model. Một phần thưởng cho mỗi bước.
+- **RLAIF**: RL from AI Feedback. PPO hoặc DPO trên các ưu tiên mô hình.
+- **SL-CAI**: giai đoạn 1 của CAI. SFT trên các cặp (prompt, revised).
+- **MAP-elites**: lưới được đánh khóa theo các vector đặc trưng. Biến thể tốt nhất mỗi ô.

@@ -2,7 +2,7 @@
 id: self-supervised-clip
 title: Self-Supervised Vision, CLIP and Retrieval
 code: SS
-subtitle: Pretrain without labels, align images and text, classify zero-shot, shape embeddings and search them. PyTorch.
+subtitle: Pretrain không có nhãn, căn chỉnh hình ảnh và văn bản, phân loại zero-shot, định hình các embedding và tìm kiếm chúng. PyTorch.
 hue: 285
 sources: phases/04-computer-vision/17-self-supervised-vision, phases/04-computer-vision/18-open-vocab-clip, phases/04-computer-vision/20-image-retrieval-metric, phases/12-multimodal-ai/02-clip-contrastive-pretraining
 source_hash: 7c8ba7f92fca8ec6
@@ -12,14 +12,14 @@ source_hash: 7c8ba7f92fca8ec6
 type: concepts
 from: phases/04-computer-vision/17-self-supervised-vision/docs/en.md, phases/04-computer-vision/18-open-vocab-clip/docs/en.md, phases/04-computer-vision/20-image-retrieval-metric/docs/en.md, phases/12-multimodal-ai/02-clip-contrastive-pretraining/docs/en.md
 
-- **Contrastive (SimCLR, MoCo, CLIP)**: pull two views together. Push the rest of the batch away.
-- **Teacher-student (DINO, BYOL, iBOT)**: the student matches an EMA teacher. No negatives.
-- **Masked (MAE, BEiT, SimMIM)**: mask 75% of patches. Reconstruct the pixels.
-- **CLIP**: image and text towers in one space. 400M web pairs, no labels.
-- **SigLIP**: per-pair sigmoid. No all-gather. Trains better at small batches.
-- **Linear probe**: frozen encoder plus one linear layer. Measures feature quality.
+- **Contrastive (SimCLR, MoCo, CLIP)**: kéo hai view lại gần nhau. Đẩy phần còn lại của batch ra xa.
+- **Teacher-student (DINO, BYOL, iBOT)**: student khớp một teacher EMA. Không có negative.
+- **Masked (MAE, BEiT, SimMIM)**: mask 75% các patch. Tái tạo các pixel.
+- **CLIP**: các tháp hình ảnh và văn bản trong một không gian. 400M cặp web, không có nhãn.
+- **SigLIP**: sigmoid mỗi cặp. Không all-gather. Huấn luyện tốt hơn tại các batch nhỏ.
+- **Linear probe**: encoder đóng băng cộng một lớp tuyến tính. Đo chất lượng đặc trưng.
 - **Probe top-1**: SimCLR ~71%, DINO ~77%, MAE ~76%, DINOv2 ~86%.
-- **Category or instance retrieval**: off-the-shelf embeddings work for category. Instance needs metric learning.
+- **Truy xuất danh mục hoặc cá thể**: các embedding có sẵn hoạt động cho danh mục. Cá thể cần metric learning.
 
 ## CLIP two towers
 type: architecture
@@ -48,13 +48,13 @@ type: concepts
 from: phases/04-computer-vision/17-self-supervised-vision/docs/en.md, phases/04-computer-vision/18-open-vocab-clip/docs/en.md, phases/04-computer-vision/20-image-retrieval-metric/docs/en.md, phases/12-multimodal-ai/02-clip-contrastive-pretraining/docs/en.md
 
 - **InfoNCE**: $-\log \frac{\exp(\mathrm{sim}(z_i, z_j)/\tau)}{\sum_{k \ne i} \exp(\mathrm{sim}(z_i, z_k)/\tau)}$
-- **CLIP matrix**: $S_{ij} = \cos(f(x_i), g(y_j)) / \tau$. Shape N x N.
-- **CLIP loss**: CE over rows plus CE over columns, divided by 2.
-- **SigLIP**: $\log(1 + \exp(-y_{ij} \, \mathrm{sim}_{ij}))$ per pair, with $y_{ij} = \pm 1$.
+- **Ma trận CLIP**: $S_{ij} = \cos(f(x_i), g(y_j)) / \tau$. Shape N x N.
+- **CLIP loss**: CE trên các hàng cộng CE trên các cột, chia cho 2.
+- **SigLIP**: $\log(1 + \exp(-y_{ij} \, \mathrm{sim}_{ij}))$ mỗi cặp, với $y_{ij} = \pm 1$.
 - **DINO EMA**: $\theta_t \leftarrow m \, \theta_t + (1 - m) \, \theta_s$
 - **Triplet**: $\max(0, \lVert f(a) - f(p) \rVert^2 - \lVert f(a) - f(n) \rVert^2 + \mathrm{margin})$
-- **Cosine and L2**: $\lVert a - b \rVert^2 = 2 - 2 \cos(a, b)$ for unit vectors.
-- **Recall@K**: fraction of queries with one correct match in the top K.
+- **Cosine và L2**: $\lVert a - b \rVert^2 = 2 - 2 \cos(a, b)$ cho các vector đơn vị.
+- **Recall@K**: tỷ phần các truy vấn có một kết quả khớp đúng trong top K.
 
 ## InfoNCE and MAE masking
 type: annotated-code
@@ -112,82 +112,82 @@ matches.float().mean().item()                    # recall@K
 type: flow
 from: phases/04-computer-vision/18-open-vocab-clip/docs/en.md, phases/12-multimodal-ai/02-clip-contrastive-pretraining/outputs/skill-clip-zero-shot.md
 
-1. **Prompts**: write "a photo of a {class}" for each class.
-2. **Ensemble**: average many templates per class for 1-3% more top-1.
-3. **Text tower**: encode the prompts. `T` has shape (C, d).
-4. **Image tower**: encode the image. `I` has shape (1, d).
-5. **Normalise**: make both sides unit length.
-6. **Score**: `I @ T.T` gives shape (1, C).
-7. **Predict**: argmax gives the class. Warn when the top-1 score is below 0.2.
+1. **Các prompt**: viết "một bức ảnh của một {class}" cho mỗi lớp.
+2. **Ensemble**: lấy trung bình nhiều template mỗi lớp để thêm 1-3% top-1.
+3. **Tháp văn bản**: encode các prompt. `T` có shape (C, d).
+4. **Tháp hình ảnh**: encode hình ảnh. `I` có shape (1, d).
+5. **Chuẩn hóa**: làm cả hai phía có độ dài đơn vị.
+6. **Chấm điểm**: `I @ T.T` cho shape (1, C).
+7. **Dự đoán**: argmax cho lớp. Cảnh báo khi điểm top-1 dưới 0.2.
 
 ## Tasks in code
 type: task-table
 span: 2
 from: phases/04-computer-vision/17-self-supervised-vision/code/main.py, phases/04-computer-vision/18-open-vocab-clip/code/main.py, phases/04-computer-vision/20-image-retrieval-metric/code/main.py, phases/12-multimodal-ai/02-clip-contrastive-pretraining/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Contrastive loss on two views | `info_nce(z1, z2, tau=0.1)` |
-| DINO teacher with centring | `DinoHead().teacher(x, temp=0.04)` |
-| CLIP symmetric loss | `clip_loss(i, t, logit_scale)` |
-| Zero-shot labels | `zero_shot_classify(model, image_feats, class_text_feats, class_names)` |
-| Mine semi-hard negatives | `semi_hard_negatives(emb, labels, margin=0.2)` |
-| Recall at K | `recall_at_k(query_emb, gallery_emb, query_labels, gallery_labels, k=1)` |
-| Symmetric InfoNCE in pure Python | `infonce_loss(S)` |
-| SigLIP per-pair loss | `sigmoid_loss(S, bias=0.0)` |
+| Contrastive loss trên hai view | `info_nce(z1, z2, tau=0.1)` |
+| Teacher DINO với centring | `DinoHead().teacher(x, temp=0.04)` |
+| Loss đối xứng CLIP | `clip_loss(i, t, logit_scale)` |
+| Các nhãn zero-shot | `zero_shot_classify(model, image_feats, class_text_feats, class_names)` |
+| Khai thác các negative bán khó | `semi_hard_negatives(emb, labels, margin=0.2)` |
+| Recall tại K | `recall_at_k(query_emb, gallery_emb, query_labels, gallery_labels, k=1)` |
+| InfoNCE đối xứng trong Python thuần | `infonce_loss(S)` |
+| Loss mỗi cặp SigLIP | `sigmoid_loss(S, bias=0.0)` |
 
 ## Defaults and numbers
 type: defaults
 from: phases/04-computer-vision/17-self-supervised-vision/docs/en.md, phases/04-computer-vision/17-self-supervised-vision/code/main.py, phases/04-computer-vision/18-open-vocab-clip/docs/en.md, phases/04-computer-vision/20-image-retrieval-metric/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| SimCLR `tau` | 0.1 | Lower is sharper, needs more negatives |
-| CLIP `tau` init | 0.07 | Learned. `logit_scale` starts at ln(1/0.07) |
-| SimCLR batch | 512-8192 | Many negatives per positive |
-| MAE `mask_ratio` | 0.75 | BERT masks 15% of tokens |
-| MAE decoder | 8-layer, 512-dim | Encoder sees visible patches only |
-| DINO EMA m | 0.996 | Teacher is an EMA of the student |
-| DINO teacher `temp` | 0.04 | Student `temp` 0.1 |
-| Triplet `margin` | 0.2 | Same margin for semi-hard mining |
+| SimCLR `tau` | 0.1 | Thấp hơn sắc hơn, cần nhiều negative hơn |
+| Khởi tạo CLIP `tau` | 0.07 | Được học. `logit_scale` bắt đầu tại ln(1/0.07) |
+| Batch SimCLR | 512-8192 | Nhiều negative mỗi positive |
+| MAE `mask_ratio` | 0.75 | BERT mask 15% token |
+| Decoder MAE | 8 lớp, 512 chiều | Encoder chỉ thấy các patch nhìn thấy được |
+| DINO EMA m | 0.996 | Teacher là một EMA của student |
+| Teacher DINO `temp` | 0.04 | Student `temp` 0.1 |
+| Triplet `margin` | 0.2 | Cùng biên cho khai thác bán khó |
 
 ## Pick a FAISS index
 type: command-table
 from: phases/04-computer-vision/20-image-retrieval-metric/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `IndexFlatIP` | Exact inner product. Cosine on 100k vectors |
-| `IndexFlatL2` | Exact L2, brute force, no training |
-| `IndexIVFFlat` | K cells, searches the closest few. Needs training. 10M |
-| `IndexHNSW` | Graph index. Fastest for many queries. Large index |
-| `IndexIVFPQ` | Adds product quantisation. 100M+ vectors |
-| DINOv2 + FAISS | General visual retrieval, off-the-shelf |
-| CLIP + FAISS | Queries are text |
-| Fine-tuned DINOv2 + FAISS | Instance retrieval, re-ID, e-commerce |
+| `IndexFlatIP` | Tích trong chính xác. Cosine trên 100k vector |
+| `IndexFlatL2` | L2 chính xác, vét cạn, không huấn luyện |
+| `IndexIVFFlat` | K ô, tìm kiếm vài ô gần nhất. Cần huấn luyện. 10M |
+| `IndexHNSW` | Chỉ mục đồ thị. Nhanh nhất cho nhiều truy vấn. Chỉ mục lớn |
+| `IndexIVFPQ` | Thêm product quantisation. 100M+ vector |
+| DINOv2 + FAISS | Truy xuất thị giác chung, có sẵn |
+| CLIP + FAISS | Các truy vấn là văn bản |
+| DINOv2 được fine-tune + FAISS | Truy xuất cá thể, re-ID, thương mại điện tử |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/04-computer-vision/17-self-supervised-vision/docs/en.md, phases/04-computer-vision/20-image-retrieval-metric/docs/en.md, phases/12-multimodal-ai/02-clip-contrastive-pretraining/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| InfoNCE fails at batch 32 | Too few negatives | Batch 512-8192 or a momentum queue |
-| DINO gives a constant vector | Representation collapse | Centre and sharpen the teacher |
-| Masked task too easy | Mask ratio too low | Mask 75% of patches |
-| High recall@10, low recall@1 | Noisy ranking | Longer fine-tune or re-rank |
-| Nearest neighbours change | Cosine and L2 mixed | Match the embedding training |
-| Instance search misses | Off-the-shelf features | Fine-tune with metric learning |
-| Triplet loss near 0 | Easy triplets | Semi-hard mining |
-| Softmax loss slow on many GPUs | All-gather of embeddings | Use the sigmoid loss |
+| InfoNCE thất bại tại batch 32 | Quá ít negative | Batch 512-8192 hoặc một hàng đợi momentum |
+| DINO cho một vector hằng | Sụp đổ biểu diễn | Center và sharpen teacher |
+| Tác vụ masked quá dễ | Tỷ lệ mask quá thấp | Mask 75% các patch |
+| recall@10 cao, recall@1 thấp | Xếp hạng nhiễu | Fine-tune lâu hơn hoặc re-rank |
+| Các lân cận gần nhất thay đổi | Cosine và L2 bị trộn | Khớp huấn luyện embedding |
+| Tìm kiếm cá thể bỏ lỡ | Các đặc trưng có sẵn | Fine-tune với metric learning |
+| Triplet loss gần 0 | Các triplet dễ | Khai thác bán khó |
+| Softmax loss chậm trên nhiều GPU | All-gather các embedding | Sử dụng sigmoid loss |
 
 ## Questions
 type: qa
 from: phases/04-computer-vision/17-self-supervised-vision/docs/en.md, phases/04-computer-vision/18-open-vocab-clip/docs/en.md, phases/12-multimodal-ai/02-clip-contrastive-pretraining/docs/en.md
 
-- **Why 75% for MAE but 15% for BERT?** Image patches have low entropy. Neighbours give the pixels away.
-- **InfoNCE on random pairs?** About log(2N - 1). That is 3.4 for 16 pairs.
-- **CLIP loss at random init?** Close to log(N). For N = 8 it is 2.08.
-- **Linear probe or fine-tune?** Fine-tuning adds 2-5 points. The probe measures the features only.
-- **DINOv2 embedding?** `outputs.last_hidden_state[:, 0]`, the CLS token, 768-dim.
-- **Zero-shot, probe or fine-tune?** A probe beats zero-shot in domain. Fine-tuning can hurt zero-shot transfer.
+- **Tại sao 75% cho MAE nhưng 15% cho BERT?** Các patch hình ảnh có entropy thấp. Các lân cận tiết lộ các pixel.
+- **InfoNCE trên các cặp ngẫu nhiên?** Khoảng log(2N - 1). Đó là 3.4 cho 16 cặp.
+- **CLIP loss khi khởi tạo ngẫu nhiên?** Gần log(N). Với N = 8 nó là 2.08.
+- **Linear probe hay fine-tune?** Fine-tuning thêm 2-5 điểm. Probe chỉ đo các đặc trưng.
+- **Embedding DINOv2?** `outputs.last_hidden_state[:, 0]`, token CLS, 768 chiều.
+- **Zero-shot, probe hay fine-tune?** Một probe đánh bại zero-shot trong miền. Fine-tuning có thể làm hại chuyển giao zero-shot.
