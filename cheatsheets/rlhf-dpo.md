@@ -2,7 +2,7 @@
 id: rlhf-dpo
 title: RLHF, DPO and Preference Tuning
 code: RD
-subtitle: Reward model plus PPO against DPO and its family. Losses, beta and KL settings, failure modes and fixes.
+subtitle: Mô hình phần thưởng cộng PPO đối chiếu với DPO và họ của nó. Các loss, thiết lập beta và KL, các chế độ thất bại và cách khắc phục.
 hue: 20
 sources: phases/09-reinforcement-learning/09-reward-modeling-rlhf, phases/10-llms-from-scratch/07-rlhf, phases/10-llms-from-scratch/08-dpo, phases/18-ethics-safety-alignment/03-direct-preference-optimization-family, phases/19-capstone-projects/40-dpo-from-scratch
 source_hash: 72f1a1b5224c3ea9
@@ -12,28 +12,28 @@ source_hash: 72f1a1b5224c3ea9
 type: comparison
 from: phases/10-llms-from-scratch/08-dpo/docs/en.md
 
-| Factor | RLHF (PPO) | DPO |
+| Yếu tố | RLHF (PPO) | DPO |
 |---|---|---|
-| Models to train | 3: SFT, reward, policy | 1: policy only |
-| Training loops | 3: SFT, RM, PPO | 2: SFT, DPO |
-| Hyperparameters | lr, KL coeff, clip ratio, RM lr, epochs | lr, beta, epochs |
-| Reward model | Separate training | Implicit in model probabilities |
-| Algorithm | PPO, complex and unstable | Supervised learning, stable |
-| Models in memory | 3-4 during PPO | 2: current and reference |
-| Compute | Three loops | About one-third of RLHF |
-| Data | Online loop with new ratings | Fixed preference dataset |
+| Các mô hình cần huấn luyện | 3: SFT, phần thưởng, chính sách | 1: chỉ chính sách |
+| Các vòng lặp huấn luyện | 3: SFT, RM, PPO | 2: SFT, DPO |
+| Các siêu tham số | lr, hệ số KL, tỷ lệ clip, RM lr, epoch | lr, beta, epoch |
+| Mô hình phần thưởng | Huấn luyện riêng | Ngầm định trong các xác suất mô hình |
+| Thuật toán | PPO, phức tạp và không ổn định | Học có giám sát, ổn định |
+| Các mô hình trong bộ nhớ | 3-4 trong PPO | 2: hiện tại và tham chiếu |
+| Tính toán | Ba vòng lặp | Khoảng một phần ba RLHF |
+| Dữ liệu | Vòng lặp online với các đánh giá mới | Tập dữ liệu ưu tiên cố định |
 
 ## Use X when
 type: tips
 from: phases/10-llms-from-scratch/08-dpo/docs/en.md, phases/18-ethics-safety-alignment/03-direct-preference-optimization-family/docs/en.md, phases/09-reinforcement-learning/09-reward-modeling-rlhf/docs/en.md
 
-- DPO: 5,000-20,000 pairs, limited compute, or many dataset experiments.
-- RLHF: large scale, multi-objective rewards, or an iterative online rating loop.
-- SimPO: length bias is evident. It also drops the reference model.
-- KTO: you only have unpaired good or bad labels.
-- ORPO: you want one stage from the base model, with no SFT checkpoint.
-- BPO: DPO logs show degraded chosen log-probs.
-- IPO: preference strengths vary widely and DPO saturates.
+- DPO: 5,000-20,000 cặp, tính toán giới hạn, hoặc nhiều thí nghiệm tập dữ liệu.
+- RLHF: quy mô lớn, các phần thưởng đa mục tiêu, hoặc một vòng lặp đánh giá online lặp đi lặp lại.
+- SimPO: độ chệch độ dài rõ ràng. Nó cũng loại bỏ mô hình tham chiếu.
+- KTO: bạn chỉ có các nhãn tốt hoặc xấu không ghép cặp.
+- ORPO: bạn muốn một giai đoạn từ mô hình nền, không có checkpoint SFT.
+- BPO: các log DPO cho thấy các log-prob chosen suy giảm.
+- IPO: các mức độ ưu tiên thay đổi rộng và DPO bão hòa.
 
 ## RLHF pipeline
 type: architecture
@@ -59,12 +59,12 @@ edge | ppo | policy | update
 type: flow
 from: phases/19-capstone-projects/40-dpo-from-scratch/code/main.py, phases/19-capstone-projects/40-dpo-from-scratch/docs/en.md
 
-1. **Reference**: under `torch.no_grad()`, store chosen and rejected log-probs once.
-2. **Policy**: `sequence_log_prob` sums completion log-probs. Prompt tokens add nothing.
-3. **Margin**: `diff_w - diff_l`, the chosen log-ratio minus the rejected log-ratio.
-4. **Loss**: `-F.logsigmoid(beta * margin)` for each triple.
-5. **Step**: `opt.zero_grad()`, `loss.backward()`, `opt.step()` on Adam.
-6. **Check**: `run_demo` returns 1 when the margin does not rise or the loss does not drop.
+1. **Tham chiếu**: dưới `torch.no_grad()`, lưu các log-prob chosen và rejected một lần.
+2. **Chính sách**: `sequence_log_prob` cộng các log-prob completion. Các token prompt không thêm gì.
+3. **Biên**: `diff_w - diff_l`, log-ratio chosen trừ log-ratio rejected.
+4. **Loss**: `-F.logsigmoid(beta * margin)` cho mỗi bộ ba.
+5. **Bước**: `opt.zero_grad()`, `loss.backward()`, `opt.step()` trên Adam.
+6. **Kiểm tra**: `run_demo` trả về 1 khi biên không tăng hoặc loss không giảm.
 
 ## DPO loss and reference freeze
 type: annotated-code
@@ -104,64 +104,64 @@ clipped = (adv > 0 and ratio > 1 + eps) or (adv < 0 and ratio < 1 - eps)
 type: task-table
 from: phases/09-reinforcement-learning/09-reward-modeling-rlhf/code/main.py, phases/09-reinforcement-learning/09-reward-modeling-rlhf/docs/en.md, phases/10-llms-from-scratch/08-dpo/code/main.py, phases/18-ethics-safety-alignment/03-direct-preference-optimization-family/code/main.py, phases/19-capstone-projects/40-dpo-from-scratch/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Train a Bradley-Terry RM | `train_rm(n_pairs=500, lr=0.1)` |
-| Toy PPO-RLHF loop | `rlhf_loop(w, updates=300, beta=0.1)` |
-| TRL PPO with adaptive KL | `PPOConfig(init_kl_coef=0.05, target_kl=6.0)` |
-| Train DPO, lesson 10.08 | `dpo_train(..., lr=5e-6, beta=0.1)` |
-| Sweep beta | `betas=[0.01, 0.1, 0.3, 1.0]` |
-| Response log-prob | `sequence_log_prob(policy, prompt, chosen)` |
-| Compare six losses | `python3 code/main.py` |
-| Capstone end to end | `sys.exit(run_demo())` |
+| Huấn luyện một RM Bradley-Terry | `train_rm(n_pairs=500, lr=0.1)` |
+| Vòng lặp PPO-RLHF đồ chơi | `rlhf_loop(w, updates=300, beta=0.1)` |
+| TRL PPO với KL thích nghi | `PPOConfig(init_kl_coef=0.05, target_kl=6.0)` |
+| Huấn luyện DPO, bài học 10.08 | `dpo_train(..., lr=5e-6, beta=0.1)` |
+| Quét beta | `betas=[0.01, 0.1, 0.3, 1.0]` |
+| Log-prob phản hồi | `sequence_log_prob(policy, prompt, chosen)` |
+| So sánh sáu loss | `python3 code/main.py` |
+| Capstone từ đầu đến cuối | `sys.exit(run_demo())` |
 
 ## Losses
 type: concepts
 from: phases/09-reinforcement-learning/09-reward-modeling-rlhf/docs/en.md, phases/10-llms-from-scratch/08-dpo/docs/en.md, phases/18-ethics-safety-alignment/03-direct-preference-optimization-family/docs/en.md, phases/19-capstone-projects/40-dpo-from-scratch/docs/en.md
 
-- **RM loss**: $-\log \sigma(R_\phi(x, y_+) - R_\phi(x, y_-))$, the Bradley-Terry pairwise logistic.
-- **Implicit reward**: $r = \beta \log \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x)$. $Z(x)$ cancels.
+- **RM loss**: $-\log \sigma(R_\phi(x, y_+) - R_\phi(x, y_-))$, logistic theo cặp Bradley-Terry.
+- **Phần thưởng ngầm định**: $r = \beta \log \frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x)$. $Z(x)$ triệt tiêu.
 - **DPO**: $-\log \sigma(\beta (\log \frac{\pi(y_w)}{\pi_{\text{ref}}(y_w)} - \log \frac{\pi(y_l)}{\pi_{\text{ref}}(y_l)}))$
-- **IPO**: squared error of the log-ratio gap against $\frac{1}{2\beta}$. The gap stays bounded.
-- **SimPO**: length-normalized $\frac{\beta}{|y|} \log \pi(y \mid x)$ with a margin $\gamma$. No reference.
-- **Gradient sign**: $\partial L / \partial \log \pi_\theta(y_w) = -\beta (1 - \sigma(z))$. Chosen goes up.
+- **IPO**: sai số bình phương của chênh lệch log-ratio đối chiếu với $\frac{1}{2\beta}$. Chênh lệch giữ có giới hạn.
+- **SimPO**: $\frac{\beta}{|y|} \log \pi(y \mid x)$ được chuẩn hóa độ dài với một biên $\gamma$. Không tham chiếu.
+- **Dấu gradient**: $\partial L / \partial \log \pi_\theta(y_w) = -\beta (1 - \sigma(z))$. Chosen tăng.
 
 ## Defaults
 type: defaults
 from: phases/09-reinforcement-learning/09-reward-modeling-rlhf/docs/en.md, phases/10-llms-from-scratch/07-rlhf/docs/en.md, phases/10-llms-from-scratch/08-dpo/docs/en.md, phases/19-capstone-projects/40-dpo-from-scratch/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| RLHF KL β | 0.01-0.05 | Typical range |
-| InstructGPT KL β | 0.02 | lr=1.5e-5, 4 PPO epochs |
-| PPO clip ε | 0.2 | Ratio clipped to 1 ± ε |
-| TRL `init_kl_coef` | 0.05 | With `target_kl=6.0` |
-| DPO β, lesson 10.08 | 0.1 | Sweet spot 0.1 to 0.3 |
-| DPO lr, lesson 10.08 | 5e-6 | 5 epochs |
-| Capstone `DPOConfig` beta | 0.2 | lr 1e-3, 30 epochs |
-| Capstone `warmup_epochs` | 8 | Reference pretrain first |
+| RLHF KL β | 0.01-0.05 | Phạm vi điển hình |
+| InstructGPT KL β | 0.02 | lr=1.5e-5, 4 epoch PPO |
+| PPO clip ε | 0.2 | Tỷ lệ được clip về 1 ± ε |
+| TRL `init_kl_coef` | 0.05 | Với `target_kl=6.0` |
+| DPO β, bài học 10.08 | 0.1 | Điểm phù hợp nhất 0.1 đến 0.3 |
+| DPO lr, bài học 10.08 | 5e-6 | 5 epoch |
+| Capstone `DPOConfig` beta | 0.2 | lr 1e-3, 30 epoch |
+| Capstone `warmup_epochs` | 8 | Pretrain tham chiếu trước |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/09-reinforcement-learning/09-reward-modeling-rlhf/docs/en.md, phases/10-llms-from-scratch/07-rlhf/docs/en.md, phases/10-llms-from-scratch/08-dpo/docs/en.md, phases/18-ethics-safety-alignment/03-direct-preference-optimization-family/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Reward climbs, human eval flat | Reward hacking | Stop early, raise β, broaden RM data |
-| Responses get longer | Length hacking | Length-normalized reward, or SimPO |
-| Mean KL past ~5-10 | Policy drifted from SFT | Adaptive β that targets a fixed KL |
-| Policy barely changes | β too high | Lower β |
-| Chosen log-prob falls in DPO | Degraded Chosen Response | BPO penalty on the chosen response |
-| DPO gap blows up | Implicit reward gap is unbounded | IPO, gap capped at 1/(2 beta) |
-| RM scores unreliable | RM smaller than the policy | RM at least as large as the policy |
-| ~30% noisy labels | Ambiguous preferences | Agreement-filtered data, BT temperature |
+| Phần thưởng tăng, đánh giá con người phẳng | Reward hacking | Dừng sớm, tăng β, mở rộng dữ liệu RM |
+| Các phản hồi dài hơn | Hacking độ dài | Phần thưởng chuẩn hóa độ dài, hoặc SimPO |
+| KL trung bình qua ~5-10 | Chính sách trôi khỏi SFT | β thích nghi nhắm đến một KL cố định |
+| Chính sách hầu như không thay đổi | β quá cao | Giảm β |
+| Log-prob chosen giảm trong DPO | Degraded Chosen Response | Mức phạt BPO trên phản hồi chosen |
+| Chênh lệch DPO bùng nổ | Chênh lệch phần thưởng ngầm định không bị chặn | IPO, chênh lệch giới hạn tại 1/(2 beta) |
+| Các điểm RM không đáng tin cậy | RM nhỏ hơn chính sách | RM ít nhất lớn bằng chính sách |
+| ~30% nhãn nhiễu | Các ưu tiên mơ hồ | Dữ liệu được lọc theo đồng thuận, temperature BT |
 
 ## Questions
 type: qa
 from: phases/10-llms-from-scratch/07-rlhf/docs/en.md, phases/09-reinforcement-learning/09-reward-modeling-rlhf/docs/en.md, phases/10-llms-from-scratch/08-dpo/docs/en.md, phases/18-ethics-safety-alignment/03-direct-preference-optimization-family/docs/en.md
 
-- **Why pairs, not absolute scores?** People rank two answers well. They score one answer badly.
-- **Why the KL term?** It keeps the policy near the data where the RM was trained.
-- **Why does the RM read the last token?** The causal mask lets it see the whole sequence.
-- **How many forward passes per DPO pair?** Four: two models times two responses.
-- **Do DAAs escape over-optimization?** No. They over-optimize the reference ratio instead.
+- **Tại sao các cặp, không phải điểm tuyệt đối?** Mọi người xếp hạng hai câu trả lời tốt. Họ chấm một câu trả lời kém.
+- **Tại sao số hạng KL?** Nó giữ chính sách gần dữ liệu nơi RM được huấn luyện.
+- **Tại sao RM đọc token cuối?** Causal mask cho phép nó thấy toàn bộ chuỗi.
+- **Bao nhiêu lượt truyền xuôi mỗi cặp DPO?** Bốn: hai mô hình nhân hai phản hồi.
+- **Các DAA có thoát tối ưu quá mức không?** Không. Thay vào đó chúng tối ưu quá mức tỷ lệ tham chiếu.
