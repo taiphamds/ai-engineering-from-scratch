@@ -2,7 +2,7 @@
 id: managed-llm-platforms
 title: Managed Platforms and Self-Hosting Compared
 code: MN
-subtitle: Pick a hyperscaler, an inference platform or a self-hosted engine. Price it, size it, cut cold starts.
+subtitle: Chọn một hyperscaler, một nền tảng suy luận hoặc một engine tự host. Tính giá, tính quy mô, giảm các lần khởi động lạnh.
 hue: 28
 sources: phases/17-infrastructure-and-production/01-managed-llm-platforms, phases/17-infrastructure-and-production/02-inference-platform-economics, phases/17-infrastructure-and-production/10-cold-start-mitigation, phases/17-infrastructure-and-production/28-self-hosted-serving-selection
 source_hash: 989d353d0e149310
@@ -13,133 +13,133 @@ type: comparison
 span: 2
 from: phases/17-infrastructure-and-production/01-managed-llm-platforms
 
-| Factor | Bedrock | Azure OpenAI | Vertex AI |
+| Yếu tố | Bedrock | Azure OpenAI | Vertex AI |
 |---|---|---|---|
-| Strategy | Model marketplace | Exclusive OpenAI models | Gemini first |
-| Catalog | Claude, Llama, Titan, Mistral, Cohere | GPT, o-series, DALL·E, Whisper | Gemini plus Model Garden |
-| Median TTFT | ~75 ms on-demand | ~50 ms with PTUs | 60 ms in `main.py` |
-| Dedicated capacity | Provisioned Throughput, $21-$50/hr | PTU, up to 70% savings | Per Gemini SKU |
-| Break-even | About half peak utilization | ~40-60% sustained utilization | Less publicly advertised |
-| Cost attribution | Application Inference Profiles | Scopes, tags, PTU reservations | Project per team, BigQuery export |
-| Compliance | BAAs, VPC endpoints, guardrails | HIPAA, SOC 2, ISO 27001 | HIPAA, GDPR, residency per region |
+| Chiến lược | Chợ mô hình | Các mô hình OpenAI độc quyền | Gemini trước |
+| Danh mục | Claude, Llama, Titan, Mistral, Cohere | GPT, o-series, DALL·E, Whisper | Gemini cộng Model Garden |
+| TTFT trung vị | ~75 ms theo nhu cầu | ~50 ms với các PTU | 60 ms trong `main.py` |
+| Dung lượng chuyên dụng | Provisioned Throughput, $21-$50/giờ | PTU, tiết kiệm tới 70% | Theo SKU Gemini |
+| Hòa vốn | Khoảng một nửa mức sử dụng đỉnh | Mức sử dụng duy trì ~40-60% | Ít được quảng cáo công khai hơn |
+| Phân bổ chi phí | Application Inference Profiles | Các phạm vi, thẻ, đặt trước PTU | Dự án theo nhóm, xuất BigQuery |
+| Tuân thủ | Các BAA, endpoint VPC, guardrail | HIPAA, SOC 2, ISO 27001 | HIPAA, GDPR, lưu trú theo vùng |
 
 ## Inference platforms side by side
 type: comparison
 span: 2
 from: phases/17-infrastructure-and-production/02-inference-platform-economics
 
-| Factor | Fireworks | Together | Baseten | Modal |
+| Yếu tố | Fireworks | Together | Baseten | Modal |
 |---|---|---|---|---|
-| Optimizes | Latency | Catalog breadth | Enterprise polish | Python-native DX |
-| Billing | Per token | Per token | Per minute | Per second |
-| Rate in `main.py` | $0.90/M output | $0.88/M output | $0.55/min | $0.48/min |
-| Reserved floor | None | None | 1440 min/day | 60 min/day |
-| Cold start in `main.py` | 1.5 s | 2.0 s | 5.0 s | 2.5 s |
-| Key fact | Batch tier ~50% of serverless | 200+ models | Truss, SOC 2 Type II | `@modal.function(gpu="A100")` |
+| Tối ưu hóa | Độ trễ | Độ rộng danh mục | Mức hoàn thiện cho doanh nghiệp | DX native Python |
+| Tính phí | Mỗi token | Mỗi token | Mỗi phút | Mỗi giây |
+| Mức giá trong `main.py` | $0.90/M đầu ra | $0.88/M đầu ra | $0.55/phút | $0.48/phút |
+| Ngưỡng sàn đặt trước | Không có | Không có | 1440 phút/ngày | 60 phút/ngày |
+| Khởi động lạnh trong `main.py` | 1.5 giây | 2.0 giây | 5.0 giây | 2.5 giây |
+| Sự thật chính | Tầng batch ~50% của serverless | 200+ mô hình | Truss, SOC 2 Type II | `@modal.function(gpu="A100")` |
 
 ## Use a hyperscaler when
 type: concepts
 from: phases/17-infrastructure-and-production/01-managed-llm-platforms
 
-- **Bedrock**: you need Claude, Llama and others behind one API and one IAM surface.
-- **Bedrock**: you need cost per team, product or feature with no post-processing.
-- **Azure OpenAI**: you need GPT models and TTFT P99 under 100 ms on PTUs.
-- **Vertex AI**: you need 1M-token Gemini context or multimodal input.
-- **Two providers**: every product-critical call runs on two hyperscalers.
-- **Common pair**: Claude from Bedrock, GPT from Azure OpenAI, one gateway.
+- **Bedrock**: bạn cần Claude, Llama và các mô hình khác sau một API và một bề mặt IAM.
+- **Bedrock**: bạn cần chi phí theo nhóm, sản phẩm hoặc tính năng mà không hậu xử lý.
+- **Azure OpenAI**: bạn cần các mô hình GPT và TTFT P99 dưới 100 ms trên các PTU.
+- **Vertex AI**: bạn cần ngữ cảnh Gemini 1M token hoặc đầu vào đa phương thức.
+- **Hai nhà cung cấp**: mọi lần gọi trọng yếu cho sản phẩm chạy trên hai hyperscaler.
+- **Cặp phổ biến**: Claude từ Bedrock, GPT từ Azure OpenAI, một gateway.
 
 ## Use a platform or self-host when
 type: concepts
 from: phases/17-infrastructure-and-production/02-inference-platform-economics, phases/17-infrastructure-and-production/28-self-hosted-serving-selection
 
-- **Custom silicon**: latency is critical. Groq is the pick for voice agents.
-- **Fireworks**: you need low latency and LoRA at the base model rate.
-- **Together**: you need new open models within days of release.
-- **Baseten**: you need a fine-tuned model, dedicated GPUs, SOC 2 and HIPAA.
-- **Modal**: your team writes Python and wants per-second billing.
-- **Replicate**: you serve image, video and audio models per prediction.
-- **Anyscale**: inference is one node in a larger Ray graph.
-- **Self-host**: data residency, custom fine-tune, cost at scale or no hosted model.
+- **Silicon tùy chỉnh**: độ trễ là trọng yếu. Groq là lựa chọn cho các agent giọng nói.
+- **Fireworks**: bạn cần độ trễ thấp và LoRA ở mức giá mô hình nền.
+- **Together**: bạn cần các mô hình mở mới trong vài ngày sau phát hành.
+- **Baseten**: bạn cần một mô hình được fine-tuning, các GPU chuyên dụng, SOC 2 và HIPAA.
+- **Modal**: nhóm của bạn viết Python và muốn tính phí theo giây.
+- **Replicate**: bạn phục vụ các mô hình ảnh, video và âm thanh theo dự đoán.
+- **Anyscale**: suy luận là một node trong một đồ thị Ray lớn hơn.
+- **Tự host**: lưu trú dữ liệu, fine-tuning tùy chỉnh, chi phí ở quy mô lớn hoặc không có mô hình được host.
 
 ## Pick a self-hosted engine
 type: flow
 from: phases/17-infrastructure-and-production/28-self-hosted-serving-selection
 
-1. **Hardware CPU**: use llama.cpp. No other engine is competitive on CPU.
-2. **Hardware AMD**: use vLLM with ROCm. TRT-LLM is NVIDIA-locked.
-3. **Hardware Blackwell**: TRT-LLM leads on B200/GB200. vLLM and SGLang follow.
-4. **Scale 1 user**: use Ollama. One command, first token in seconds.
-5. **Scale 10-100 users**: use vLLM on a single GPU.
-6. **Scale 100-10k users**: use vLLM production-stack or SGLang.
-7. **Workload agentic or prefix heavy**: use SGLang RadixAttention.
-8. **Pipeline**: dev Ollama, staging llama.cpp, prod vLLM. Convert GGUF to safetensors.
+1. **Phần cứng CPU**: dùng llama.cpp. Không engine nào khác cạnh tranh được trên CPU.
+2. **Phần cứng AMD**: dùng vLLM với ROCm. TRT-LLM bị khóa vào NVIDIA.
+3. **Phần cứng Blackwell**: TRT-LLM dẫn đầu trên B200/GB200. vLLM và SGLang theo sau.
+4. **Quy mô 1 người dùng**: dùng Ollama. Một lệnh, token đầu tiên trong vài giây.
+5. **Quy mô 10-100 người dùng**: dùng vLLM trên một GPU.
+6. **Quy mô 100-10k người dùng**: dùng vLLM production-stack hoặc SGLang.
+7. **Workload agent hoặc nặng tiền tố**: dùng SGLang RadixAttention.
+8. **Pipeline**: phát triển Ollama, staging llama.cpp, production vLLM. Chuyển GGUF sang safetensors.
 
 ## Cold start of a 70B model (seconds)
 type: comparison
 span: 2
 from: phases/17-infrastructure-and-production/10-cold-start-mitigation
 
-| Phase | Raw | Pre-seeded image | Model streamer | GPU snapshot |
+| Giai đoạn | Thô | Image nạp sẵn | Model streamer | Snapshot GPU |
 |---|---|---|---|---|
-| node provision | 50.0 | 50.0 | 50.0 | 0.5 |
-| image pull | 180.0 | 0.0 | 180.0 | 0.0 |
-| weights to HBM | 75.0 | 75.0 | 35.0 | 0.0 |
-| engine init | 20.0 | 20.0 | 20.0 | 2.0 |
-| first forward | 3.0 | 3.0 | 3.0 | 0.5 |
-| Tool | none | Bottlerocket, `EC2NodeClass` | Run:ai Model Streamer | Modal checkpoints |
-| Gain | 328s total | 2-4 minutes saved | ~2x weight-load speedup | 10x faster restart |
+| cấp phát node | 50.0 | 50.0 | 50.0 | 0.5 |
+| kéo image | 180.0 | 0.0 | 180.0 | 0.0 |
+| các trọng số vào HBM | 75.0 | 75.0 | 35.0 | 0.0 |
+| khởi tạo engine | 20.0 | 20.0 | 20.0 | 2.0 |
+| lan truyền xuôi đầu tiên | 3.0 | 3.0 | 3.0 | 0.5 |
+| Công cụ | không có | Bottlerocket, `EC2NodeClass` | Run:ai Model Streamer | Các checkpoint Modal |
+| Mức tăng | Tổng 328s | Tiết kiệm 2-4 phút | Tăng tốc nạp trọng số ~2x | Khởi động lại nhanh hơn 10x |
 
 ## Run the models in code
 type: task-table
 span: 2
 from: phases/17-infrastructure-and-production/01-managed-llm-platforms/code/main.py, phases/17-infrastructure-and-production/02-inference-platform-economics/code/main.py, phases/17-infrastructure-and-production/10-cold-start-mitigation/code/main.py, phases/17-infrastructure-and-production/28-self-hosted-serving-selection/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Cost and TTFT per hyperscaler | `simulate(tokens_in_per_day, tokens_out_per_day, sla_ttft_ms, use_ptu)` |
-| Azure PTU break-even sweep | `break_even_demo()` |
-| Cost of the two-provider minimum | `lock_in_cost()` |
-| Cost per day for one vendor | `cost_per_day(v, tokens_per_day, predictions_per_day)` |
-| Per-token vs per-minute sweep | `utilization_breakeven()` |
-| Cold start for a mitigation stack | `total_for_stack({"pre_seeded", "streamer"})` |
-| Warm pool break-even | `warm_pool_break_even(gpu_hourly=4.50, cold_seconds=328, sla_tolerated_drops_per_day=5)` |
-| Engine for hardware, scale, workload | `pick_engine(hardware, scale, workload)` |
+| Chi phí và TTFT mỗi hyperscaler | `simulate(tokens_in_per_day, tokens_out_per_day, sla_ttft_ms, use_ptu)` |
+| Quét hòa vốn PTU Azure | `break_even_demo()` |
+| Chi phí của mức tối thiểu hai nhà cung cấp | `lock_in_cost()` |
+| Chi phí mỗi ngày cho một nhà cung cấp | `cost_per_day(v, tokens_per_day, predictions_per_day)` |
+| Quét mỗi token so với mỗi phút | `utilization_breakeven()` |
+| Khởi động lạnh cho một stack giảm thiểu | `total_for_stack({"pre_seeded", "streamer"})` |
+| Hòa vốn pool ấm | `warm_pool_break_even(gpu_hourly=4.50, cold_seconds=328, sla_tolerated_drops_per_day=5)` |
+| Engine cho phần cứng, quy mô, workload | `pick_engine(hardware, scale, workload)` |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/17-infrastructure-and-production/01-managed-llm-platforms, phases/17-infrastructure-and-production/10-cold-start-mitigation, phases/17-infrastructure-and-production/28-self-hosted-serving-selection
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| P99 TTFT misses 100 ms on-demand | Shared capacity competes with other traffic | Buy PTUs or Provisioned Throughput |
-| PTU bill high at low traffic | You pay for the reservation when idle | Reserve only at ~40-60% sustained utilization |
-| Bedrock bill up 4x, same traffic | No per-feature attribution | Route calls through Application Inference Profiles |
-| No per-request cost on Azure | Tags come from resource groups | Application Insights custom metrics or gateway headers |
-| Product down in a provider outage | Single-vendor lock-in | Two-provider minimum behind one gateway |
-| First token takes 3-8 minutes | Raw 70B cold start after scale to zero | Stack pre-seeded image, streamer, snapshot |
-| Snapshot restore fails on new node | Snapshots are per GPU topology | Re-checkpoint on the new SKU |
-| New project picks TGI | Maintenance mode since Dec 11, 2025 | Default to vLLM or SGLang |
+| TTFT P99 không đạt 100 ms theo nhu cầu | Dung lượng dùng chung cạnh tranh với lưu lượng khác | Mua các PTU hoặc Provisioned Throughput |
+| Hóa đơn PTU cao ở lưu lượng thấp | Bạn trả cho phần đặt trước khi nhàn rỗi | Chỉ đặt trước ở mức sử dụng duy trì ~40-60% |
+| Hóa đơn Bedrock tăng 4x, cùng lưu lượng | Không có phân bổ theo tính năng | Định tuyến các lần gọi qua Application Inference Profiles |
+| Không có chi phí theo yêu cầu trên Azure | Các thẻ đến từ các nhóm tài nguyên | Các thước đo tùy chỉnh Application Insights hoặc header gateway |
+| Sản phẩm ngừng hoạt động khi nhà cung cấp gián đoạn | Khóa chặt vào một nhà cung cấp | Tối thiểu hai nhà cung cấp sau một gateway |
+| Token đầu tiên mất 3-8 phút | Khởi động lạnh 70B thô sau khi scale về không | Xếp chồng image nạp sẵn, streamer, snapshot |
+| Khôi phục snapshot thất bại trên node mới | Các snapshot theo topology GPU | Checkpoint lại trên SKU mới |
+| Dự án mới chọn TGI | Chế độ bảo trì từ tháng Mười Hai ngày 11, 2025 | Mặc định vLLM hoặc SGLang |
 
 ## Q&A
 type: qa
 from: phases/17-infrastructure-and-production/01-managed-llm-platforms, phases/17-infrastructure-and-production/02-inference-platform-economics, phases/17-infrastructure-and-production/10-cold-start-mitigation, phases/17-infrastructure-and-production/28-self-hosted-serving-selection
 
-- **Why is Bedrock ~25 ms slower?** Shared on-demand capacity. Azure PTUs reserve GPUs for your tenant.
-- **When does per-minute beat per-token?** The docs say above ~30% sustained utilization. `main.py` says ~60-70% under reserved-minute billing.
-- **When is a warm pool mandatory?** Typically at TTFT P99 < 60s on a 70B+ model.
-- **What does a warm pool cost?** Five products with one warm replica use 3,600 GPU-hours/month.
-- **Why does live migration move tokens?** Input is KB. KV cache is GB. Recompute is cheaper.
-- **Why not Ollama in production?** 15-30% slower than llama.cpp, 3x gap under prod load.
+- **Tại sao Bedrock chậm hơn ~25 ms?** Dung lượng theo nhu cầu dùng chung. Các PTU Azure đặt trước GPU cho tenant của bạn.
+- **Khi nào mỗi phút thắng mỗi token?** Tài liệu nói trên mức sử dụng duy trì ~30%. `main.py` nói ~60-70% dưới cách tính phí phút đặt trước.
+- **Khi nào một pool ấm bắt buộc?** Thông thường ở TTFT P99 < 60s trên một mô hình 70B+.
+- **Một pool ấm tốn gì?** Năm sản phẩm với một replica ấm dùng 3,600 GPU-giờ/tháng.
+- **Tại sao di chuyển trực tiếp chuyển các token?** Đầu vào là KB. KV cache là GB. Tính lại rẻ hơn.
+- **Tại sao không Ollama trong production?** Chậm hơn llama.cpp 15-30%, khoảng cách 3x dưới tải production.
 
 ## Glossary
 type: glossary
 from: phases/17-infrastructure-and-production/01-managed-llm-platforms, phases/17-infrastructure-and-production/02-inference-platform-economics, phases/17-infrastructure-and-production/10-cold-start-mitigation, phases/17-infrastructure-and-production/28-self-hosted-serving-selection
 
-- **PTU**: Provisioned Throughput Unit. Reserved inference GPUs, priced per hour.
-- **BAA**: Business Associate Agreement. Required for PHI. All three provide it.
-- **Application Inference Profile**: tagged Bedrock profile with cost per profile in CloudWatch.
-- **Truss**: Baseten manifest for dependencies, secrets and serving config.
-- **FireAttention**: Fireworks custom attention kernel.
-- **RayTurbo**: Anyscale proprietary inference engine on Ray.
-- **min_workers**: serverless keep-alive count. `min_workers=1` is a warm pool.
-- **GGUF**: llama.cpp weight format with bundled K-quant variants.
+- **PTU**: Đơn vị thông lượng được cấp phát. Các GPU suy luận được đặt trước, định giá theo giờ.
+- **BAA**: Thỏa thuận đối tác kinh doanh. Bắt buộc cho PHI. Cả ba cung cấp nó.
+- **Application Inference Profile**: profile Bedrock được gắn thẻ với chi phí theo profile trong CloudWatch.
+- **Truss**: manifest Baseten cho các phụ thuộc, bí mật và cấu hình phục vụ.
+- **FireAttention**: kernel attention tùy chỉnh của Fireworks.
+- **RayTurbo**: engine suy luận độc quyền của Anyscale trên Ray.
+- **min_workers**: số lượng giữ sống serverless. `min_workers=1` là một pool ấm.
+- **GGUF**: định dạng trọng số llama.cpp với các biến thể K-quant đi kèm.

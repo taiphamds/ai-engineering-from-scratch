@@ -2,7 +2,7 @@
 id: lora-fine-tuning
 title: Fine-Tuning with LoRA
 code: FT
-subtitle: Add LoRA adapters, load a 4-bit base for QLoRA, mask SFT labels, train, merge and debug. PyTorch, PEFT and bitsandbytes.
+subtitle: Thêm các adapter LoRA, nạp một mô hình nền 4 bit cho QLoRA, mask các nhãn SFT, huấn luyện, gộp và gỡ lỗi. PyTorch, PEFT và bitsandbytes.
 hue: 310
 sources: phases/11-llm-engineering/08-fine-tuning-lora, phases/10-llms-from-scratch/06-instruction-tuning-sft, phases/19-capstone-projects/38-classifier-finetuning, phases/19-capstone-projects/39-instruction-tuning-sft
 source_hash: e5edb281987b0b15
@@ -12,16 +12,16 @@ source_hash: e5edb281987b0b15
 type: task-table
 from: phases/11-llm-engineering/08-fine-tuning-lora/docs/en.md, phases/19-capstone-projects/39-instruction-tuning-sft/code/main.py, phases/19-capstone-projects/38-classifier-finetuning/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Add LoRA to a model | `model = get_peft_model(model, lora_config)` |
-| Show trainable share | `model.print_trainable_parameters()` |
-| Load the base in 4-bit | `BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4")` |
-| Count trainable params | `count_parameters(model)` |
-| Save the adapter only | `model.save_pretrained("./lora-adapter")` |
-| Merge the adapter into W | `merge_lora_weights(model)` |
-| Skip masked labels in the loss | `F.cross_entropy(..., ignore_index=ignore_index)` |
-| Head-only training | `freeze_body(model)` |
+| Thêm LoRA vào một mô hình | `model = get_peft_model(model, lora_config)` |
+| Hiển thị tỷ phần có thể huấn luyện | `model.print_trainable_parameters()` |
+| Nạp mô hình nền ở 4 bit | `BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4")` |
+| Đếm các tham số có thể huấn luyện | `count_parameters(model)` |
+| Chỉ lưu adapter | `model.save_pretrained("./lora-adapter")` |
+| Gộp adapter vào W | `merge_lora_weights(model)` |
+| Bỏ qua các nhãn được mask trong loss | `F.cross_entropy(..., ignore_index=ignore_index)` |
+| Huấn luyện chỉ head | `freeze_body(model)` |
 
 ## LoRA path in one layer
 type: architecture
@@ -92,95 +92,95 @@ model.save_pretrained("./lora-adapter")  # 10-100MB adapter
 type: flow
 from: phases/19-capstone-projects/39-instruction-tuning-sft/docs/en.md, phases/19-capstone-projects/39-instruction-tuning-sft/code/main.py
 
-1. **Template**: each pair becomes `<INST> instruction <RESP> response`.
-2. **Tokenize**: byte ids plus `INST_ID = 256`, `RESP_ID = 257`, `PAD_ID = 258`.
-3. **Collate**: `sft_collate` pads each batch to its longest sequence.
-4. **Mask**: labels get `-100` on instruction, padding and the boundary.
-5. **Forward**: the model sees the full sequence, instruction included.
-6. **Loss**: `shifted_loss` predicts position i+1 with `ignore_index=-100`.
-7. **Step**: Adam updates the body. Exact-match runs every fifth epoch.
+1. **Template**: mỗi cặp trở thành `<INST> instruction <RESP> response`.
+2. **Token hóa**: các id byte cộng `INST_ID = 256`, `RESP_ID = 257`, `PAD_ID = 258`.
+3. **Collate**: `sft_collate` pad từng batch đến chuỗi dài nhất của nó.
+4. **Mask**: các nhãn nhận `-100` trên chỉ dẫn, padding và ranh giới.
+5. **Lan truyền xuôi**: mô hình thấy toàn bộ chuỗi, gồm cả chỉ dẫn.
+6. **Loss**: `shifted_loss` dự đoán vị trí i+1 với `ignore_index=-100`.
+7. **Bước**: Adam cập nhật phần thân. Khớp chính xác chạy mỗi epoch thứ năm.
 
 ## Key formulas
 type: concepts
 from: phases/11-llm-engineering/08-fine-tuning-lora/docs/en.md, phases/10-llms-from-scratch/06-instruction-tuning-sft/docs/en.md
 
-- **LoRA forward**: $y = Wx + BAx$ with $W$ frozen.
-- **Scaled update**: $y = Wx + \frac{\alpha}{r} \cdot BAx$
-- **Parameter count**: rank $r$ trains $2 \cdot r \cdot d$ parameters instead of $d^2$.
-- **Example**: $r=16$ on 4096x4096 trains 131,072 of 16,777,216. That is 0.78%.
-- **Merge**: $W' = W + (\alpha/r) \cdot BA$. Same size, no inference overhead.
-- **Full fine-tune memory**: 8B in fp16 is about 56GB with gradients and Adam states.
+- **Lan truyền xuôi LoRA**: $y = Wx + BAx$ với $W$ được đóng băng.
+- **Cập nhật có tỷ lệ**: $y = Wx + \frac{\alpha}{r} \cdot BAx$
+- **Số tham số**: hạng $r$ huấn luyện $2 \cdot r \cdot d$ tham số thay vì $d^2$.
+- **Ví dụ**: $r=16$ trên 4096x4096 huấn luyện 131,072 trong 16,777,216. Đó là 0.78%.
+- **Gộp**: $W' = W + (\alpha/r) \cdot BA$. Cùng kích thước, không có chi phí phụ suy luận.
+- **Bộ nhớ fine-tuning đầy đủ**: 8B ở fp16 là khoảng 56GB với các gradient và trạng thái Adam.
 
 ## Defaults
 type: defaults
 from: phases/11-llm-engineering/08-fine-tuning-lora/outputs/skill-fine-tuning-guide.md, phases/11-llm-engineering/08-fine-tuning-lora/outputs/prompt-lora-advisor.md, phases/11-llm-engineering/08-fine-tuning-lora/docs/en.md, phases/10-llms-from-scratch/06-instruction-tuning-sft/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| r | 16 | safe start for most tasks |
-| lora_alpha | 32 | 2 x rank, alpha = rank is conservative |
-| lora_dropout | 0.05 | 0.1 below 5K examples |
-| target_modules | q_proj, v_proj | add more only if quality is low |
-| QLoRA learning rate | 2e-4 | higher than full fine-tuning |
-| LoRA fp16 learning rate | 5e-5 | lower than QLoRA |
-| Full SFT learning rate | 2e-5 | Llama 2 Chat, 15x below pre-training |
-| Epochs | 1-3 | more risks overfitting |
+| r | 16 | khởi đầu an toàn cho phần lớn tác vụ |
+| lora_alpha | 32 | 2 x hạng, alpha = hạng là thận trọng |
+| lora_dropout | 0.05 | 0.1 dưới 5K ví dụ |
+| target_modules | q_proj, v_proj | chỉ thêm nhiều hơn nếu chất lượng thấp |
+| Tốc độ học QLoRA | 2e-4 | cao hơn fine-tuning đầy đủ |
+| Tốc độ học LoRA fp16 | 5e-5 | thấp hơn QLoRA |
+| Tốc độ học SFT đầy đủ | 2e-5 | Llama 2 Chat, thấp hơn tiền huấn luyện 15x |
+| Các epoch | 1-3 | nhiều hơn có nguy cơ overfitting |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/11-llm-engineering/08-fine-tuning-lora/outputs/skill-fine-tuning-guide.md, phases/11-llm-engineering/08-fine-tuning-lora/docs/en.md, phases/10-llms-from-scratch/06-instruction-tuning-sft/docs/en.md, phases/19-capstone-projects/39-instruction-tuning-sft/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| NaN losses with Llama models | pad token not set | set the pad token |
-| Loss does not decrease | learning rate too low for LoRA | try 2e-4 |
-| Loss falls, eval quality bad | overfitting | fewer epochs, more dropout, more data |
-| Weak on complex tasks | rank too low or wrong targets | try r=32 or add MLP layers |
-| General skills drop after SFT | learning rate too high | use 1e-5 to 5e-5 and 1-3 epochs |
-| Model predicts the instruction | no loss mask | set `-100` on instruction and padding |
-| OOM on long sequences | optimizer states exceed GPU memory | use `optim="paged_adamw_8bit"` |
+| Các loss NaN với các mô hình Llama | pad token chưa được đặt | đặt pad token |
+| Loss không giảm | tốc độ học quá thấp cho LoRA | thử 2e-4 |
+| Loss giảm, chất lượng đánh giá kém | overfitting | ít epoch hơn, nhiều dropout hơn, nhiều dữ liệu hơn |
+| Yếu trên các tác vụ phức tạp | hạng quá thấp hoặc các đích sai | thử r=32 hoặc thêm các lớp MLP |
+| Các kỹ năng chung giảm sau SFT | tốc độ học quá cao | dùng 1e-5 đến 5e-5 và 1-3 epoch |
+| Mô hình dự đoán chỉ dẫn | không có mask loss | đặt `-100` trên chỉ dẫn và padding |
+| OOM trên các chuỗi dài | các trạng thái bộ tối ưu hóa vượt bộ nhớ GPU | dùng `optim="paged_adamw_8bit"` |
 
 ## Abbreviations
 type: glossary
 from: phases/11-llm-engineering/08-fine-tuning-lora/docs/en.md, phases/10-llms-from-scratch/06-instruction-tuning-sft/docs/en.md
 
-- **LoRA**: Low-Rank Adaptation. Freeze W, train A and B.
-- **QLoRA**: Quantized LoRA. 4-bit NF4 base, fp16 adapters.
-- **NF4**: Normal Float 4. 16 levels at normal quantiles.
-- **PEFT**: Hugging Face library for LoRA, QLoRA, DoRA and IA3.
-- **TRL**: Hugging Face trainers for SFT, DPO, GRPO, PPO and ORPO.
-- **SFT**: Supervised Fine-Tuning on instruction and response pairs.
-- **ChatML**: role format with `<|im_start|>` and `<|im_end|>` tokens.
-- **Double quantization**: quantizes the per-block scales to fp8.
+- **LoRA**: Thích nghi hạng thấp. Đóng băng W, huấn luyện A và B.
+- **QLoRA**: LoRA lượng tử hóa. Mô hình nền NF4 4 bit, các adapter fp16.
+- **NF4**: Normal Float 4. 16 mức tại các phân vị chuẩn.
+- **PEFT**: Thư viện Hugging Face cho LoRA, QLoRA, DoRA và IA3.
+- **TRL**: Các trình huấn luyện Hugging Face cho SFT, DPO, GRPO, PPO và ORPO.
+- **SFT**: Fine-tuning có giám sát trên các cặp chỉ dẫn và phản hồi.
+- **ChatML**: định dạng vai trò với các token `<|im_start|>` và `<|im_end|>`.
+- **Lượng tử hóa kép**: lượng tử hóa các thang theo block về fp8.
 
 ## Questions
 type: qa
 from: phases/11-llm-engineering/08-fine-tuning-lora/docs/en.md, phases/19-capstone-projects/39-instruction-tuning-sft/docs/en.md, phases/11-llm-engineering/08-fine-tuning-lora/outputs/skill-fine-tuning-guide.md
 
-- **Why is B zero at init?** BA starts at zero. Training starts from the original behavior.
-- **What does alpha do?** It scales the update by alpha / r, apart from the base learning rate.
-- **Merge or keep separate?** Keep separate to serve many tasks. Merge for one model.
-- **Why mask the instruction?** Unmasked, the model learns to predict the instruction and the response signal gets smaller.
-- **When not to fine-tune?** When a prompt works, when you need facts (use RAG) or below 500 examples.
+- **Tại sao B bằng không khi khởi tạo?** BA bắt đầu bằng không. Huấn luyện bắt đầu từ hành vi ban đầu.
+- **Alpha làm gì?** Nó đổi tỷ lệ cập nhật theo alpha / r, tách khỏi tốc độ học cơ sở.
+- **Gộp hay giữ riêng?** Giữ riêng để phục vụ nhiều tác vụ. Gộp cho một mô hình.
+- **Tại sao mask chỉ dẫn?** Không được mask, mô hình học dự đoán chỉ dẫn và tín hiệu phản hồi nhỏ đi.
+- **Khi nào không fine-tuning?** Khi một prompt hoạt động, khi bạn cần các sự thật (dùng RAG) hoặc dưới 500 ví dụ.
 
 ## Tips
 type: tips
 from: phases/11-llm-engineering/08-fine-tuning-lora/docs/en.md, phases/11-llm-engineering/08-fine-tuning-lora/outputs/skill-fine-tuning-guide.md, phases/19-capstone-projects/38-classifier-finetuning/docs/en.md, phases/10-llms-from-scratch/06-instruction-tuning-sft/docs/en.md
 
-- Try prompt engineering first, then RAG, then fine-tuning.
-- Evaluate every 100 steps on a held-out set. Keep the best checkpoint.
-- Compare base plus prompt against base plus LoRA on 200+ held-out examples.
-- On 800 examples, train the head only with a frozen body.
-- Track raw text loss. A rise above 10-15% means SFT is too aggressive.
+- Thử prompt engineering trước, rồi RAG, rồi fine-tuning.
+- Đánh giá mỗi 100 bước trên một tập giữ riêng. Giữ checkpoint tốt nhất.
+- So sánh mô hình nền cộng prompt với mô hình nền cộng LoRA trên 200+ ví dụ giữ riêng.
+- Trên 800 ví dụ, chỉ huấn luyện head với một phần thân được đóng băng.
+- Theo dõi loss văn bản thô. Tăng trên 10-15% nghĩa là SFT quá mạnh.
 
 ## Choose a method
 type: command-table
 from: phases/11-llm-engineering/08-fine-tuning-lora/outputs/prompt-lora-advisor.md, phases/11-llm-engineering/08-fine-tuning-lora/docs/en.md
 
-| Choice | Use when |
+| Lựa chọn | Dùng khi |
 |---|---|
-| Full fine-tune, about 56GB for 7B | VRAM >= 2x model size in fp16 |
-| LoRA on fp16 base, about 18GB | VRAM >= model size in fp16 |
-| QLoRA on 4-bit base, about 6GB | VRAM >= model size / 4 |
-| `r=16` | multi-domain tasks, instruction following, chat |
-| `r=32` | code generation, complex reasoning, math |
+| Fine-tuning đầy đủ, khoảng 56GB cho 7B | VRAM >= 2x kích thước mô hình ở fp16 |
+| LoRA trên mô hình nền fp16, khoảng 18GB | VRAM >= kích thước mô hình ở fp16 |
+| QLoRA trên mô hình nền 4 bit, khoảng 6GB | VRAM >= kích thước mô hình / 4 |
+| `r=16` | các tác vụ đa miền, làm theo chỉ dẫn, trò chuyện |
+| `r=32` | sinh mã, suy luận phức tạp, toán |

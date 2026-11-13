@@ -2,7 +2,7 @@
 id: mcp-gateways-operations
 title: MCP Gateways, Registries and Conformance
 code: GR
-subtitle: Route through a stateless gateway, admit registry versions, catch drift, test the wire and gate releases.
+subtitle: Định tuyến qua một gateway không trạng thái, tiếp nhận các phiên bản registry, bắt drift, kiểm thử đường truyền và kiểm soát các lần phát hành.
 hue: 30
 sources: phases/13-tools-and-protocols/17-mcp-gateways-and-registries, phases/13-tools-and-protocols/23-capstone-tool-ecosystem, phases/13-tools-and-protocols/30-mcp-registry-supply-chain-and-drift, phases/13-tools-and-protocols/31-mcp-conformance-versioning-and-operations
 source_hash: 30a66413dc9dbd36
@@ -34,27 +34,27 @@ edge | adm | pin | admit
 type: command-table
 from: phases/13-tools-and-protocols/17-mcp-gateways-and-registries/docs/en.md, phases/13-tools-and-protocols/23-capstone-tool-ecosystem/docs/en.md, phases/13-tools-and-protocols/30-mcp-registry-supply-chain-and-drift/docs/en.md, phases/13-tools-and-protocols/31-mcp-conformance-versioning-and-operations/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python3 code/main.py` | Runs the demo from the lesson folder |
-| `python3 -m unittest discover code/tests -v` | Runs the gateway tests (lesson 17) |
-| `python3 -m unittest discover -s code/tests -v` | Runs the registry and conformance suites |
-| `python3 -q` | Opens a shell in `code/` for the labs |
-| `from main import *` | Loads the lab functions in that shell |
+| `python3 code/main.py` | Chạy bản minh họa từ thư mục bài học |
+| `python3 -m unittest discover code/tests -v` | Chạy các kiểm thử gateway (bài 17) |
+| `python3 -m unittest discover -s code/tests -v` | Chạy các bộ registry và conformance |
+| `python3 -q` | Mở một shell trong `code/` cho các bài thực hành |
+| `from main import *` | Nạp các hàm thực hành trong shell đó |
 
 ## Gateway tasks in code
 type: task-table
 from: phases/13-tools-and-protocols/17-mcp-gateways-and-registries/code/main.py, phases/13-tools-and-protocols/23-capstone-tool-ecosystem/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Build a request and headers | `make_request(method, request_id, params)` |
-| Send it as a principal | `gateway.handle("bearer-alice", body, headers)` |
-| Check the wire first | `validate_wire(body, headers)` |
-| Pin one descriptor | `descriptor_digest(tool)` |
-| Rate limit a principal | `TokenBucket().consume()` |
-| Admit a registry record | `registry_record_is_admissible` |
-| Scope check in the capstone | `gateway_call(token, tool_name, args, ...)` |
+| Tạo một yêu cầu và các header | `make_request(method, request_id, params)` |
+| Gửi nó dưới một principal | `gateway.handle("bearer-alice", body, headers)` |
+| Kiểm tra đường truyền trước | `validate_wire(body, headers)` |
+| Ghim một descriptor | `descriptor_digest(tool)` |
+| Giới hạn tốc độ một principal | `TokenBucket().consume()` |
+| Tiếp nhận một bản ghi registry | `registry_record_is_admissible` |
+| Kiểm tra phạm vi trong capstone | `gateway_call(token, tool_name, args, ...)` |
 
 ## Registry admission, drift, rollback
 type: annotated-code
@@ -98,75 +98,75 @@ ReleaseGate(signers).evaluate(cases, [sdk_report], [proxy_report],
 type: flow
 from: phases/13-tools-and-protocols/30-mcp-registry-supply-chain-and-drift/docs/en.md
 
-1. **Namespace**: compare the segment before `/` exactly with the verified namespace.
-2. **Provenance**: join registry type, identifier, version, ownership and artifact digest.
-3. **Pin**: store record, source, toolset and provenance digests. Never `^1.4` or latest.
-4. **Live drift**: call `server/discover`. Any descriptor digest change quarantines the pin.
-5. **Status**: read the official `_meta` status. Deprecated or deleted quarantines.
-6. **Rollback**: route to an admitted pin that is active and not quarantined.
-7. **Ledger**: append each decision with the previous hash and its own hash.
+1. **Namespace**: so sánh đoạn trước `/` chính xác với namespace đã xác minh.
+2. **Nguồn gốc**: kết hợp loại registry, định danh, phiên bản, quyền sở hữu và digest artifact.
+3. **Ghim**: lưu các digest bản ghi, nguồn, bộ công cụ và nguồn gốc. Không bao giờ `^1.4` hoặc latest.
+4. **Drift trực tiếp**: gọi `server/discover`. Bất kỳ thay đổi digest descriptor nào đều cách ly bản ghim.
+5. **Trạng thái**: đọc trạng thái `_meta` chính thức. Deprecated hoặc deleted dẫn đến cách ly.
+6. **Hoàn tác**: định tuyến đến một bản ghim đã được tiếp nhận, đang hoạt động và không bị cách ly.
+7. **Sổ**: nối thêm từng quyết định với hàm băm trước và hàm băm riêng của nó.
 
 ## Gateway errors
 type: troubleshooting
 from: phases/13-tools-and-protocols/17-mcp-gateways-and-registries/code/main.py, phases/13-tools-and-protocols/17-mcp-gateways-and-registries/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| 401 `-32001` | Bearer is not known | Authenticate the principal |
-| 403 `-32003` | Tool is not in `RBAC` for the user | Grant the role or keep the deny |
-| 429 `-32029` | `TokenBucket` is empty | Wait for refill |
-| 409 `-32010` | Live descriptor differs from the pin | Review, then re-approve the pin |
-| 400 `-32020` | Header and body disagree | Match `Mcp-Method` and `Mcp-Name` |
-| 400 `-32022` | Matched version is not supported | Send a version in `supported` |
-| 406 on `subscriptions/listen` | Accept has no `text/event-stream` | Accept SSE |
-| 405 | GET or DELETE on the endpoint | Send each message as POST |
+| 401 `-32001` | Bearer không được biết | Xác thực principal |
+| 403 `-32003` | Công cụ không có trong `RBAC` cho người dùng | Cấp vai trò hoặc giữ từ chối |
+| 429 `-32029` | `TokenBucket` trống | Chờ nạp lại |
+| 409 `-32010` | Descriptor trực tiếp khác với bản ghim | Đánh giá, rồi phê duyệt lại bản ghim |
+| 400 `-32020` | Header và nội dung không khớp | Khớp `Mcp-Method` và `Mcp-Name` |
+| 400 `-32022` | Phiên bản khớp không được hỗ trợ | Gửi một phiên bản trong `supported` |
+| 406 trên `subscriptions/listen` | Accept không có `text/event-stream` | Chấp nhận SSE |
+| 405 | GET hoặc DELETE trên endpoint | Gửi từng thông điệp dưới dạng POST |
 
 ## Defaults and numbers
 type: defaults
 from: phases/13-tools-and-protocols/17-mcp-gateways-and-registries/code/main.py, phases/13-tools-and-protocols/31-mcp-conformance-versioning-and-operations/code/main.py, phases/13-tools-and-protocols/30-mcp-registry-supply-chain-and-drift/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
 | Gateway discover `ttlMs` | 30_000 | `cacheScope` private |
-| Gateway tools/list `ttlMs` | 10_000 | Private because RBAC filters it |
+| Gateway tools/list `ttlMs` | 10_000 | Riêng tư vì RBAC lọc nó |
 | `TokenBucket` `capacity` | 5 | `refill_per_second` 1.0 |
-| `maxErrorRate` | 0.01 | Health gate default |
-| `maxP95Ms` | 500 | Health gate default |
-| `MODERN_VERSION` | 2026-07-28 | Needs `resultType` |
-| `LEGACY_VERSION` | 2025-11-25 | Only by allowlist and valid `initialize` |
-| Registry schema | 2025-12-11 | Independent of the protocol version |
+| `maxErrorRate` | 0.01 | Mặc định cổng sức khỏe |
+| `maxP95Ms` | 500 | Mặc định cổng sức khỏe |
+| `MODERN_VERSION` | 2026-07-28 | Cần `resultType` |
+| `LEGACY_VERSION` | 2025-11-25 | Chỉ theo danh sách cho phép và `initialize` hợp lệ |
+| Lược đồ registry | 2025-12-11 | Độc lập với phiên bản giao thức |
 
 ## Release failures
 type: troubleshooting
 from: phases/13-tools-and-protocols/31-mcp-conformance-versioning-and-operations/docs/en.md, phases/13-tools-and-protocols/30-mcp-registry-supply-chain-and-drift/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Client goes legacy after `-32021` | Recognized modern error read as legacy | Never fall back after a modern error |
-| SDK shows `resultType` the wire lacked | SDK synthesizes the discriminator | Validate the raw body |
-| Origin 400 arrives as 500 | Proxy collapses the error | Compare ingress, origin and egress |
-| Canary has zero errors and no traffic | No minimum sample count | Enforce `sampleCount` above 0 |
-| New tool appears after approval | Runtime drift | Quarantine the route |
-| Rollback target was never admitted | Route and approval state disconnected | Refuse, run a new admission |
+| Client chuyển legacy sau `-32021` | Lỗi hiện đại được nhận biết bị đọc thành legacy | Không bao giờ dự phòng sau một lỗi hiện đại |
+| SDK hiển thị `resultType` mà đường truyền thiếu | SDK tổng hợp discriminator | Xác thực nội dung thô |
+| Origin 400 đến dưới dạng 500 | Proxy gộp lỗi | So sánh ingress, origin và egress |
+| Canary có không lỗi và không lưu lượng | Không có số mẫu tối thiểu | Áp đặt `sampleCount` trên 0 |
+| Công cụ mới xuất hiện sau phê duyệt | Drift runtime | Cách ly tuyến |
+| Đích hoàn tác chưa bao giờ được tiếp nhận | Tuyến và trạng thái phê duyệt tách rời | Từ chối, chạy một lần tiếp nhận mới |
 
 ## Rules
 type: tips
 from: phases/13-tools-and-protocols/17-mcp-gateways-and-registries/docs/en.md, phases/13-tools-and-protocols/30-mcp-registry-supply-chain-and-drift/docs/en.md, phases/13-tools-and-protocols/31-mcp-conformance-versioning-and-operations/docs/en.md
 
-- Never pass the outer gateway token to a backend.
-- Do not copy outer client capabilities to a backend. The gateway is its client.
-- Key rate limits by principal, issuer, resource, tool, cost class and window.
-- Preserve `requestState` byte for byte. Re-authorize every MRTR retry.
-- Route `tasks/get`, `tasks/update`, `tasks/cancel` by `params.taskId` in `Mcp-Name`.
-- Run admission before a server appears in `tools/list`.
-- Redact before serialization, hashing, logs or upload.
+- Không bao giờ truyền token gateway bên ngoài đến một backend.
+- Không sao chép các capability client bên ngoài đến một backend. Gateway là client của nó.
+- Đặt khóa các giới hạn tốc độ theo principal, issuer, tài nguyên, công cụ, lớp chi phí và cửa sổ.
+- Giữ nguyên `requestState` từng byte. Cấp quyền lại mọi lần thử lại MRTR.
+- Định tuyến `tasks/get`, `tasks/update`, `tasks/cancel` theo `params.taskId` trong `Mcp-Name`.
+- Chạy tiếp nhận trước khi một server xuất hiện trong `tools/list`.
+- Che thông tin trước tuần tự hóa, băm, ghi nhật ký hoặc tải lên.
 
 ## Questions
 type: qa
 from: phases/13-tools-and-protocols/17-mcp-gateways-and-registries/docs/en.md, phases/13-tools-and-protocols/30-mcp-registry-supply-chain-and-drift/docs/en.md, phases/13-tools-and-protocols/31-mcp-conformance-versioning-and-operations/docs/en.md, phases/13-tools-and-protocols/23-capstone-tool-ecosystem/docs/en.md
 
-- **Does registry presence approve a server?** No. Admission policy decides.
-- **Can `serverInfo` prove the publisher?** No. It is diagnostic data only.
-- **Is an unknown field an unknown result?** No. Keep the field. Reject an unknown `resultType`.
-- **Does rollback edit the old record?** No. It changes the active route.
-- **Does a green capstone run prove the wire?** No. It validates the simulation only.
+- **Hiện diện trong registry có phê duyệt một server không?** Không. Chính sách tiếp nhận quyết định.
+- **`serverInfo` có thể chứng minh nhà phát hành không?** Không. Nó chỉ là dữ liệu chẩn đoán.
+- **Một trường không rõ có phải một kết quả không rõ không?** Không. Giữ trường. Từ chối một `resultType` không rõ.
+- **Hoàn tác có chỉnh sửa bản ghi cũ không?** Không. Nó thay đổi tuyến đang hoạt động.
+- **Một lượt chạy capstone xanh có chứng minh đường truyền không?** Không. Nó chỉ xác thực mô phỏng.

@@ -2,7 +2,7 @@
 id: marl-sim-to-real
 title: Multi-Agent RL and Sim-to-Real
 code: MR
-subtitle: CTDE, value decomposition, self-play, domain randomization and VLA action formats. Formulas, numbers and fixes.
+subtitle: CTDE, phân rã giá trị, tự chơi, ngẫu nhiên hóa miền và các định dạng hành động VLA. Các công thức, số liệu và cách khắc phục.
 hue: 60
 sources: phases/09-reinforcement-learning/10-multi-agent-rl, phases/09-reinforcement-learning/11-sim-to-real-transfer, phases/16-multi-agent-and-swarms/20-marl-maddpg-qmix-mappo, phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot
 source_hash: 8c321f58504cb71c
@@ -12,28 +12,28 @@ source_hash: 8c321f58504cb71c
 type: concepts
 from: phases/09-reinforcement-learning/10-multi-agent-rl/docs/en.md, phases/16-multi-agent-and-swarms/20-marl-maddpg-qmix-mappo/docs/en.md, phases/09-reinforcement-learning/11-sim-to-real-transfer/docs/en.md, phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot/docs/en.md
 
-- **Markov game**: $(S, A_1, \ldots, A_n, P, R_1, \ldots, R_n)$. Each agent has its own reward.
-- **Reward types**: identical is cooperative, zero-sum is adversarial, mixed is general-sum.
-- **Non-stationarity**: $P(s' \mid s, a_i)$ depends on $\pi_{-i}$, and $\pi_{-i}$ changes.
-- **CTDE**: critic $Q(s, a_1, \ldots, a_n)$ in training. Policy $\pi_i$ reads only $o_i$.
-- **QMIX**: $Q_{\text{tot}} = f(Q_1, \ldots, Q_n)$ with $\partial f / \partial Q_i \ge 0$.
-- **COMA**: advantage is my Q minus the expected Q over my own action.
-- **Reality gap**: the shift between sim and real physics or sensing.
-- **Control budget**: a 30 Hz loop gives 33ms for each action.
+- **Trò chơi Markov**: $(S, A_1, \ldots, A_n, P, R_1, \ldots, R_n)$. Mỗi agent có phần thưởng riêng của nó.
+- **Các loại phần thưởng**: giống hệt là hợp tác, tổng bằng không là đối kháng, hỗn hợp là tổng quát.
+- **Tính không dừng**: $P(s' \mid s, a_i)$ phụ thuộc vào $\pi_{-i}$, và $\pi_{-i}$ thay đổi.
+- **CTDE**: critic $Q(s, a_1, \ldots, a_n)$ trong huấn luyện. Chính sách $\pi_i$ chỉ đọc $o_i$.
+- **QMIX**: $Q_{\text{tot}} = f(Q_1, \ldots, Q_n)$ với $\partial f / \partial Q_i \ge 0$.
+- **COMA**: advantage là Q của tôi trừ Q kỳ vọng trên hành động của chính tôi.
+- **Khoảng cách thực tế**: sự dịch chuyển giữa vật lý hoặc cảm nhận mô phỏng và thực.
+- **Ngân sách điều khiển**: một vòng lặp 30 Hz cho 33ms mỗi hành động.
 
 ## MADDPG, QMIX, MAPPO
 type: comparison
 from: phases/16-multi-agent-and-swarms/20-marl-maddpg-qmix-mappo/docs/en.md, phases/09-reinforcement-learning/10-multi-agent-rl/docs/en.md
 
-| Factor | MADDPG | QMIX | MAPPO |
+| Yếu tố | MADDPG | QMIX | MAPPO |
 |---|---|---|---|
-| Year | 2017 | 2018 | 2022 |
-| Idea | Per-agent critic sees all obs and actions | Monotonic mix of per-agent Qs | PPO with a centralized value function |
-| Setting | Cooperative, competitive, mixed | Cooperative only | Cooperative |
-| Testbed | Particle World | SMAC | Particle-world, SMAC, Football, Hanabi, MPE |
-| Learning | Off-policy, DDPG | Value decomposition | On-policy, PPO |
-| Key trait | Critic grows with N, ~10 agents | Monotonic constraint is strict | Stable, minimal tuning |
-| Status | Introduced CTDE | Dominant on SMAC | Default cooperative baseline |
+| Năm | 2017 | 2018 | 2022 |
+| Ý tưởng | Critic theo từng agent thấy mọi quan sát và hành động | Trộn đơn điệu các Q theo từng agent | PPO với một hàm giá trị tập trung |
+| Bối cảnh | Hợp tác, cạnh tranh, hỗn hợp | Chỉ hợp tác | Hợp tác |
+| Môi trường thử nghiệm | Particle World | SMAC | Particle-world, SMAC, Football, Hanabi, MPE |
+| Học | Off-policy, DDPG | Phân rã giá trị | On-policy, PPO |
+| Đặc điểm chính | Critic tăng theo N, ~10 agent | Ràng buộc đơn điệu nghiêm ngặt | Ổn định, tinh chỉnh tối thiểu |
+| Trạng thái | Giới thiệu CTDE | Thống trị trên SMAC | Đường cơ sở hợp tác mặc định |
 
 ## CTDE: train central, act local
 type: architecture
@@ -59,12 +59,12 @@ edge | critic | act2 | gradient
 type: flow
 from: phases/09-reinforcement-learning/11-sim-to-real-transfer/docs/en.md
 
-1. **Sim**: massively parallel sim, with randomized gravity, friction, motor gains and payload.
-2. **Teacher**: train with privileged info, terrain map and true body velocity.
-3. **Student**: distill from the teacher with proprioception only.
-4. **Adapt**: optional observation adaptation with an autoencoder on real IMU.
-5. **Deploy**: zero-shot on 10+ environments.
-6. **Fallback**: minutes of real fine-tuning with safety-constrained PPO.
+1. **Mô phỏng**: mô phỏng song song quy mô lớn, với trọng lực, ma sát, hệ số khuếch đại động cơ và tải trọng được ngẫu nhiên hóa.
+2. **Giáo viên**: huấn luyện với thông tin đặc quyền, bản đồ địa hình và vận tốc thân thực.
+3. **Học sinh**: chưng cất từ giáo viên chỉ với cảm nhận bản thể.
+4. **Thích nghi**: thích nghi quan sát tùy chọn với một autoencoder trên IMU thực.
+5. **Triển khai**: zero-shot trên 10+ môi trường.
+6. **Dự phòng**: vài phút fine-tuning thực với PPO có ràng buộc an toàn.
 
 ## Independent against joint Q
 type: annotated-code
@@ -102,90 +102,90 @@ type: comparison
 span: 2
 from: phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot/docs/en.md
 
-| Factor | RT-2 | OpenVLA | π0 | GR00T N1 |
+| Yếu tố | RT-2 | OpenVLA | π0 | GR00T N1 |
 |---|---|---|---|---|
-| Action format | Text tokens, 256 bins | 256-bin tokens | Flow-matching action expert | System 1 action head |
-| Backbone | PaLM-X VLM | 7B Llama, DINOv2 + SigLIP | VLM plus small action transformer | Large VLM plus small action head |
-| Speed | 3-5 Hz | 4-5 Hz on an A100 | ~5 denoising steps, about 50 Hz | System 1 at 50-100 Hz, System 2 ~1 Hz |
-| Detail | 10 tokens per step for 10-DOF | LoRA fine-tuning for new robots | 50-step action sequence | Joint commands, >30 DOF |
-| Data | Web plus robot, ~1:1 | Open X-Embodiment, ~0.5:1 web-to-robot | Open X-Embodiment, similar ratio | Sim-to-real data from Omniverse |
+| Định dạng hành động | Các token văn bản, 256 bin | Các token 256 bin | Chuyên gia hành động flow-matching | Head hành động Hệ thống 1 |
+| Backbone | VLM PaLM-X | Llama 7B, DINOv2 + SigLIP | VLM cộng transformer hành động nhỏ | VLM lớn cộng head hành động nhỏ |
+| Tốc độ | 3-5 Hz | 4-5 Hz trên một A100 | ~5 bước khử nhiễu, khoảng 50 Hz | Hệ thống 1 ở 50-100 Hz, Hệ thống 2 ~1 Hz |
+| Chi tiết | 10 token mỗi bước cho 10-DOF | Fine-tuning LoRA cho các robot mới | Chuỗi hành động 50 bước | Các lệnh khớp, >30 DOF |
+| Dữ liệu | Web cộng robot, ~1:1 | Open X-Embodiment, web-với-robot ~0.5:1 | Open X-Embodiment, tỷ lệ tương tự | Dữ liệu sim-to-real từ Omniverse |
 
 ## Tasks in code
 type: task-table
 from: phases/09-reinforcement-learning/10-multi-agent-rl/code/main.py, phases/09-reinforcement-learning/11-sim-to-real-transfer/code/main.py, phases/16-multi-agent-and-swarms/20-marl-maddpg-qmix-mappo/code/main.py, phases/16-multi-agent-and-swarms/20-marl-maddpg-qmix-mappo/docs/en.md, phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Independent Q for two agents | `independent_q(episodes=1500)` |
-| One Q over 16 joint actions | `joint_q_learning(episodes=1500)` |
-| Train with DR | `train_dr(0.0, 0.3, rng=rng)` |
-| Zero-shot eval at one slip | `evaluate(Q_dr, slip)` |
-| Benchmark a CTDE pattern | `bench(label, run_mappo_style)` |
-| Run the MARL pattern demo | `python3 code/main.py` |
-| Action to 256 bins | `discretize(action, bins=256)` |
-| FAST-style compression | `fast_compress(trajectory, keep_coeff=4)` |
+| Q độc lập cho hai agent | `independent_q(episodes=1500)` |
+| Một Q trên 16 hành động chung | `joint_q_learning(episodes=1500)` |
+| Huấn luyện với DR | `train_dr(0.0, 0.3, rng=rng)` |
+| Đánh giá zero-shot ở một mức trượt | `evaluate(Q_dr, slip)` |
+| Benchmark một mẫu CTDE | `bench(label, run_mappo_style)` |
+| Chạy bản minh họa mẫu MARL | `python3 code/main.py` |
+| Hành động thành 256 bin | `discretize(action, bins=256)` |
+| Nén kiểu FAST | `fast_compress(trajectory, keep_coeff=4)` |
 
 ## Defaults in the lesson code
 type: defaults
 from: phases/09-reinforcement-learning/10-multi-agent-rl/code/main.py, phases/09-reinforcement-learning/11-sim-to-real-transfer/code/main.py, phases/16-multi-agent-and-swarms/20-marl-maddpg-qmix-mappo/code/main.py, phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `alpha` | 0.1 | MARL and DR toys |
-| `gamma` | 0.95 | MARL and DR toys |
-| `epsilon`, `eps` | 0.15 | ε-greedy exploration |
-| MARL `episodes` | 1500 | 3000 in the DR toy |
-| DR slip range | Uniform[0.0, 0.3] | Policy B |
-| `max_steps` | 50 | CTDE pattern demo, 500 trials |
-| `bins` | 256 | Bin width 2/255 |
-| `keep_coeff` | 4 | Low-frequency DCT terms per dim |
+| `alpha` | 0.1 | Các ví dụ minh họa MARL và DR |
+| `gamma` | 0.95 | Các ví dụ minh họa MARL và DR |
+| `epsilon`, `eps` | 0.15 | Khám phá ε-greedy |
+| MARL `episodes` | 1500 | 3000 trong ví dụ minh họa DR |
+| Khoảng trượt DR | Uniform[0.0, 0.3] | Chính sách B |
+| `max_steps` | 50 | Bản minh họa mẫu CTDE, 500 lần thử |
+| `bins` | 256 | Độ rộng bin 2/255 |
+| `keep_coeff` | 4 | Các số hạng DCT tần số thấp mỗi chiều |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/09-reinforcement-learning/10-multi-agent-rl/docs/en.md, phases/09-reinforcement-learning/11-sim-to-real-transfer/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Agents chase each other | Each best response moves | Centralized critic, slow LR, freeze one |
-| Replay makes it worse | Obsolete opponents in old data | Relabel, or weight by recency |
-| No credit for shared reward | Credit assignment | COMA baseline or per-agent shaping |
-| Self-play stuck in a cycle | Dominance cycle | League play with diverse opponents |
-| DR policy too cautious | Too much randomization | Match the expected real distribution |
-| DR does not help | Wrong parameter randomized | Profile the real robot first |
-| Student cannot match teacher | Privileged info leakage | Keep the teacher realizable from obs |
-| Policy breaks hardware | No safety envelope | Rate, torque and joint limits outside |
+| Các agent đuổi nhau | Mỗi phản ứng tốt nhất dịch chuyển | Critic tập trung, LR chậm, đóng băng một agent |
+| Replay làm nó tệ hơn | Các đối thủ lỗi thời trong dữ liệu cũ | Gắn nhãn lại, hoặc đặt trọng số theo độ gần đây |
+| Không ghi nhận đóng góp cho phần thưởng chung | Phân bổ đóng góp | Đường cơ sở COMA hoặc shaping theo agent |
+| Tự chơi kẹt trong một chu kỳ | Chu kỳ thống trị | Chơi giải đấu với các đối thủ đa dạng |
+| Chính sách DR quá thận trọng | Quá nhiều ngẫu nhiên hóa | Khớp phân phối thực dự kiến |
+| DR không giúp ích | Tham số được ngẫu nhiên hóa sai | Đo hồ sơ robot thực trước |
+| Học sinh không thể khớp giáo viên | Rò rỉ thông tin đặc quyền | Giữ giáo viên có thể hiện thực hóa từ quan sát |
+| Chính sách làm hỏng phần cứng | Không có miền an toàn | Các giới hạn tốc độ, mô-men xoắn và khớp ở bên ngoài |
 
 ## Abbreviations
 type: glossary
 from: phases/09-reinforcement-learning/10-multi-agent-rl/docs/en.md, phases/09-reinforcement-learning/11-sim-to-real-transfer/docs/en.md, phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot/docs/en.md
 
-- **CTDE**: Centralized training, decentralized execution.
-- **IPPO**: Independent PPO. Each agent runs PPO alone.
-- **COMA**: counterfactual multi-agent. Isolates my contribution.
-- **DR**: domain randomization. Random sim parameters in training.
-- **SI**: system identification. Measure the real robot, fit the sim.
-- **ADR**: Automatic Domain Randomization. Widens DR as the policy improves.
-- **VLA**: vision-language-action. Image and instruction in, actions out.
-- **FAST**: Frequency-domain Action Sequence Tokenizer. DCT, then quantize.
+- **CTDE**: Huấn luyện tập trung, thực thi phi tập trung.
+- **IPPO**: PPO độc lập. Mỗi agent chạy PPO riêng.
+- **COMA**: đa agent phản thực. Tách riêng đóng góp của tôi.
+- **DR**: ngẫu nhiên hóa miền. Các tham số mô phỏng ngẫu nhiên trong huấn luyện.
+- **SI**: nhận dạng hệ thống. Đo robot thực, khớp mô phỏng.
+- **ADR**: Ngẫu nhiên hóa miền tự động. Mở rộng DR khi chính sách cải thiện.
+- **VLA**: thị giác-ngôn ngữ-hành động. Ảnh và chỉ dẫn vào, các hành động ra.
+- **FAST**: Bộ token hóa chuỗi hành động miền tần số. DCT, rồi lượng tử hóa.
 
 ## Rules of thumb
 type: tips
 from: phases/16-multi-agent-and-swarms/20-marl-maddpg-qmix-mappo/docs/en.md, phases/09-reinforcement-learning/10-multi-agent-rl/docs/en.md, phases/09-reinforcement-learning/11-sim-to-real-transfer/docs/en.md, phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot/docs/en.md
 
-- Start with MAPPO for cooperative MARL.
-- Use independent Q only for loosely-coupled tasks.
-- Use self-play for zero-sum games. Use league play for strategy cycles.
-- Log the observation and action stream of every agent.
-- Test on a held-out sim variant before you deploy.
-- Flag a DR range wider than 3× the measured real variability.
-- Close a VLA domain gap with LoRA on 100-1000 task demos.
+- Bắt đầu với MAPPO cho MARL hợp tác.
+- Chỉ dùng Q độc lập cho các tác vụ liên kết lỏng.
+- Dùng tự chơi cho các trò chơi tổng bằng không. Dùng chơi giải đấu cho các chu kỳ chiến lược.
+- Ghi nhật ký luồng quan sát và hành động của mọi agent.
+- Kiểm thử trên một biến thể mô phỏng giữ riêng trước khi bạn triển khai.
+- Đánh dấu một khoảng DR rộng hơn 3× độ biến thiên thực đo được.
+- Khép khoảng cách miền VLA bằng LoRA trên 100-1000 bản minh họa tác vụ.
 
 ## Questions
 type: qa
 from: phases/09-reinforcement-learning/10-multi-agent-rl/docs/en.md, phases/16-multi-agent-and-swarms/20-marl-maddpg-qmix-mappo/docs/en.md, phases/09-reinforcement-learning/11-sim-to-real-transfer/docs/en.md, phases/12-multimodal-ai/21-embodied-vlas-openvla-pi0-groot/docs/en.md
 
-- **Where does independent Q fail?** On tightly-coupled tasks, where one agent must wait.
-- **Why does QMIX allow local argmax?** The mixer is monotonic in each per-agent Q.
-- **What does narrow training do?** Slip 0.0 only drops hard as soon as real slip is above 0.
-- **Why co-fine-tune a VLA?** Robot-only models fail on new instructions.
-- **Why the GR00T split?** Slow planning does not block fast control.
+- **Q độc lập thất bại ở đâu?** Trên các tác vụ liên kết chặt, nơi một agent phải chờ.
+- **Tại sao QMIX cho phép argmax cục bộ?** Bộ trộn đơn điệu theo từng Q của mỗi agent.
+- **Huấn luyện hẹp làm gì?** Chỉ trượt 0.0 suy giảm mạnh ngay khi trượt thực trên 0.
+- **Tại sao cùng fine-tuning một VLA?** Các mô hình chỉ dùng robot thất bại trên các chỉ dẫn mới.
+- **Tại sao phân chia GR00T?** Lập kế hoạch chậm không chặn điều khiển nhanh.

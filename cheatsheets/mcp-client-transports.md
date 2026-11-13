@@ -2,7 +2,7 @@
 id: mcp-client-transports
 title: MCP Clients and Transports
 code: MP
-subtitle: Probe, merge and route MCP 2026-07-28 peers over stdio and Streamable HTTP. Retry MRTR rounds. Frame JSON-RPC.
+subtitle: Thăm dò, gộp và định tuyến các peer MCP 2026-07-28 qua stdio và Streamable HTTP. Thử lại các vòng MRTR. Đóng khung JSON-RPC.
 hue: 190
 sources: phases/11-llm-engineering/14-model-context-protocol, phases/13-tools-and-protocols/08-building-an-mcp-client, phases/13-tools-and-protocols/09-mcp-transports, phases/13-tools-and-protocols/11-mcp-sampling, phases/19-capstone-projects/22-jsonrpc-stdio-transport, projects/mcp-at-scale
 source_hash: d897fd9af9387495
@@ -30,43 +30,43 @@ edge | client | archive | one initialize probe
 type: flow
 from: phases/13-tools-and-protocols/08-building-an-mcp-client/docs/en.md
 
-1. **Client**: sends `server/discover` before any other request.
-2. **Result**: modern. Pick the highest shared version.
-3. **-32022**: modern. Pick from `data.supported`. Retry, new id.
-4. **-32020, -32021**: modern. Fix the request. No `initialize`.
-5. **Timeout, close, unknown error**: ambiguous. Fail closed.
-6. **Allowlisted peer**: one bounded `initialize`. Check `protocolVersion`, `capabilities`, `serverInfo`.
-7. **Era cache**: keep it for the transport lifetime.
+1. **Client**: gửi `server/discover` trước bất kỳ yêu cầu nào khác.
+2. **Kết quả**: hiện đại. Chọn phiên bản dùng chung cao nhất.
+3. **-32022**: hiện đại. Chọn từ `data.supported`. Thử lại, id mới.
+4. **-32020, -32021**: hiện đại. Sửa yêu cầu. Không `initialize`.
+5. **Hết thời gian chờ, đóng, lỗi không rõ**: mơ hồ. Thất bại theo hướng đóng.
+6. **Peer trong danh sách cho phép**: một `initialize` có giới hạn. Kiểm tra `protocolVersion`, `capabilities`, `serverInfo`.
+7. **Cache thời kỳ**: giữ nó trong vòng đời transport.
 
 ## Client tasks in code
 type: task-table
 span: 2
 from: phases/13-tools-and-protocols/08-building-an-mcp-client/code/main.py, phases/13-tools-and-protocols/08-building-an-mcp-client/docs/en.md, phases/13-tools-and-protocols/09-mcp-transports/code/main.py, phases/19-capstone-projects/22-jsonrpc-stdio-transport/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Register a modern peer | `client.add_server("notes", notes)` |
-| Permit one legacy probe | `client.add_server("archive", archive, allow_legacy=True)` |
-| Probe every peer in name order | `client.connect_all()` |
-| List tools of each live peer | `client.discover_tools()` |
-| Reject duplicate names | `client.merge(policy="reject")` |
-| Call by canonical name | `client.call("notes/search", {})` |
-| Mirror body fields into headers | `http_headers_for(message)` |
-| Serve JSON-RPC lines until EOF | `serve(handler, StdioTransport(stdin, stdout))` |
+| Đăng ký một peer hiện đại | `client.add_server("notes", notes)` |
+| Cho phép một lần thăm dò legacy | `client.add_server("archive", archive, allow_legacy=True)` |
+| Thăm dò mọi peer theo thứ tự tên | `client.connect_all()` |
+| Liệt kê các công cụ của từng peer đang hoạt động | `client.discover_tools()` |
+| Từ chối các tên trùng lặp | `client.merge(policy="reject")` |
+| Gọi theo tên chuẩn | `client.call("notes/search", {})` |
+| Phản chiếu các trường nội dung vào các header | `http_headers_for(message)` |
+| Phục vụ các dòng JSON-RPC đến EOF | `serve(handler, StdioTransport(stdin, stdout))` |
 
 ## Run the lessons
 type: command-table
 from: phases/11-llm-engineering/14-model-context-protocol/docs/en.md, phases/13-tools-and-protocols/08-building-an-mcp-client/docs/en.md, phases/13-tools-and-protocols/09-mcp-transports/docs/en.md, phases/13-tools-and-protocols/09-mcp-transports/code/main.py, phases/13-tools-and-protocols/11-mcp-sampling/docs/en.md, phases/19-capstone-projects/22-jsonrpc-stdio-transport/code/main.py
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python3 code/main.py` | 11.14: discovers `demo-server` at `2026-07-28` |
-| `python3 main.py` | 13.08 in `code/`: peers, merged tools, calls |
-| `python3 main.py --probe` | 13.09: runs the HTTP probe on a free port |
-| `python3 main.py --serve` | 13.09: serves `http://127.0.0.1:8017/mcp` |
-| `python3 main.py` | 13.11 in `code/`: request ids `[1, 2, 3]` |
-| `python3 code/main.py` | 19.22: BytesIO demo, prints `server_responses` |
-| `python3 -m unittest discover tests -v` | Runs the tests from `code/` |
+| `python3 code/main.py` | 11.14: khám phá `demo-server` tại `2026-07-28` |
+| `python3 main.py` | 13.08 trong `code/`: các peer, công cụ được gộp, các lần gọi |
+| `python3 main.py --probe` | 13.09: chạy thăm dò HTTP trên một cổng trống |
+| `python3 main.py --serve` | 13.09: phục vụ `http://127.0.0.1:8017/mcp` |
+| `python3 main.py` | 13.11 trong `code/`: các id yêu cầu `[1, 2, 3]` |
+| `python3 code/main.py` | 19.22: minh họa BytesIO, in `server_responses` |
+| `python3 -m unittest discover tests -v` | Chạy các kiểm thử từ `code/` |
 
 ## Stamp every modern request
 type: annotated-code
@@ -88,86 +88,86 @@ RECOGNIZED_MODERN_ERRORS = {-32020, -32021, -32022}              # never downgra
 type: comparison
 from: phases/13-tools-and-protocols/09-mcp-transports/docs/en.md, phases/11-llm-engineering/14-model-context-protocol/docs/en.md
 
-| Factor | stdio | Streamable HTTP |
+| Yếu tố | stdio | Streamable HTTP |
 |---|---|---|
-| Use it for | Client-launched subprocess | Network service |
-| Framing | One UTF-8 JSON-RPC message per line | One JSON-RPC message per POST |
-| Version context | `params._meta` | `params._meta` plus mirrored headers |
-| Response | One line on stdout | JSON or request-scoped SSE |
-| Notification | No response line | `202 Accepted`, no body |
-| Diagnostics | stderr only | HTTP status plus JSON-RPC error |
-| Change events | Reopen after restart | `subscriptions/listen` POST stream |
-| Safety | Exit on stdin EOF | Validate `Origin`, bind `127.0.0.1` |
+| Dùng cho | Tiến trình con do client khởi chạy | Dịch vụ mạng |
+| Đóng khung | Một thông điệp JSON-RPC UTF-8 mỗi dòng | Một thông điệp JSON-RPC mỗi POST |
+| Ngữ cảnh phiên bản | `params._meta` | `params._meta` cộng các header được phản chiếu |
+| Phản hồi | Một dòng trên stdout | JSON hoặc SSE theo phạm vi yêu cầu |
+| Thông báo | Không có dòng phản hồi | `202 Accepted`, không có nội dung |
+| Chẩn đoán | Chỉ stderr | Trạng thái HTTP cộng lỗi JSON-RPC |
+| Các sự kiện thay đổi | Mở lại sau khi khởi động lại | Luồng POST `subscriptions/listen` |
+| An toàn | Thoát khi stdin EOF | Xác thực `Origin`, bind `127.0.0.1` |
 
 ## MRTR round for Sampling
 type: flow
 from: phases/13-tools-and-protocols/11-mcp-sampling/docs/en.md, phases/13-tools-and-protocols/11-mcp-sampling/code/main.py
 
-1. **Client**: calls `tools/call`. Capabilities hold `sampling`.
-2. **Server**: returns `input_required`, `inputRequests`, `requestState`.
-3. **Client**: checks policy and asks its model.
-4. **Client**: same method and arguments, new id, `inputResponses`, exact `requestState`.
-5. **Server**: verifies HMAC, principal, arguments digest, expiry.
-6. **Server**: last round returns `resultType: "complete"`.
+1. **Client**: gọi `tools/call`. Các capability chứa `sampling`.
+2. **Server**: trả về `input_required`, `inputRequests`, `requestState`.
+3. **Client**: kiểm tra chính sách và hỏi mô hình của nó.
+4. **Client**: cùng phương thức và đối số, id mới, `inputResponses`, `requestState` chính xác.
+5. **Server**: xác minh HMAC, principal, digest đối số, hạn hết hiệu lực.
+6. **Server**: vòng cuối trả về `resultType: "complete"`.
 
 ## Defaults in the lesson code
 type: defaults
 from: phases/13-tools-and-protocols/08-building-an-mcp-client/code/main.py, phases/13-tools-and-protocols/09-mcp-transports/code/main.py, phases/13-tools-and-protocols/11-mcp-sampling/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `discovery_timeout_ms` | 1_000 | Must be positive |
-| `legacy_probe_timeout_ms` | 1_000 | Passed to the transport adapter |
-| `merge` policy | prefix-on-collision | Or `reject` |
-| Discovery `ttl_ms` | 3_600_000 | `cache_scope="public"` |
-| `MAX_REQUEST_BYTES` | 1_048_576 | Larger body gives `-32700` |
-| `READ_TIMEOUT_SECONDS` | 5.0 | Socket timeout on the body read |
-| `maxTokens` | 400 | Per embedded sampling request |
-| `requestState` expiry | 300 | Seconds after the first call |
+| `discovery_timeout_ms` | 1_000 | Phải dương |
+| `legacy_probe_timeout_ms` | 1_000 | Được truyền đến adapter transport |
+| Chính sách `merge` | prefix-on-collision | Hoặc `reject` |
+| Khám phá `ttl_ms` | 3_600_000 | `cache_scope="public"` |
+| `MAX_REQUEST_BYTES` | 1_048_576 | Nội dung lớn hơn cho `-32700` |
+| `READ_TIMEOUT_SECONDS` | 5.0 | Thời gian chờ socket khi đọc nội dung |
+| `maxTokens` | 400 | Mỗi yêu cầu sampling nhúng |
+| Hạn hết hiệu lực `requestState` | 300 | Giây sau lần gọi đầu |
 
 ## Status and error codes
 type: troubleshooting
 from: phases/13-tools-and-protocols/09-mcp-transports/docs/en.md, phases/13-tools-and-protocols/09-mcp-transports/code/main.py, phases/11-llm-engineering/14-model-context-protocol/docs/en.md, phases/13-tools-and-protocols/11-mcp-sampling/docs/en.md, phases/19-capstone-projects/22-jsonrpc-stdio-transport/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| HTTP 400, `-32020` | Header missing or differs from body | Build headers from the final body |
-| HTTP 400, `-32022` | Version not supported | Retry with a value from `supported` |
-| `-32021` | Client lacks a required capability | Read `data.requiredCapabilities` |
-| `-32602` | Missing `_meta` or bad `requestState` | Send `_meta` and echo the state |
-| HTTP 403 | `Origin` not in the allowlist | Use an exact origin match |
-| HTTP 404, `-32601` | Unknown modern method | Do not treat it as legacy proof |
-| HTTP 405 | GET or DELETE on `/mcp` | Use POST and `subscriptions/listen` |
-| `-32700`, id null | One stdio line is broken JSON | Loop continues with the next line |
+| HTTP 400, `-32020` | Header thiếu hoặc khác với nội dung | Tạo các header từ nội dung cuối cùng |
+| HTTP 400, `-32022` | Phiên bản không được hỗ trợ | Thử lại với một giá trị từ `supported` |
+| `-32021` | Client thiếu một capability bắt buộc | Đọc `data.requiredCapabilities` |
+| `-32602` | Thiếu `_meta` hoặc `requestState` không hợp lệ | Gửi `_meta` và phản hồi nguyên trạng trạng thái |
+| HTTP 403 | `Origin` không có trong danh sách cho phép | Dùng khớp origin chính xác |
+| HTTP 404, `-32601` | Phương thức hiện đại không rõ | Không coi nó là bằng chứng legacy |
+| HTTP 405 | GET hoặc DELETE trên `/mcp` | Dùng POST và `subscriptions/listen` |
+| `-32700`, id null | Một dòng stdio là JSON hỏng | Vòng lặp tiếp tục với dòng tiếp theo |
 
 ## Questions
 type: qa
 from: phases/13-tools-and-protocols/08-building-an-mcp-client/docs/en.md, phases/13-tools-and-protocols/09-mcp-transports/docs/en.md, phases/13-tools-and-protocols/11-mcp-sampling/docs/en.md
 
-- **Is -32601 proof of a legacy server?** No. It only lets an allowlisted peer get one probe.
-- **Can a stream resume?** No. `Last-Event-ID` is ignored. Send a new request with a new id.
-- **Where does workflow state go?** In a server-minted handle that the client passes as an argument.
-- **Can the server call the client?** No. It returns `input_required` and the client retries.
-- **Do model preferences sum to one?** No. They are independent hints.
+- **-32601 có phải bằng chứng về một máy chủ legacy không?** Không. Nó chỉ cho một peer trong danh sách cho phép được một lần thăm dò.
+- **Một luồng có thể tiếp tục không?** Không. `Last-Event-ID` bị bỏ qua. Gửi một yêu cầu mới với một id mới.
+- **Trạng thái workflow đi đâu?** Trong một handle do server tạo mà client truyền làm đối số.
+- **Server có thể gọi client không?** Không. Nó trả về `input_required` và client thử lại.
+- **Các ưu tiên mô hình có tổng bằng một không?** Không. Chúng là các gợi ý độc lập.
 
 ## Project: MCP Tool Discovery Workbench
 type: command-table
 span: 2
 from: projects/mcp-at-scale/README.md, projects/mcp-at-scale/API.md, projects/mcp-at-scale/project.json, projects/mcp-at-scale/solution
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python3 scripts/project_test.py mcp-at-scale --all --path <dir> --strict` | Runs the grader. Init first with `--init <dir>` |
-| `python3 cli.py samples/inventory.json --query "pods count" --max-chars 500` | Best schemas inside the budget |
-| `python3 cli.py /absolute/inventory.json --serve` | stdio server with `catalog_search` |
-| Checks | Before initialize: -32002. Pages of 32 tools. 250 names across 8 pages |
+| `python3 scripts/project_test.py mcp-at-scale --all --path <dir> --strict` | Chạy trình chấm điểm. Khởi tạo trước bằng `--init <dir>` |
+| `python3 cli.py samples/inventory.json --query "pods count" --max-chars 500` | Các lược đồ tốt nhất trong ngân sách |
+| `python3 cli.py /absolute/inventory.json --serve` | Máy chủ stdio với `catalog_search` |
+| Các phép kiểm tra | Trước initialize: -32002. Các trang 32 công cụ. 250 tên trên 8 trang |
 
 ## Tips
 type: tips
 from: phases/13-tools-and-protocols/08-building-an-mcp-client/docs/en.md, phases/13-tools-and-protocols/09-mcp-transports/docs/en.md, phases/13-tools-and-protocols/11-mcp-sampling/docs/en.md
 
-- Inspect the final serialized request.
-- Send a non-ASCII `Mcp-Name` as `=?base64?{Base64EncodedValue}?=`.
-- Cap MRTR rounds. Validate each sampling response.
-- On stream loss, reissue `subscriptions/listen` and refetch.
-- Under stdio, write diagnostics to stderr.
+- Kiểm tra yêu cầu được tuần tự hóa cuối cùng.
+- Gửi một `Mcp-Name` không phải ASCII dưới dạng `=?base64?{Base64EncodedValue}?=`.
+- Giới hạn các vòng MRTR. Xác thực từng phản hồi sampling.
+- Khi mất luồng, gửi lại `subscriptions/listen` và tìm nạp lại.
+- Dưới stdio, ghi các chẩn đoán vào stderr.

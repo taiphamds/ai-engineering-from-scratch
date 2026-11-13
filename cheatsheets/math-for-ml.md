@@ -2,7 +2,7 @@
 id: math-for-ml
 title: Math for Machine Learning
 code: MM
-subtitle: Gradients, probability, information, optimizers, decompositions and float safety. NumPy, SciPy and PyTorch.
+subtitle: Các gradient, xác suất, thông tin, bộ tối ưu hóa, phép phân rã và an toàn float. NumPy, SciPy và PyTorch.
 hue: 260
 sources: phases/01-math-foundations/02-vectors-matrices-operations, phases/01-math-foundations/04-calculus-for-ml, phases/01-math-foundations/05-chain-rule-and-autodiff, phases/01-math-foundations/06-probability-and-distributions, phases/01-math-foundations/07-bayes-theorem, phases/01-math-foundations/08-optimization, phases/01-math-foundations/09-information-theory, phases/01-math-foundations/10-dimensionality-reduction, phases/01-math-foundations/11-singular-value-decomposition, phases/01-math-foundations/12-tensor-operations, phases/01-math-foundations/13-numerical-stability, phases/01-math-foundations/14-norms-and-distances, phases/01-math-foundations/16-sampling-methods, phases/01-math-foundations/17-linear-systems
 source_hash: 9cf5b9af88d8d2f2
@@ -32,57 +32,57 @@ edge | relu | seed | backward
 type: concepts
 from: phases/01-math-foundations/05-chain-rule-and-autodiff/docs/en.md, phases/01-math-foundations/07-bayes-theorem/docs/en.md, phases/01-math-foundations/09-information-theory/docs/en.md, phases/01-math-foundations/13-numerical-stability/docs/en.md, phases/01-math-foundations/14-norms-and-distances/docs/en.md, phases/01-math-foundations/11-singular-value-decomposition/docs/en.md
 
-- **Chain rule**: $\frac{dy}{dx} = f'(g(x)) \cdot g'(x)$
+- **Quy tắc dây chuyền**: $\frac{dy}{dx} = f'(g(x)) \cdot g'(x)$
 - **Bayes**: $P(A \mid B) = \frac{P(B \mid A) \cdot P(A)}{P(B)}$
 - **Entropy**: $H(P) = -\sum_{x} p(x) \log(p(x))$
 - **Cross-entropy**: $H(P, Q) = -\sum_{x} p(x) \log(q(x))$
-- **KL divergence**: $D_{KL}(P \,\|\, Q) = H(P, Q) - H(P)$. Not symmetric.
+- **Phân kỳ KL**: $D_{KL}(P \,\|\, Q) = H(P, Q) - H(P)$. Không đối xứng.
 - **Log-sum-exp**: $\log \sum_i e^{x_i} = \max(x) + \log \sum_i e^{x_i - \max(x)}$
-- **Cosine similarity**: $\frac{a \cdot b}{\lVert a \rVert_2 \, \lVert b \rVert_2}$, from -1 to +1
-- **SVD**: $A = U \Sigma V^T$. Rank $k$: $A_k = U_k \Sigma_k V_k^T$
+- **Độ tương tự cosine**: $\frac{a \cdot b}{\lVert a \rVert_2 \, \lVert b \rVert_2}$, từ -1 đến +1
+- **SVD**: $A = U \Sigma V^T$. Hạng $k$: $A_k = U_k \Sigma_k V_k^T$
 
 ## Update rules
 type: concepts
 from: phases/01-math-foundations/08-optimization/docs/en.md, phases/01-math-foundations/04-calculus-for-ml/docs/en.md, phases/01-math-foundations/16-sampling-methods/docs/en.md
 
-- **Gradient descent**: $w = w - \text{lr} \cdot \text{gradient}$
-- **Momentum**: $v = \beta v + \text{gradient}$, then $w = w - \text{lr} \cdot v$
-- **Adam moments**: $m = \beta_1 m + (1 - \beta_1) g$, $v = \beta_2 v + (1 - \beta_2) g^2$
-- **Bias correction**: $\hat{m} = m / (1 - \beta_1^t)$, $\hat{v} = v / (1 - \beta_2^t)$
-- **Adam step**: $w = w - \text{lr} \cdot \hat{m} / (\sqrt{\hat{v}} + \epsilon)$
-- **Cosine schedule**: $\text{lr}_{\min} + 0.5 (\text{lr}_{\max} - \text{lr}_{\min})(1 + \cos(\pi t / T))$
-- **Newton step**: $w_{\text{new}} = w_{\text{old}} - H^{-1} \cdot \text{gradient}$
+- **Hạ gradient**: $w = w - \text{lr} \cdot \text{gradient}$
+- **Momentum**: $v = \beta v + \text{gradient}$, rồi $w = w - \text{lr} \cdot v$
+- **Các moment Adam**: $m = \beta_1 m + (1 - \beta_1) g$, $v = \beta_2 v + (1 - \beta_2) g^2$
+- **Hiệu chỉnh độ chệch**: $\hat{m} = m / (1 - \beta_1^t)$, $\hat{v} = v / (1 - \beta_2^t)$
+- **Bước Adam**: $w = w - \text{lr} \cdot \hat{m} / (\sqrt{\hat{v}} + \epsilon)$
+- **Lịch trình cosine**: $\text{lr}_{\min} + 0.5 (\text{lr}_{\max} - \text{lr}_{\min})(1 + \cos(\pi t / T))$
+- **Bước Newton**: $w_{\text{new}} = w_{\text{old}} - H^{-1} \cdot \text{gradient}$
 - **Temperature**: $p_i = e^{z_i / T} / \sum_j e^{z_j / T}$
 
 ## Tasks in NumPy
 type: task-table
 from: phases/01-math-foundations/02-vectors-matrices-operations/docs/en.md, phases/01-math-foundations/11-singular-value-decomposition/docs/en.md, phases/01-math-foundations/17-linear-systems/docs/en.md, phases/01-math-foundations/14-norms-and-distances/docs/en.md, phases/01-math-foundations/12-tensor-operations/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Dense layer | `np.maximum(0, weights @ inputs + bias)` |
-| Solve a square system | `np.linalg.solve(A, b)` |
-| Least squares | `np.linalg.lstsq(X, y, rcond=None)[0]` |
-| Thin SVD | `U, S, Vt = np.linalg.svd(A, full_matrices=False)` |
-| Rank k approximation | `U[:, :k] @ np.diag(S[:k]) @ Vt[:k, :]` |
-| Pseudoinverse solve | `np.linalg.pinv(A) @ b` |
-| Row norms | `np.linalg.norm(X, axis=1, keepdims=True)` |
-| Batched matmul | `np.einsum("bij,bjk->bik", batch_A, batch_B)` |
+| Lớp dense | `np.maximum(0, weights @ inputs + bias)` |
+| Giải một hệ vuông | `np.linalg.solve(A, b)` |
+| Bình phương tối thiểu | `np.linalg.lstsq(X, y, rcond=None)[0]` |
+| SVD mỏng | `U, S, Vt = np.linalg.svd(A, full_matrices=False)` |
+| Xấp xỉ hạng k | `U[:, :k] @ np.diag(S[:k]) @ Vt[:k, :]` |
+| Giải bằng nghịch đảo giả | `np.linalg.pinv(A) @ b` |
+| Các chuẩn hàng | `np.linalg.norm(X, axis=1, keepdims=True)` |
+| Matmul theo batch | `np.einsum("bij,bjk->bik", batch_A, batch_B)` |
 
 ## Tasks in PyTorch and SciPy
 type: task-table
 from: phases/01-math-foundations/08-optimization/docs/en.md, phases/01-math-foundations/13-numerical-stability/docs/en.md, phases/01-math-foundations/16-sampling-methods/docs/en.md, phases/01-math-foundations/10-dimensionality-reduction/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| AdamW for transformers | `torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=0.01)` |
-| Cosine schedule | `torch.optim.lr_scheduler.CosineAnnealingLR(adam, T_max=100)` |
-| Clip by norm | `torch.nn.utils.clip_grad_norm_()` |
-| Check a backward pass | `torch.autograd.gradcheck()` |
-| Stable log of softmax | `torch.nn.functional.log_softmax()` |
-| Inverse CDF of N(0, 1) | `stats.norm(loc=0, scale=1).ppf(0.975)` |
-| PCA to 2D | `SklearnPCA(n_components=2).fit_transform(X)` |
-| t-SNE to 2D | `TSNE(n_components=2, perplexity=30, random_state=42)` |
+| AdamW cho các transformer | `torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=0.01)` |
+| Lịch trình cosine | `torch.optim.lr_scheduler.CosineAnnealingLR(adam, T_max=100)` |
+| Cắt theo chuẩn | `torch.nn.utils.clip_grad_norm_()` |
+| Kiểm tra một lượt lan truyền ngược | `torch.autograd.gradcheck()` |
+| Log ổn định của softmax | `torch.nn.functional.log_softmax()` |
+| CDF nghịch đảo của N(0, 1) | `stats.norm(loc=0, scale=1).ppf(0.975)` |
+| PCA về 2D | `SklearnPCA(n_components=2).fit_transform(X)` |
+| t-SNE về 2D | `TSNE(n_components=2, perplexity=30, random_state=42)` |
 
 ## Autograd in a few lines
 type: annotated-code
@@ -129,61 +129,61 @@ def cross_entropy_stable(true_class, logits):
 type: flow
 from: phases/01-math-foundations/10-dimensionality-reduction/docs/en.md, phases/01-math-foundations/11-singular-value-decomposition/docs/en.md
 
-1. **Center**: subtract the mean from each feature.
-2. **Covariance**: $C = \frac{1}{n-1} X^T X$ for centered X.
-3. **Decompose**: call `np.linalg.svd(A)` on the data. Avoid eig of $A^T A$.
-4. **Components**: the right singular vectors V are the principal components.
-5. **Variance**: component i explains $\sigma_i^2 / (n-1)$.
-6. **Choose k**: keep components up to 90 to 95% cumulative variance.
-7. **Project**: keep the top k directions and drop the rest.
+1. **Định tâm**: trừ trung bình khỏi từng đặc trưng.
+2. **Hiệp phương sai**: $C = \frac{1}{n-1} X^T X$ cho X đã định tâm.
+3. **Phân rã**: gọi `np.linalg.svd(A)` trên dữ liệu. Tránh eig của $A^T A$.
+4. **Các thành phần**: các vector kỳ dị phải V là các thành phần chính.
+5. **Phương sai**: thành phần i giải thích $\sigma_i^2 / (n-1)$.
+6. **Chọn k**: giữ các thành phần đến 90 đến 95% phương sai tích lũy.
+7. **Chiếu**: giữ top k hướng và loại phần còn lại.
 
 ## Defaults and numbers
 type: defaults
 from: phases/01-math-foundations/08-optimization/docs/en.md, phases/01-math-foundations/13-numerical-stability/docs/en.md, phases/01-math-foundations/16-sampling-methods/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Adam lr | 0.001 | start here for most problems |
-| Adam beta2 | 0.999 | beta1 is 0.9 |
-| Adam epsilon | 1e-8 | avoids division by zero |
-| SGD momentum lr | 0.01 | with momentum 0.9 |
-| Gradient check h | 1e-5 | 1e-5 to 1e-7 is typical |
-| Transformer max_norm | 1.0 | 0.5 for RL, 5.0 for simpler nets |
-| Dynamic loss scale start | 65536 | halve on inf, double after N clean steps |
-| Top-p | 0.9 | with temperature 0.7 for general use |
+| Adam lr | 0.001 | bắt đầu ở đây cho phần lớn bài toán |
+| Adam beta2 | 0.999 | beta1 là 0.9 |
+| Adam epsilon | 1e-8 | tránh phép chia cho không |
+| SGD momentum lr | 0.01 | với momentum 0.9 |
+| Kiểm tra gradient h | 1e-5 | 1e-5 đến 1e-7 là thông thường |
+| Transformer max_norm | 1.0 | 0.5 cho RL, 5.0 cho các mạng đơn giản hơn |
+| Thang loss động bắt đầu | 65536 | giảm một nửa khi có inf, tăng gấp đôi sau N bước sạch |
+| Top-p | 0.9 | với temperature 0.7 cho sử dụng chung |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/01-math-foundations/13-numerical-stability/docs/en.md, phases/01-math-foundations/17-linear-systems/docs/en.md, phases/01-math-foundations/07-bayes-theorem/docs/en.md, phases/01-math-foundations/08-optimization/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Loss is NaN after a few epochs | softmax overflow or lr too high | stable softmax, lower lr, clip gradients |
-| Loss stuck at log(num_classes) | near uniform outputs | check labels, loss function, dead ReLUs |
-| Accuracy 1 to 3% low with float16 | gradient underflow | dynamic loss scaling or bfloat16 |
-| Gradient norm 0.0 in some layers | dead ReLU or float16 underflow | LeakyReLU or GELU, gradient scaling |
-| Results differ across GPUs | float addition is not associative | `torch.use_deterministic_algorithms(True)` |
-| `0.1 + 0.2 == 0.3` is False | 0.1 is not exact in binary | `math.isclose()` or a tolerance |
-| Solution changes a lot for small input changes | large condition number | add $\lambda I$ or drop collinear features |
-| One unseen word zeroes Naive Bayes | MLE gives probability zero | Laplace smoothing, add 1 to counts |
+| Loss là NaN sau một vài epoch | tràn trên softmax hoặc lr quá cao | softmax ổn định, lr thấp hơn, cắt các gradient |
+| Loss kẹt ở log(num_classes) | các đầu ra gần đều | kiểm tra các nhãn, hàm loss, các ReLU chết |
+| Độ chính xác thấp 1 đến 3% với float16 | tràn dưới gradient | loss scaling động hoặc bfloat16 |
+| Chuẩn gradient 0.0 trong một số lớp | ReLU chết hoặc tràn dưới float16 | LeakyReLU hoặc GELU, đổi tỷ lệ gradient |
+| Các kết quả khác nhau giữa các GPU | phép cộng float không có tính kết hợp | `torch.use_deterministic_algorithms(True)` |
+| `0.1 + 0.2 == 0.3` là False | 0.1 không chính xác trong nhị phân | `math.isclose()` hoặc một dung sai |
+| Nghiệm thay đổi nhiều khi đầu vào thay đổi nhỏ | số điều kiện lớn | thêm $\lambda I$ hoặc loại các đặc trưng cộng tuyến |
+| Một từ chưa thấy đặt Naive Bayes về không | MLE cho xác suất không | Làm trơn Laplace, thêm 1 vào các số đếm |
 
 ## Questions
 type: qa
 from: phases/01-math-foundations/05-chain-rule-and-autodiff/docs/en.md, phases/01-math-foundations/09-information-theory/docs/en.md, phases/01-math-foundations/13-numerical-stability/docs/en.md, phases/01-math-foundations/11-singular-value-decomposition/docs/en.md, phases/01-math-foundations/16-sampling-methods/docs/en.md
 
-- **Why reverse mode?** Many inputs and one loss. One backward pass gives all gradients.
-- **Why cross-entropy?** Minimizing it maximizes the likelihood of the data.
-- **Why bfloat16 for training?** It has the float32 range, so values above 65,504 do not overflow.
-- **Why SVD and not the eigenvectors of A.T @ A?** That product squares the condition number.
-- **Why the reparameterization trick?** $z = \mu + \sigma \epsilon$ lets gradients flow through $\mu$ and $\sigma$.
+- **Tại sao chế độ ngược?** Nhiều đầu vào và một loss. Một lượt lan truyền ngược cho mọi gradient.
+- **Tại sao cross-entropy?** Tối thiểu hóa nó tối đa hóa likelihood của dữ liệu.
+- **Tại sao bfloat16 cho huấn luyện?** Nó có khoảng float32, nên các giá trị trên 65,504 không tràn trên.
+- **Tại sao SVD mà không phải các vector riêng của A.T @ A?** Tích đó bình phương số điều kiện.
+- **Tại sao thủ thuật tái tham số hóa?** $z = \mu + \sigma \epsilon$ cho phép các gradient chảy qua $\mu$ và $\sigma$.
 
 ## Tips
 type: tips
 from: phases/01-math-foundations/02-vectors-matrices-operations/docs/en.md, phases/01-math-foundations/13-numerical-stability/docs/en.md, phases/01-math-foundations/07-bayes-theorem/docs/en.md, phases/01-math-foundations/09-information-theory/docs/en.md, phases/01-math-foundations/08-optimization/docs/en.md
 
-- Check shapes: `(m x n) @ (n x p) = (m x p)`.
-- Sum log probabilities. Do not multiply many small probabilities.
-- Never compare floats with `==`.
-- Check gradients when you write a new layer or loss.
-- Perplexity is the exponential of cross-entropy in nats.
-- In a gradient check, a relative error below 1e-5 is acceptable.
+- Kiểm tra các kích thước: `(m x n) @ (n x p) = (m x p)`.
+- Cộng các log xác suất. Không nhân nhiều xác suất nhỏ.
+- Không bao giờ so sánh các float bằng `==`.
+- Kiểm tra các gradient khi bạn viết một lớp hoặc loss mới.
+- Perplexity là hàm mũ của cross-entropy theo nat.
+- Trong một phép kiểm tra gradient, sai số tương đối dưới 1e-5 là chấp nhận được.
