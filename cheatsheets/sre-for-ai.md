@@ -2,7 +2,7 @@
 id: sre-for-ai
 title: SRE, Incidents and Postmortems for AI
 code: IP
-subtitle: Triage LLM incidents with agents, gate every fix, write evidence-bound postmortems and compact logs for an assistant.
+subtitle: Triage các sự cố LLM với các agent, gate mọi bản sửa, viết các postmortem gắn với bằng chứng và nén log cho một trợ lý.
 hue: 352
 sources: phases/17-infrastructure-and-production/23-sre-for-ai, phases/17-infrastructure-and-production/24-chaos-engineering-llm, phases/19-capstone-projects/06-devops-troubleshooting-agent, projects/postmortem-writer, projects/log-volume-reduction-lab
 source_hash: 3245264d2ae57f3e
@@ -12,28 +12,28 @@ source_hash: 3245264d2ae57f3e
 type: troubleshooting
 from: phases/17-infrastructure-and-production/23-sre-for-ai/code/main.py, phases/17-infrastructure-and-production/23-sre-for-ai/docs/en.md, phases/19-capstone-projects/06-devops-troubleshooting-agent/code/ts/src/agent.ts, phases/19-capstone-projects/06-devops-troubleshooting-agent/docs/en.md, phases/19-capstone-projects/06-devops-troubleshooting-agent/code/main.py, projects/log-volume-reduction-lab/README.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| High error rate in checkout | vLLM OOM from KV cache spike | Restart pod. Lower `--gpu-memory-utilization` to 0.85 |
-| GPU memory at 98% before the spike | KV cache OOM under burst concurrency | Apply runbook RB-017 |
-| Two models disagree on root cause | Possible hallucinated root cause | Escalate with both hypotheses visible |
-| Pod OOMKilled twice in 10m | Memory request 256Mi too low | Request 512Mi, limit 1Gi |
-| CrashLoopBackOff on auth-svc | Probe path changed to /ready | Revert the probe path to /healthz |
-| Image `checkout-api:v2.41` fails /healthz | Bad rollout 14m ago | Roll back to v2.40 after approval |
-| `blocked: no slack approval` | Destructive tool with no approver | Get the Slack card approved |
-| Rare disk-full line lost from context | Uniform sampling with budget 8 | Use the `rarity` policy |
+| Tỷ lệ lỗi cao trong checkout | OOM vLLM từ đột biến KV cache | Khởi động lại pod. Giảm `--gpu-memory-utilization` xuống 0.85 |
+| Bộ nhớ GPU tại 98% trước đột biến | OOM KV cache dưới mức đồng thời tăng đột biến | Áp dụng runbook RB-017 |
+| Hai mô hình bất đồng về nguyên nhân gốc | Nguyên nhân gốc có thể bị ảo giác | Chuyển cấp với cả hai giả thuyết nhìn thấy được |
+| Pod OOMKilled hai lần trong 10m | Yêu cầu bộ nhớ 256Mi quá thấp | Yêu cầu 512Mi, giới hạn 1Gi |
+| CrashLoopBackOff trên auth-svc | Đường dẫn probe đổi thành /ready | Hoàn nguyên đường dẫn probe về /healthz |
+| Image `checkout-api:v2.41` thất bại /healthz | Rollout không hợp lệ 14m trước | Rollback về v2.40 sau phê duyệt |
+| `blocked: no slack approval` | Công cụ phá hủy không có người phê duyệt | Lấy phê duyệt thẻ Slack |
+| Dòng disk-full hiếm bị mất khỏi ngữ cảnh | Lấy mẫu đồng đều với ngân sách 8 | Sử dụng chính sách `rarity` |
 
 ## Multi-agent triage
 type: flow
 from: phases/17-infrastructure-and-production/23-sre-for-ai/docs/en.md, phases/17-infrastructure-and-production/23-sre-for-ai/code/main.py
 
-1. **Supervisor**: breaks the incident into sub-queries.
-2. **Log agent**: log search. Finds the most common error pattern.
-3. **Metric agent**: PromQL. Finds the GPU memory spike before the errors.
-4. **Runbook agent**: doc retrieval. Matches a known runbook.
-5. **Supervisor**: groups root causes. Two or more agents in agreement means confidence.
-6. **Human**: approves or redirects the hypothesis and evidence.
-7. **Action**: a narrow safe action only, for example restart pod.
+1. **Supervisor**: chia sự cố thành các truy vấn phụ.
+2. **Agent log**: tìm kiếm log. Tìm mẫu lỗi phổ biến nhất.
+3. **Agent chỉ số**: PromQL. Tìm đột biến bộ nhớ GPU trước các lỗi.
+4. **Agent runbook**: truy xuất tài liệu. Khớp một runbook đã biết.
+5. **Supervisor**: nhóm các nguyên nhân gốc. Hai hoặc nhiều agent đồng thuận nghĩa là có độ tin cậy.
+6. **Con người**: phê duyệt hoặc chuyển hướng giả thuyết và bằng chứng.
+7. **Hành động**: chỉ một hành động an toàn hẹp, ví dụ khởi động lại pod.
 
 ## K8s troubleshooting agent
 type: architecture
@@ -61,15 +61,15 @@ edge | argo | audit | append
 type: comparison
 from: phases/17-infrastructure-and-production/23-sre-for-ai/docs/en.md, phases/19-capstone-projects/06-devops-troubleshooting-agent/code/main.py, phases/19-capstone-projects/06-devops-troubleshooting-agent/docs/en.md
 
-| Factor | Safe, narrow | Not safe, broad |
+| Yếu tố | An toàn, hẹp | Không an toàn, rộng |
 |---|---|---|
-| Pods and code | Restart pod | Deploy new code |
-| Deploys | Revert a specific deploy | Change service topology |
-| Capacity | Scale within pre-approved bounds | Modify resource limits |
-| Config and access | Enable a pre-approved feature flag | Change IAM, alter databases |
-| RBAC verbs | get, list, describe | delete, exec, scale |
-| Capstone tools | `kubectl_get`, `promql`, `logql` | `kubectl_delete`, `argocd_rollback` |
-| Gate | Runs at once | Needs Slack approval |
+| Pod và mã | Khởi động lại pod | Triển khai mã mới |
+| Các lần triển khai | Hoàn nguyên một lần triển khai cụ thể | Thay đổi cấu trúc liên kết dịch vụ |
+| Dung lượng | Scale trong các giới hạn đã phê duyệt trước | Sửa các giới hạn tài nguyên |
+| Cấu hình và truy cập | Bật một feature flag đã phê duyệt trước | Thay đổi IAM, sửa các cơ sở dữ liệu |
+| Các động từ RBAC | get, list, describe | delete, exec, scale |
+| Các công cụ capstone | `kubectl_get`, `promql`, `logql` | `kubectl_delete`, `argocd_rollback` |
+| Gate | Chạy ngay | Cần phê duyệt Slack |
 
 ## Hypothesis score
 type: annotated-code
@@ -91,76 +91,76 @@ type: task-table
 span: 2
 from: phases/17-infrastructure-and-production/23-sre-for-ai/docs/en.md, phases/19-capstone-projects/06-devops-troubleshooting-agent/code/main.py, phases/19-capstone-projects/06-devops-troubleshooting-agent/code/ts/README.md, projects/postmortem-writer/README.md, projects/log-volume-reduction-lab/README.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Multi-agent triage simulator, lesson 23 | `code/main.py` |
-| K8s graph agent with approval gate | `python main.py` |
-| Slack skeleton self-check, then tests | `npm start` and `npm test` |
-| Slack interactive server | `npm run serve` |
-| Postmortem packet from the examples | `go run . --events ../examples/events.jsonl --review ../examples/review.json --out /tmp/incident-packet` |
-| Build the log context tool | `rustc --edition 2021 main.rs -o /tmp/log-context` |
-| Compact logs, budget 8, rarity | `/tmp/log-context fixtures/burst.log 8 rarity /tmp/context.jsonl` |
-| Rare-template coverage report | `python3 main.py fixtures/burst.log /tmp/context.jsonl --out /tmp/coverage.json` |
+| Bộ mô phỏng triage đa agent, bài học 23 | `code/main.py` |
+| Agent đồ thị K8s với gate phê duyệt | `python main.py` |
+| Tự kiểm tra khung Slack, rồi các kiểm thử | `npm start` và `npm test` |
+| Máy chủ tương tác Slack | `npm run serve` |
+| Gói postmortem từ các ví dụ | `go run . --events ../examples/events.jsonl --review ../examples/review.json --out /tmp/incident-packet` |
+| Build công cụ ngữ cảnh log | `rustc --edition 2021 main.rs -o /tmp/log-context` |
+| Nén log, ngân sách 8, rarity | `/tmp/log-context fixtures/burst.log 8 rarity /tmp/context.jsonl` |
+| Báo cáo độ bao phủ mẫu hiếm | `python3 main.py fixtures/burst.log /tmp/context.jsonl --out /tmp/coverage.json` |
 
 ## Limits in the code
 type: defaults
 from: phases/19-capstone-projects/06-devops-troubleshooting-agent/code/ts/src/slack_verify.ts, projects/log-volume-reduction-lab/solution/main.rs, projects/log-volume-reduction-lab/solution/main.py, projects/postmortem-writer/solution/integration.go
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `REPLAY_WINDOW_SECONDS` | 60 * 5 | Older Slack requests are stale |
-| `SIGNATURE_VERSION` | v0 | HMAC sha256 over v0:ts:body |
-| `rare_max` | 2 | Rare template frequency |
-| Log input size | 1_048_576 | Bytes, one MiB |
-| Log records | 10_000 | Lines per input |
-| Log line length | 4096 | Bytes per line |
-| Event JSONL size | 2<<20 | Postmortem events |
-| Claims and actions | 100 | Each, per review |
+| `REPLAY_WINDOW_SECONDS` | 60 * 5 | Các yêu cầu Slack cũ hơn là lỗi thời |
+| `SIGNATURE_VERSION` | v0 | HMAC sha256 trên v0:ts:body |
+| `rare_max` | 2 | Tần suất mẫu hiếm |
+| Kích thước đầu vào log | 1_048_576 | Byte, một MiB |
+| Các bản ghi log | 10_000 | Các dòng mỗi đầu vào |
+| Độ dài dòng log | 4096 | Byte mỗi dòng |
+| Kích thước JSONL sự kiện | 2<<20 | Các sự kiện postmortem |
+| Các tuyên bố và hành động | 100 | Mỗi loại, mỗi lần đánh giá |
 
 ## Postmortem packet rules
 type: concepts
 from: projects/postmortem-writer/solution/stage1.go, projects/postmortem-writer/solution/stage2.go, projects/postmortem-writer/solution/stage3.go, projects/postmortem-writer/solution/integration.go, projects/postmortem-writer/solution/main.go, projects/postmortem-writer/README.md
 
-- **Event**: one JSONL row with `id`, `second`, `kind` and `message`.
-- **Timeline**: sort by second. Ties sort by ID.
-- **Claim**: nonblank text and at least one distinct known event ID.
-- **Quote**: each evidence ID needs an exact substring of its message.
-- **Approval**: `approved` needs a matching `sourceSHA256` and a reviewer.
-- **Action**: state `open`, `doing` or `done`. Only `open` can have no owner.
-- **Output**: index.html, packet.json and packet.txt, written with `0600`.
+- **Sự kiện**: một hàng JSONL với `id`, `second`, `kind` và `message`.
+- **Dòng thời gian**: sắp xếp theo giây. Các trường hợp bằng nhau sắp xếp theo ID.
+- **Tuyên bố**: văn bản không trống và ít nhất một ID sự kiện đã biết riêng biệt.
+- **Trích dẫn**: mỗi ID bằng chứng cần một chuỗi con chính xác của thông điệp của nó.
+- **Phê duyệt**: `approved` cần một `sourceSHA256` khớp và một người đánh giá.
+- **Hành động**: trạng thái `open`, `doing` hoặc `done`. Chỉ `open` có thể không có người phụ trách.
+- **Đầu ra**: index.html, packet.json và packet.txt, được ghi với `0600`.
 
 ## Error strings
 type: command-table
 from: projects/postmortem-writer/solution/integration.go, projects/postmortem-writer/solution/types.go, projects/log-volume-reduction-lab/solution/main.rs, projects/log-volume-reduction-lab/solution/main.py
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `review source changed` | Review hash differs from the events file |
-| `approval requires matching source and reviewer` | Approved claim with no hash or reviewer |
-| `quote for <id>` | Quote is blank or not in the message |
-| `budget exceeded` | Too many events, claims or bytes |
-| `conflict` | Duplicate event ID or evidence ID |
-| `expected LEVEL<TAB>message` | Log line has no tab |
-| `group count mismatch` | Context count differs from the source |
-| `invalid locator` | firstLine or lastLine is out of range |
+| `review source changed` | Hash đánh giá khác file sự kiện |
+| `approval requires matching source and reviewer` | Tuyên bố đã phê duyệt không có hash hoặc người đánh giá |
+| `quote for <id>` | Trích dẫn trống hoặc không trong thông điệp |
+| `budget exceeded` | Quá nhiều sự kiện, tuyên bố hoặc byte |
+| `conflict` | ID sự kiện hoặc ID bằng chứng trùng lặp |
+| `expected LEVEL<TAB>message` | Dòng log không có tab |
+| `group count mismatch` | Số đếm ngữ cảnh khác nguồn |
+| `invalid locator` | firstLine hoặc lastLine ngoài phạm vi |
 
 ## Q&A
 type: qa
 from: phases/17-infrastructure-and-production/23-sre-for-ai/docs/en.md, phases/19-capstone-projects/06-devops-troubleshooting-agent/docs/en.md, projects/postmortem-writer/solution/stage4.go, projects/log-volume-reduction-lab/README.md
 
-- **What does the audit log record?** Every command considered, executed or approved, and who approved it.
-- **What is the capstone bar?** At least 80% correct root cause on 20 synthetic incidents.
-- **How fast is a hypothesis?** p50 under 5 minutes from alert to Slack brief.
-- **Can prediction alone help?** No. Predictions without actuation are dashboards.
-- **Does the packet prove the cause?** No. Provenance is checked. Causality requires review.
-- **Uniform or rarity sampling?** Rarity. Uniform with budget 8 misses line 138.
+- **Log kiểm toán ghi lại gì?** Mọi lệnh được cân nhắc, thực thi hoặc phê duyệt, và ai đã phê duyệt nó.
+- **Tiêu chuẩn capstone là gì?** Ít nhất 80% nguyên nhân gốc đúng trên 20 sự cố tổng hợp.
+- **Một giả thuyết nhanh đến đâu?** p50 dưới 5 phút từ cảnh báo đến bản tóm lược Slack.
+- **Chỉ dự đoán có giúp không?** Không. Các dự đoán không có hành động là các dashboard.
+- **Gói có chứng minh nguyên nhân không?** Không. Nguồn gốc được kiểm tra. Quan hệ nhân quả yêu cầu đánh giá.
+- **Lấy mẫu đồng đều hay rarity?** Rarity. Đồng đều với ngân sách 8 bỏ lỡ dòng 138.
 
 ## Tips
 type: tips
 from: phases/17-infrastructure-and-production/23-sre-for-ai/docs/en.md, phases/17-infrastructure-and-production/24-chaos-engineering-llm/docs/en.md, projects/log-volume-reduction-lab/README.md
 
-- Write runbooks with symptom, hypothesis, verify and act sections.
-- Store runbooks and post-mortems in a vector DB for retrieval.
-- Before chaos, have SLI/SLO, observability, automated rollback, runbooks and on-call.
-- Hold a monthly game day. End it with a postmortem.
-- Pre-redact logs before you send context to an assistant.
+- Viết các runbook với các phần triệu chứng, giả thuyết, xác minh và hành động.
+- Lưu các runbook và postmortem trong một DB vector để truy xuất.
+- Trước chaos, có SLI/SLO, khả năng quan sát, rollback tự động, các runbook và trực.
+- Tổ chức một game day hằng tháng. Kết thúc nó với một postmortem.
+- Che giấu trước các log trước khi bạn gửi ngữ cảnh đến một trợ lý.
