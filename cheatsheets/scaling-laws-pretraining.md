@@ -2,7 +2,7 @@
 id: scaling-laws-pretraining
 title: Scaling Laws and Pre-Training
 code: SL
-subtitle: Chinchilla math, over-training, the data pipeline from raw text to packed batches, and a mini GPT training loop.
+subtitle: Toán Chinchilla, huấn luyện vượt mức, pipeline dữ liệu từ văn bản thô đến các batch được đóng gói, và một vòng lặp huấn luyện GPT nhỏ.
 hue: 12
 sources: phases/07-transformers-deep-dive/13-scaling-laws, phases/10-llms-from-scratch/03-data-pipelines, phases/10-llms-from-scratch/04-pre-training-mini-gpt
 source_hash: b09c039a81d2efa9
@@ -34,39 +34,39 @@ edge | pack | load | sequences, masks
 type: concepts
 from: phases/07-transformers-deep-dive/13-scaling-laws/docs/en.md, phases/10-llms-from-scratch/03-data-pipelines/docs/en.md, phases/10-llms-from-scratch/04-pre-training-mini-gpt/docs/en.md
 
-- **Compute**: $C \approx 6 \times N \times D$ FLOPs for a standard transformer.
+- **Tính toán**: $C \approx 6 \times N \times D$ FLOP cho một transformer tiêu chuẩn.
 - **Hoffmann loss**: $L(N, D) = \frac{A}{N^\alpha} + \frac{B}{D^\beta} + E$
-- **Fitted constants**: $\alpha \approx 0.34$, $\beta \approx 0.28$, $E \approx 1.69$, $A \approx 406$, $B \approx 411$.
-- **Compute-optimal**: $N_{\text{opt}} \sim C^{0.5}$, $D_{\text{opt}} \sim C^{0.5}$, $D/N \approx 20$.
-- **Jaccard**: shared shingles over all shingles. Remove a copy above 0.8.
-- **Compression ratio**: characters per token. English is about 3-4.
-- **Start loss**: about $\ln(V)$. A 256-token byte vocab starts at 5.55.
-- **Attention scale**: divide by $\sqrt{d_k}$. For 64 dims that is 8.
+- **Các hằng số được khớp**: $\alpha \approx 0.34$, $\beta \approx 0.28$, $E \approx 1.69$, $A \approx 406$, $B \approx 411$.
+- **Tối ưu tính toán**: $N_{\text{opt}} \sim C^{0.5}$, $D_{\text{opt}} \sim C^{0.5}$, $D/N \approx 20$.
+- **Jaccard**: các shingle chung trên tất cả các shingle. Loại bỏ một bản sao trên 0.8.
+- **Tỷ lệ nén**: ký tự mỗi token. Tiếng Anh khoảng 3-4.
+- **Loss bắt đầu**: khoảng $\ln(V)$. Một bộ từ vựng byte 256 token bắt đầu tại 5.55.
+- **Tỷ lệ attention**: chia cho $\sqrt{d_k}$. Với 64 chiều đó là 8.
 
 ## Models against Chinchilla
 type: comparison
 from: phases/07-transformers-deep-dive/13-scaling-laws/docs/en.md, phases/10-llms-from-scratch/03-data-pipelines/docs/en.md
 
-| Factor | GPT-3 | Chinchilla | Llama 3 8B |
+| Yếu tố | GPT-3 | Chinchilla | Llama 3 8B |
 |---|---|---|---|
-| Parameters | 175B | 70B | 8B |
-| Tokens | ~300B | 1.4T | 15T |
-| Tokens per param | About 1.7 | About 20 | 1,875 |
-| Verdict | Undertrained | Compute-optimal by design | 94× past optimal |
-| Why | Kaplan laws: push N hard | Minimize loss per FLOP | Cheap to serve at scale |
+| Các tham số | 175B | 70B | 8B |
+| Token | ~300B | 1.4T | 15T |
+| Token mỗi tham số | Khoảng 1.7 | Khoảng 20 | 1,875 |
+| Phán quyết | Huấn luyện thiếu | Tối ưu tính toán theo thiết kế | 94× vượt tối ưu |
+| Tại sao | Các luật Kaplan: đẩy N mạnh | Tối thiểu hóa loss mỗi FLOP | Serve rẻ ở quy mô lớn |
 
 ## Compute-optimal against over-trained
 type: comparison
 from: phases/07-transformers-deep-dive/13-scaling-laws/docs/en.md, phases/07-transformers-deep-dive/13-scaling-laws/code/main.py
 
-| Factor | Chinchilla-optimal | Over-trained |
+| Yếu tố | Tối ưu Chinchilla | Huấn luyện vượt mức |
 |---|---|---|
-| Minimizes | Training loss per training FLOP | Total cost with inference |
-| Tokens per param | About 20 | 100 to 500, by serving volume |
-| Cost paid | Once, at training | Extra pretrain FLOPs once |
-| Inference cost | Higher, N is larger | Lower, N is smaller |
-| Code check | `compute_optimal(C)` | `chinchilla_loss(N_under, D_over)` |
-| Example | Chinchilla 70B on 1.4T | Llama 3 8B on 15T |
+| Tối thiểu hóa | Loss huấn luyện mỗi FLOP huấn luyện | Tổng chi phí với suy luận |
+| Token mỗi tham số | Khoảng 20 | 100 đến 500, theo khối lượng serving |
+| Chi phí trả | Một lần, khi huấn luyện | FLOP pretrain bổ sung một lần |
+| Chi phí suy luận | Cao hơn, N lớn hơn | Thấp hơn, N nhỏ hơn |
+| Kiểm tra mã | `compute_optimal(C)` | `chinchilla_loss(N_under, D_over)` |
+| Ví dụ | Chinchilla 70B trên 1.4T | Llama 3 8B trên 15T |
 
 ## Run the data pipeline
 type: annotated-code
@@ -90,87 +90,87 @@ stats = compute_statistics(deduped_docs, token_ids, sequences, tokenizer.vocab_s
 type: flow
 from: phases/10-llms-from-scratch/04-pre-training-mini-gpt/docs/en.md, phases/10-llms-from-scratch/04-pre-training-mini-gpt/code/main.py
 
-1. **Batch**: take `seq_len + 1` tokens. Inputs drop the last token. Targets drop the first.
-2. **Mask**: `np.triu(np.full((seq_len, seq_len), -1e9), k=1)` blocks future positions.
-3. **Forward**: embeddings, all blocks, final LayerNorm. Logits use `token_embed.T`.
-4. **Loss**: `cross_entropy_loss(logits, target_ids)` with a max-subtracted log-softmax.
-5. **Backward**: compute gradients for all parameters.
-6. **Update**: `block.ffn.W1 -= lr * gW1` and the same for each tensor.
-7. **Schedule**: GPT-2 warms up over 2,000 steps, then cosine decay.
+1. **Batch**: lấy `seq_len + 1` token. Các đầu vào bỏ token cuối. Các mục tiêu bỏ token đầu.
+2. **Mask**: `np.triu(np.full((seq_len, seq_len), -1e9), k=1)` chặn các vị trí tương lai.
+3. **Truyền xuôi**: các embedding, tất cả các khối, LayerNorm cuối. Các logit sử dụng `token_embed.T`.
+4. **Loss**: `cross_entropy_loss(logits, target_ids)` với một log-softmax đã trừ giá trị tối đa.
+5. **Truyền ngược**: tính các gradient cho tất cả các tham số.
+6. **Cập nhật**: `block.ffn.W1 -= lr * gW1` và tương tự cho mỗi tensor.
+7. **Lịch**: GPT-2 warmup trong 2,000 bước, rồi giảm cosine.
 
 ## Functions in the lessons
 type: task-table
 from: phases/07-transformers-deep-dive/13-scaling-laws/code/main.py, phases/10-llms-from-scratch/03-data-pipelines/code/main.py, phases/10-llms-from-scratch/04-pre-training-mini-gpt/code/main.py, phases/10-llms-from-scratch/04-pre-training-mini-gpt/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Predict the loss | `chinchilla_loss(N, D)` |
-| Find the optimal N and D | `compute_optimal(C_flops, n_grid=200)` |
-| Word shingles | `get_shingles(text, k=5)` |
-| Bucket a signature | `lsh_buckets(signature, bands=16)` |
-| Train the tiny GPT | `train_mini_gpt(corpus, num_steps=200)` |
-| GPT-2 family counts | `parameter_breakdown()` |
-| Weights and KV memory | `memory_estimate()` |
+| Dự đoán loss | `chinchilla_loss(N, D)` |
+| Tìm N và D tối ưu | `compute_optimal(C_flops, n_grid=200)` |
+| Các shingle từ | `get_shingles(text, k=5)` |
+| Đưa một chữ ký vào bucket | `lsh_buckets(signature, bands=16)` |
+| Huấn luyện GPT tí hon | `train_mini_gpt(corpus, num_steps=200)` |
+| Các số đếm họ GPT-2 | `parameter_breakdown()` |
+| Bộ nhớ trọng số và KV | `memory_estimate()` |
 
 ## Defaults
 type: defaults
 from: phases/10-llms-from-scratch/03-data-pipelines/code/main.py, phases/10-llms-from-scratch/04-pre-training-mini-gpt/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `min_words` | 50 | Drops stub pages |
-| `max_ratio_caps` | 0.3 | Drops ALL CAPS spam |
-| `max_ratio_special` | 0.1 | Drops symbol noise |
-| `num_hashes` | 128 | MinHash signature length |
-| `bands` | 16 | More bands give more recall |
-| `threshold` | 0.8 | Jaccard cut for a duplicate |
-| `vocab_size` | 50257 | `MiniGPT` with 768 dims, 12 heads, 12 layers |
-| `max_seq_len` | 1024 | GPT-2 context window |
+| `min_words` | 50 | Loại bỏ các trang sơ khai |
+| `max_ratio_caps` | 0.3 | Loại bỏ spam TOÀN CHỮ HOA |
+| `max_ratio_special` | 0.1 | Loại bỏ nhiễu ký hiệu |
+| `num_hashes` | 128 | Độ dài chữ ký MinHash |
+| `bands` | 16 | Nhiều band hơn cho recall cao hơn |
+| `threshold` | 0.8 | Ngưỡng cắt Jaccard cho một bản trùng lặp |
+| `vocab_size` | 50257 | `MiniGPT` với 768 chiều, 12 head, 12 lớp |
+| `max_seq_len` | 1024 | Cửa sổ ngữ cảnh GPT-2 |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/10-llms-from-scratch/03-data-pipelines/docs/en.md, phases/10-llms-from-scratch/04-pre-training-mini-gpt/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Model repeats passages verbatim | Duplicates in the data | MinHash dedup, about 38% of web data |
-| Output has HTML tags | Raw web text | Strip HTML before training |
-| Docs leak into each other | Packed docs share attention | Use a block-diagonal mask |
-| Sequence utilization below 90% | Padding waste | Pack docs with EOS between them |
-| English score below 0.8 confidence | Not clean English | Filter the document out |
-| Model diverges early | High learning rate at start | Warm up the learning rate |
-| `exp` overflows to infinity | Large logits | Subtract the max before exp |
-| Gradients vanish near block 1 | No residual path | Add `x + sublayer(x)` |
+| Mô hình lặp các đoạn nguyên văn | Các bản trùng lặp trong dữ liệu | Khử trùng lặp MinHash, khoảng 38% dữ liệu web |
+| Đầu ra có các thẻ HTML | Văn bản web thô | Loại bỏ HTML trước huấn luyện |
+| Các tài liệu rò rỉ vào nhau | Các tài liệu được đóng gói chia sẻ attention | Sử dụng một mask chéo khối |
+| Mức sử dụng chuỗi dưới 90% | Lãng phí padding | Đóng gói các tài liệu với EOS giữa chúng |
+| Điểm tiếng Anh dưới độ tin cậy 0.8 | Không phải tiếng Anh sạch | Lọc bỏ tài liệu |
+| Mô hình phân kỳ sớm | Learning rate cao lúc bắt đầu | Warmup learning rate |
+| `exp` tràn đến vô cực | Các logit lớn | Trừ giá trị tối đa trước exp |
+| Các gradient tiêu biến gần khối 1 | Không có đường residual | Thêm `x + sublayer(x)` |
 
 ## GPT-2 Small numbers
 type: concepts
 from: phases/10-llms-from-scratch/04-pre-training-mini-gpt/docs/en.md
 
-- **Total**: 124,438,272 parameters with weight tying.
-- **Token embeddings**: (50257, 768) is 38,597,376.
-- **Per block**: 7,080,960. Attention 2,359,296 and FFN 4,718,592.
-- **Heads**: 12 heads of 64 dims. FFN goes 768 to 3,072.
-- **Weight tying**: the head reuses the token embedding. Saves 38M.
-- **KV cache**: 18,432 values per token. About 75MB at 1024 tokens in FP32.
-- **Init**: weights use a 0.02 standard deviation.
+- **Tổng**: 124,438,272 tham số với buộc trọng số.
+- **Các embedding token**: (50257, 768) là 38,597,376.
+- **Mỗi khối**: 7,080,960. Attention 2,359,296 và FFN 4,718,592.
+- **Các head**: 12 head có 64 chiều. FFN đi từ 768 đến 3,072.
+- **Buộc trọng số**: head dùng lại embedding token. Tiết kiệm 38M.
+- **KV cache**: 18,432 giá trị mỗi token. Khoảng 75MB tại 1024 token trong FP32.
+- **Khởi tạo**: các trọng số sử dụng độ lệch chuẩn 0.02.
 
 ## Use scaling laws to decide
 type: tips
 from: phases/07-transformers-deep-dive/13-scaling-laws/docs/en.md, phases/10-llms-from-scratch/03-data-pipelines/docs/en.md
 
-- Below 20 tokens per base-model param, expect a fine-tune to saturate.
-- When inference takes most of the budget, pick a smaller model trained longer.
-- Beyond 1000× Chinchilla-optimal, log-loss changes become noise.
-- Plan budgets against continuous loss. Benchmark jumps are often scorer artifacts.
-- Better data, Muon and MoE shift the constants, not the shape.
-- Expect a data ceiling: ~5 to 10 trillion high-quality English tokens.
-- Llama 3 mix: 50% web, 25% code, 13% books and papers, 8% math, 4% multilingual.
+- Dưới 20 token mỗi tham số mô hình nền, dự kiến một fine-tune bão hòa.
+- Khi suy luận chiếm phần lớn ngân sách, chọn một mô hình nhỏ hơn được huấn luyện lâu hơn.
+- Vượt 1000× tối ưu Chinchilla, các thay đổi log-loss trở thành nhiễu.
+- Lập kế hoạch ngân sách đối chiếu với loss liên tục. Các bước nhảy benchmark thường là artifact của bộ chấm.
+- Dữ liệu tốt hơn, Muon và MoE dịch chuyển các hằng số, không phải hình dạng.
+- Dự kiến một trần dữ liệu: ~5 đến 10 nghìn tỷ token tiếng Anh chất lượng cao.
+- Hỗn hợp Llama 3: 50% web, 25% mã, 13% sách và bài báo, 8% toán, 4% đa ngôn ngữ.
 
 ## Questions
 type: qa
 from: phases/07-transformers-deep-dive/13-scaling-laws/docs/en.md, phases/10-llms-from-scratch/03-data-pipelines/docs/en.md, phases/10-llms-from-scratch/04-pre-training-mini-gpt/docs/en.md
 
-- **What is $E$?** The irreducible loss. The entropy of the data itself.
-- **Why over-train?** You pay training cost once and inference cost forever.
-- **Why not pad each doc?** Padding wastes compute. Pack docs and mask.
-- **Why is decode slow?** It is memory-bound. Prefill is compute-bound.
+- **$E$ là gì?** Loss không thể giảm. Entropy của chính dữ liệu.
+- **Tại sao huấn luyện vượt mức?** Bạn trả chi phí huấn luyện một lần và chi phí suy luận mãi mãi.
+- **Tại sao không pad mỗi tài liệu?** Padding lãng phí tính toán. Đóng gói các tài liệu và mask.
+- **Tại sao decode chậm?** Nó phụ thuộc bộ nhớ. Prefill phụ thuộc tính toán.
