@@ -2,7 +2,7 @@
 id: positional-encoding
 title: Positional Encoding: Sinusoidal, RoPE, ALiBi
 code: PR
-subtitle: Pick, build and check a position scheme. Sinusoidal, learned, RoPE, YaRN and ALiBi side by side, in Python.
+subtitle: Chọn, xây dựng và kiểm tra một phương án vị trí. Sinusoidal, learned, RoPE, YaRN và ALiBi cạnh nhau, trong Python.
 hue: 285
 sources: phases/07-transformers-deep-dive/04-positional-encoding, phases/19-capstone-projects/32-token-positional-embeddings, phases/10-llms-from-scratch/14-open-models-architecture-walkthroughs
 source_hash: c52bb51c4688d3d8
@@ -12,13 +12,13 @@ source_hash: c52bb51c4688d3d8
 type: comparison
 from: phases/07-transformers-deep-dive/04-positional-encoding/docs/en.md, phases/19-capstone-projects/32-token-positional-embeddings/docs/en.md
 
-| Scheme | Acts on | Extrapolation | Training cost | Used by |
+| Phương án | Tác động lên | Ngoại suy | Chi phí huấn luyện | Được sử dụng bởi |
 |---|---|---|---|---|
-| Absolute sinusoidal | Embeddings, sum | poor | free | original transformer, early BERT |
-| Learned absolute | Embeddings, lookup | none | tiny | GPT-2, GPT-3 |
-| RoPE | Rotates Q and K | good with scaling | free | Llama 2/3/4, Qwen 2/3, Mistral, DeepSeek-V3, Kimi |
-| RoPE + YaRN | Rotates Q and K | excellent | fine-tune stage | Qwen2-1M, Llama 3.1 128K |
-| ALiBi | Attention scores | excellent | free | BLOOM, MPT, Baichuan |
+| Sinusoidal tuyệt đối | Các embedding, tổng | kém | miễn phí | transformer gốc, BERT ban đầu |
+| Tuyệt đối học được | Các embedding, tra cứu | không có | rất nhỏ | GPT-2, GPT-3 |
+| RoPE | Xoay Q và K | tốt với scaling | miễn phí | Llama 2/3/4, Qwen 2/3, Mistral, DeepSeek-V3, Kimi |
+| RoPE + YaRN | Xoay Q và K | xuất sắc | giai đoạn fine-tune | Qwen2-1M, Llama 3.1 128K |
+| ALiBi | Các điểm số attention | xuất sắc | miễn phí | BLOOM, MPT, Baichuan |
 
 ## Where each scheme acts
 type: architecture
@@ -67,102 +67,102 @@ type: task-table
 span: 2
 from: phases/07-transformers-deep-dive/04-positional-encoding/code/main.py, phases/19-capstone-projects/32-token-positional-embeddings/code/main.py, phases/19-capstone-projects/32-token-positional-embeddings/docs/en.md
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Sinusoidal table, n positions | `sinusoidal_pe(n, d, base=10000.0)` |
-| Rotate one Q or K vector | `apply_rope(x, pos, base=10000.0)` |
-| ALiBi bias per head | `alibi_bias(n_heads, seq_len, causal=True)` |
-| Learned table, one row per position | `LearnedPositionalEmbedding(max_context_length, d_model)` |
-| Fixed table as a buffer | `SinusoidalPositionalEmbedding(max_context_length, d_model)` |
-| Sum token and position vectors | `EmbeddingComposer(token_emb, learned_pos)` |
-| Neighbour similarity diagnostic | `neighbour_cosine_curve(table, max_offset=8)` |
-| Run the demo | `python3 code/main.py` |
+| Bảng sinusoidal, n vị trí | `sinusoidal_pe(n, d, base=10000.0)` |
+| Xoay một vector Q hoặc K | `apply_rope(x, pos, base=10000.0)` |
+| Bias ALiBi mỗi head | `alibi_bias(n_heads, seq_len, causal=True)` |
+| Bảng học được, một hàng mỗi vị trí | `LearnedPositionalEmbedding(max_context_length, d_model)` |
+| Bảng cố định như một buffer | `SinusoidalPositionalEmbedding(max_context_length, d_model)` |
+| Cộng các vector token và vị trí | `EmbeddingComposer(token_emb, learned_pos)` |
+| Chẩn đoán độ tương đồng lân cận | `neighbour_cosine_curve(table, max_offset=8)` |
+| Chạy bản demo | `python3 code/main.py` |
 
 ## Check the RoPE relative property
 type: flow
 from: phases/07-transformers-deep-dive/04-positional-encoding/code/main.py, phases/07-transformers-deep-dive/04-positional-encoding/docs/en.md
 
-1. **Vectors**: draw `q` and `k` with `rng.gauss(0, 1)`, `d = 16`.
-2. **Rotate**: `apply_rope(q, pq)` and `apply_rope(k, pk)` with the same function.
-3. **Score**: `dot(q_rot, k_rot)` for pairs (3, 5), (7, 9), (100, 102), (1024, 1026).
-4. **Expect**: all rows with gap=2 give the same dot product within floating-point error.
-5. **Base sweep**: score at `pos=4096` and `pos=4098` for base 10000, 100000, 1_000_000.
-6. **Read**: larger base gives slower rotation and longer context without phase wrap.
+1. **Các vector**: lấy mẫu `q` và `k` với `rng.gauss(0, 1)`, `d = 16`.
+2. **Xoay**: `apply_rope(q, pq)` và `apply_rope(k, pk)` với cùng hàm.
+3. **Điểm số**: `dot(q_rot, k_rot)` cho các cặp (3, 5), (7, 9), (100, 102), (1024, 1026).
+4. **Kỳ vọng**: tất cả các hàng với gap=2 cho cùng tích vô hướng trong sai số dấu phẩy động.
+5. **Quét base**: chấm điểm tại `pos=4096` và `pos=4098` cho base 10000, 100000, 1_000_000.
+6. **Đọc**: base lớn hơn cho phép xoay chậm hơn và ngữ cảnh dài hơn không bị quấn pha.
 
 ## Defaults and numbers
 type: defaults
 from: phases/07-transformers-deep-dive/04-positional-encoding/code/main.py, phases/19-capstone-projects/32-token-positional-embeddings/code/main.py, phases/10-llms-from-scratch/14-open-models-architecture-walkthroughs/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `base` | `10000.0` | Sinusoidal and RoPE |
-| `rope_theta` | `500000.0` | Llama 3 8B, scaled from 10k |
-| `causal` | `True` | `alibi_bias` masks `j > i` |
-| `DEFAULT_INIT_STD` | `0.02` | Learned table init |
+| `base` | `10000.0` | Sinusoidal và RoPE |
+| `rope_theta` | `500000.0` | Llama 3 8B, tăng từ 10k |
+| `causal` | `True` | `alibi_bias` che `j > i` |
+| `DEFAULT_INIT_STD` | `0.02` | Khởi tạo bảng học được |
 | `max_offset` | `8` | `neighbour_cosine_curve` |
 | `max_context_length` | `128` | `DemoConfig` |
-| `d_model` | `64` | Try 32, watch the bands |
-| GPT-2 learned table | 1024 | Context 1025 is off the end |
+| `d_model` | `64` | Thử 32, quan sát các dải |
+| Bảng học được GPT-2 | 1024 | Ngữ cảnh 1025 vượt quá điểm cuối |
 
 ## Long context with RoPE
 type: concepts
 from: phases/07-transformers-deep-dive/04-positional-encoding/docs/en.md, phases/10-llms-from-scratch/14-open-models-architecture-walkthroughs/docs/en.md
 
-- **base**: the RoPE frequency scaler. Increase it to extend context at inference.
-- **NTK-aware**: rescale `base` to `base * (scale_factor)^(d/(d-2))` when extending from 4K to 16K+.
-- **YaRN**: per-dimension interpolation that preserves attention entropy. Llama 3.1 128K uses it.
-- **LongRoPE**: evolutionary search picks per-dimension scale factors. Phi-3-Long uses it.
-- **Position interpolation**: shrink positions by the extension factor. Fine-tune for 1–5B tokens.
-- **Result**: Llama 3 extended from 8K to 128K context with RoPE scaling.
+- **base**: bộ điều chỉnh tỷ lệ tần số RoPE. Tăng nó để mở rộng ngữ cảnh khi suy luận.
+- **NTK-aware**: điều chỉnh tỷ lệ `base` thành `base * (scale_factor)^(d/(d-2))` khi mở rộng từ 4K đến 16K+.
+- **YaRN**: nội suy theo từng chiều bảo toàn entropy attention. Llama 3.1 128K sử dụng nó.
+- **LongRoPE**: tìm kiếm tiến hóa chọn các hệ số tỷ lệ theo từng chiều. Phi-3-Long sử dụng nó.
+- **Nội suy vị trí**: thu nhỏ các vị trí theo hệ số mở rộng. Fine-tune trong 1–5B token.
+- **Kết quả**: Llama 3 mở rộng từ ngữ cảnh 8K đến 128K với RoPE scaling.
 
 ## Config fields to read
 type: command-table
 from: phases/10-llms-from-scratch/14-open-models-architecture-walkthroughs/docs/en.md, phases/10-llms-from-scratch/14-open-models-architecture-walkthroughs/code/main.py, phases/07-transformers-deep-dive/04-positional-encoding/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `rope_theta` | RoPE base frequency |
-| `max_position_embeddings` | Training context length |
-| `model.config.rope_scaling` | Scaling type and factor, for example yarn |
-| `"position": "rope-yarn"` | Qwen 2.5 72B in the calculator |
-| `"position": "rope-sliding"` | Gemma 2 9B, RoPE plus sliding layers |
-| `"position": "learned"` | GPT-2 Small, 1024 positions |
-| `sliding_window` | Last W tokens for sliding layers |
-| `layer_types` | Which layers are full or sliding |
+| `rope_theta` | Tần số cơ sở RoPE |
+| `max_position_embeddings` | Độ dài ngữ cảnh huấn luyện |
+| `model.config.rope_scaling` | Kiểu và hệ số scaling, ví dụ yarn |
+| `"position": "rope-yarn"` | Qwen 2.5 72B trong bộ tính toán |
+| `"position": "rope-sliding"` | Gemma 2 9B, RoPE cộng các lớp trượt |
+| `"position": "learned"` | GPT-2 Small, 1024 vị trí |
+| `sliding_window` | W token cuối cho các lớp trượt |
+| `layer_types` | Những lớp nào là đầy đủ hoặc trượt |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/19-capstone-projects/32-token-positional-embeddings/code/main.py, phases/19-capstone-projects/32-token-positional-embeddings/docs/en.md, phases/07-transformers-deep-dive/04-positional-encoding/docs/en.md, phases/07-transformers-deep-dive/04-positional-encoding/code/main.py, phases/10-llms-from-scratch/14-open-models-architecture-walkthroughs/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| `seq_len <n> exceeds max_context_length <L>` | Input longer than the table | Raise `max_context_length` |
-| `d_model must be even for sinusoidal` | Odd `d_model` | Use an even `d_model` |
-| `token and positional embeddings must share d_model` | Two widths | Build both with one `d_model` |
-| Output the same for shuffled tokens | No position signal | Add a position scheme |
-| Learned model fails past trained length | The row does not exist | Use RoPE with scaling |
-| Sinusoidal fails beyond `max_len` | No training at those positions | Use RoPE or ALiBi |
-| Same gap, different RoPE scores | Rotation on Q or K only | Rotate both with `apply_rope` |
-| Long context degrades with RoPE | Phase wrap at small base | Raise `base`, try YaRN |
+| `seq_len <n> exceeds max_context_length <L>` | Đầu vào dài hơn bảng | Tăng `max_context_length` |
+| `d_model must be even for sinusoidal` | `d_model` lẻ | Sử dụng một `d_model` chẵn |
+| `token and positional embeddings must share d_model` | Hai độ rộng | Xây dựng cả hai với một `d_model` |
+| Đầu ra giống nhau cho các token bị xáo trộn | Không có tín hiệu vị trí | Thêm một phương án vị trí |
+| Mô hình học được thất bại vượt quá độ dài đã huấn luyện | Hàng không tồn tại | Sử dụng RoPE với scaling |
+| Sinusoidal thất bại vượt quá `max_len` | Không huấn luyện tại các vị trí đó | Sử dụng RoPE hoặc ALiBi |
+| Cùng khoảng cách, các điểm số RoPE khác nhau | Chỉ xoay Q hoặc K | Xoay cả hai với `apply_rope` |
+| Ngữ cảnh dài suy giảm với RoPE | Quấn pha tại base nhỏ | Tăng `base`, thử YaRN |
 
 ## Use X when
 type: tips
 from: phases/07-transformers-deep-dive/04-positional-encoding/docs/en.md, phases/19-capstone-projects/32-token-positional-embeddings/docs/en.md, phases/10-llms-from-scratch/14-open-models-architecture-walkthroughs/docs/en.md
 
-- Use RoPE for a new decoder model. Every Llama, Mistral, Qwen, DeepSeek, and Gemma uses RoPE.
-- Use RoPE + YaRN when you extend context and can pay a fine-tune stage.
-- Use ALiBi when length extrapolation matters most and you want no embeddings.
-- Use sinusoidal when you want a parameter-free input table. It is historical for frontier models.
-- Use learned absolute only with a fixed maximum context, as in GPT-2.
-- Apply RoPE and ALiBi at the attention step, not at the input.
+- Sử dụng RoPE cho một mô hình decoder mới. Mọi Llama, Mistral, Qwen, DeepSeek, và Gemma đều sử dụng RoPE.
+- Sử dụng RoPE + YaRN khi bạn mở rộng ngữ cảnh và có thể trả cho một giai đoạn fine-tune.
+- Sử dụng ALiBi khi ngoại suy độ dài quan trọng nhất và bạn muốn không có embedding.
+- Sử dụng sinusoidal khi bạn muốn một bảng đầu vào không tham số. Nó mang tính lịch sử đối với các mô hình hàng đầu.
+- Sử dụng tuyệt đối học được chỉ với một ngữ cảnh tối đa cố định, như trong GPT-2.
+- Áp dụng RoPE và ALiBi tại bước attention, không phải tại đầu vào.
 
 ## Questions
 type: qa
 from: phases/07-transformers-deep-dive/04-positional-encoding/docs/en.md, phases/19-capstone-projects/32-token-positional-embeddings/docs/en.md, phases/10-llms-from-scratch/14-open-models-architecture-walkthroughs/docs/en.md
 
-- **Why does attention need position?** It is order-blind. Shuffled rows of `X` give shuffled output rows.
-- **Why is RoPE relative?** The dot product picks up a cos of the gap times theta on each pair.
-- **Sum or concatenate?** Sum. It keeps `D` constant through the network.
-- **Parameter cost?** Learned adds `max_context_length * D`. Sinusoidal adds zero.
-- **Why did RoPE win?** No architecture change, relative position, and a `base` knob for long context.
-- **Learned vs sinusoidal at init?** Learned neighbours look random. Sinusoidal decays smoothly.
+- **Tại sao attention cần vị trí?** Nó không nhận biết thứ tự. Các hàng của `X` bị xáo trộn cho các hàng đầu ra bị xáo trộn.
+- **Tại sao RoPE là tương đối?** Tích vô hướng nhận một cos của khoảng cách nhân theta trên mỗi cặp.
+- **Cộng hay nối?** Cộng. Nó giữ `D` không đổi qua mạng.
+- **Chi phí tham số?** Learned thêm `max_context_length * D`. Sinusoidal thêm một lượng bằng không.
+- **Tại sao RoPE thắng?** Không thay đổi kiến trúc, vị trí tương đối, và một núm `base` cho ngữ cảnh dài.
+- **Learned so với sinusoidal khi khởi tạo?** Các lân cận learned trông ngẫu nhiên. Sinusoidal giảm trơn.

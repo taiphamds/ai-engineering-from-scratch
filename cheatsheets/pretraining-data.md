@@ -2,7 +2,7 @@
 id: pretraining-data
 title: Pre-Training Data Pipelines
 code: PP
-subtitle: Clean, dedup, download, tokenize, shard and window a pretraining corpus. Python from the lessons.
+subtitle: Làm sạch, khử trùng lặp, tải xuống, tokenize, chia shard và tạo cửa sổ một corpus pretraining. Python từ các bài học.
 hue: 28
 sources: phases/10-llms-from-scratch/03-data-pipelines, phases/19-capstone-projects/31-tokenized-dataset-sliding-window, phases/19-capstone-projects/42-large-corpus-downloader, phases/19-capstone-projects/43-hdf5-tokenized-corpus
 source_hash: 4e29cc278516394f
@@ -12,16 +12,16 @@ source_hash: 4e29cc278516394f
 type: task-table
 from: phases/10-llms-from-scratch/03-data-pipelines/code/main.py, phases/19-capstone-projects/31-tokenized-dataset-sliding-window/code/main.py, phases/19-capstone-projects/42-large-corpus-downloader/code, phases/19-capstone-projects/43-hdf5-tokenized-corpus/code
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Run a lesson demo | `python3 code/main.py` |
-| Run the tests | `python3 -m unittest discover code/tests -v` |
-| Drop near duplicates | `deduplicate(filtered_docs, threshold=0.8)` |
-| Pack ids into sequences | `pack_sequences(token_ids, seq_length, pad_id=0)` |
-| Download one shard | `process_shard(plan, downloader, dedup, manifest)` |
-| Write HDF5 shards | `pipeline.write_corpus(shards)` |
-| Check shard hashes | `validate_corpus(entries)` |
-| Read a token range | `store.get_slice(start, stop)` |
+| Chạy một bản demo bài học | `python3 code/main.py` |
+| Chạy các kiểm thử | `python3 -m unittest discover code/tests -v` |
+| Loại bỏ các bản gần trùng lặp | `deduplicate(filtered_docs, threshold=0.8)` |
+| Đóng gói các id thành các chuỗi | `pack_sequences(token_ids, seq_length, pad_id=0)` |
+| Tải xuống một shard | `process_shard(plan, downloader, dedup, manifest)` |
+| Ghi các shard HDF5 | `pipeline.write_corpus(shards)` |
+| Kiểm tra các hash shard | `validate_corpus(entries)` |
+| Đọc một khoảng token | `store.get_slice(start, stop)` |
 
 ## Corpus to batch
 type: architecture
@@ -67,12 +67,12 @@ def quality_filter(text, min_words=50, max_ratio_caps=0.3, max_ratio_special=0.1
 type: flow
 from: phases/10-llms-from-scratch/03-data-pipelines/docs/en.md
 
-1. **HTML strip**: keep only the visible text.
-2. **Language detection**: fastText lid.176.bin. Below 0.8 confidence is not clean English.
-3. **Quality filter**: high perplexity against a Wikipedia model means spam.
-4. **Deduplication**: MinHash plus LSH. Remove one copy above 0.8 Jaccard.
-5. **PII removal**: regex for structured PII, NER models for names.
-6. **Tokenize and pack**: append `tokenizer.eos_id` after each document.
+1. **Loại bỏ HTML**: chỉ giữ văn bản nhìn thấy được.
+2. **Phát hiện ngôn ngữ**: fastText lid.176.bin. Dưới độ tin cậy 0.8 không phải tiếng Anh sạch.
+3. **Bộ lọc chất lượng**: perplexity cao đối chiếu với một mô hình Wikipedia nghĩa là spam.
+4. **Khử trùng lặp**: MinHash cộng LSH. Loại bỏ một bản sao trên Jaccard 0.8.
+5. **Loại bỏ PII**: regex cho PII có cấu trúc, các mô hình NER cho các tên.
+6. **Tokenize và đóng gói**: nối thêm `tokenizer.eos_id` sau mỗi tài liệu.
 
 ## Sliding window dataset
 type: annotated-code
@@ -91,86 +91,86 @@ generator.manual_seed(base_seed + epoch)  # same seed, same order
 type: flow
 from: phases/19-capstone-projects/42-large-corpus-downloader/code/main.py, phases/19-capstone-projects/42-large-corpus-downloader/docs/en.md
 
-1. **StreamingDownloader**: reads `<shard_id>.partial.json` next to `<shard_id>.zst`.
-2. **_verify_partial**: file size must equal `verified_bytes`. The sha256 must equal `sha256_prefix_hex`.
-3. **Mismatch**: delete the shard and checkpoint. Restart from byte zero.
-4. **Match**: send `Range` as `bytes={resume_from}-` and open the shard in `ab` mode.
-5. **Response check**: status must be 206 with a matching `Content-Range`. Else do a full GET.
-6. **Each chunk**: `_write_checkpoint` with `os.replace`, then `out.write(buf)`.
+1. **StreamingDownloader**: đọc `<shard_id>.partial.json` cạnh `<shard_id>.zst`.
+2. **_verify_partial**: kích thước file phải bằng `verified_bytes`. Sha256 phải bằng `sha256_prefix_hex`.
+3. **Không khớp**: xóa shard và checkpoint. Khởi động lại từ byte không.
+4. **Khớp**: gửi `Range` là `bytes={resume_from}-` và mở shard trong chế độ `ab`.
+5. **Kiểm tra phản hồi**: trạng thái phải là 206 với một `Content-Range` khớp. Nếu không thực hiện một GET đầy đủ.
+6. **Mỗi chunk**: `_write_checkpoint` với `os.replace`, rồi `out.write(buf)`.
 
 ## Dedup and filter defaults
 type: defaults
 from: phases/10-llms-from-scratch/03-data-pipelines/code/main.py, phases/19-capstone-projects/42-large-corpus-downloader/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `min_words` | 50 | Stub pages fail |
-| `max_ratio_caps` | 0.3 | ALL CAPS spam fails |
-| `max_ratio_special` | 0.1 | Symbol noise fails |
-| `threshold` | 0.8 | Jaccard to drop a copy |
-| `num_hashes` | 128 | Signature length |
-| `bands` | 16 | Lesson 03. Lesson 42 uses `DEFAULT_BANDS = 32` |
-| `DEFAULT_SHINGLE_WIDTH` | 5 | Demo uses `shingle_width=3` |
-| `CHUNK_BYTES` | `1 << 16` | Download read size |
+| `min_words` | 50 | Các trang sơ khai thất bại |
+| `max_ratio_caps` | 0.3 | Spam TOÀN CHỮ HOA thất bại |
+| `max_ratio_special` | 0.1 | Nhiễu ký hiệu thất bại |
+| `threshold` | 0.8 | Jaccard để loại bỏ một bản sao |
+| `num_hashes` | 128 | Độ dài chữ ký |
+| `bands` | 16 | Bài học 03. Bài học 42 sử dụng `DEFAULT_BANDS = 32` |
+| `DEFAULT_SHINGLE_WIDTH` | 5 | Demo sử dụng `shingle_width=3` |
+| `CHUNK_BYTES` | `1 << 16` | Kích thước đọc tải xuống |
 
 ## Storage defaults
 type: defaults
 from: phases/19-capstone-projects/43-hdf5-tokenized-corpus/code/main.py, phases/19-capstone-projects/43-hdf5-tokenized-corpus/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `DEFAULT_CHUNK_SIZE` | 8192 | Demo uses `chunk_size=512` |
-| `DEFAULT_WINDOW_SIZE` | 64 | Reads `window_size + 1` tokens |
-| `BOUNDARY_TOKEN_ID` | 0 | Separator between documents |
-| `TOKEN_DTYPE` | `np.uint16` | Byte ids offset by one |
-| `maxshape` | `(None,)` | Resizable dataset |
-| `libver` | `"latest"` | Required on the writer for SWMR |
+| `DEFAULT_CHUNK_SIZE` | 8192 | Demo sử dụng `chunk_size=512` |
+| `DEFAULT_WINDOW_SIZE` | 64 | Đọc `window_size + 1` token |
+| `BOUNDARY_TOKEN_ID` | 0 | Dấu phân cách giữa các tài liệu |
+| `TOKEN_DTYPE` | `np.uint16` | Các id byte dịch đi một |
+| `maxshape` | `(None,)` | Tập dữ liệu có thể đổi kích thước |
+| `libver` | `"latest"` | Bắt buộc trên bộ ghi cho SWMR |
 
 ## Numbers and formulas
 type: concepts
 from: phases/10-llms-from-scratch/03-data-pipelines/docs/en.md, phases/19-capstone-projects/31-tokenized-dataset-sliding-window/docs/en.md, phases/19-capstone-projects/42-large-corpus-downloader/docs/en.md, phases/19-capstone-projects/42-large-corpus-downloader/code/main.py
 
-- **Window count**: `max(0, 1 + (N - (T + 1)) // S)` for N ids, context T, stride S.
-- **Stride**: `T // 2` doubles the dataset. `1` grows it by a factor of `T`.
-- **LSH collision**: `1 - (1 - s^r)^b` with `k = b * r`.
-- **LSH threshold**: near `(1/b)^(1/r)`. For b=32, r=4 it is near s = 0.42.
-- **Compression**: English is about 3-4 characters per token.
-- **Sequence utilization**: below 90% means packing wastes compute.
-- **Dedup yield**: the Llama team removed approximately 38% of web data.
-- **Chinchilla**: scale parameters and tokens roughly equally.
+- **Số cửa sổ**: `max(0, 1 + (N - (T + 1)) // S)` cho N id, ngữ cảnh T, stride S.
+- **Stride**: `T // 2` tăng gấp đôi tập dữ liệu. `1` tăng nó theo hệ số `T`.
+- **Va chạm LSH**: `1 - (1 - s^r)^b` với `k = b * r`.
+- **Ngưỡng LSH**: gần `(1/b)^(1/r)`. Với b=32, r=4 nó gần s = 0.42.
+- **Nén**: tiếng Anh khoảng 3-4 ký tự mỗi token.
+- **Mức sử dụng chuỗi**: dưới 90% nghĩa là đóng gói lãng phí tính toán.
+- **Tỷ lệ khử trùng lặp**: nhóm Llama đã loại bỏ xấp xỉ 38% dữ liệu web.
+- **Chinchilla**: tăng quy mô tham số và token xấp xỉ bằng nhau.
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/19-capstone-projects/42-large-corpus-downloader/docs/en.md, phases/19-capstone-projects/42-large-corpus-downloader/code/main.py, phases/19-capstone-projects/43-hdf5-tokenized-corpus/docs/en.md, phases/19-capstone-projects/31-tokenized-dataset-sliding-window/docs/en.md, phases/10-llms-from-scratch/03-data-pipelines/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| Resumed shard holds garbage | Offset and file differ | Check the sha256 prefix first |
-| Server ignores `Range` | Status is not 206 | Close it and do a full GET |
-| Duplicated suffix after power loss | Bytes written before checkpoint | Checkpoint first, then write |
-| Model learns to predict zero | Reader reads zero padding | Truncate at `token_count` |
-| "file is locked" | No `libver="latest"` or late SWMR | Create datasets, then set `swmr_mode` |
-| Throughput halves | Chunk does not match window | Chunk a multiple of `window_size` |
-| Runs diverge for no reason | No shuffle seed | Pass `base_seed` per epoch |
-| `ValueError` from `LSHIndex` | `bands` does not divide `num_hashes` | Pick bands that divide 128 |
+| Shard được tiếp tục chứa rác | Offset và file khác nhau | Kiểm tra tiền tố sha256 trước |
+| Máy chủ bỏ qua `Range` | Trạng thái không phải 206 | Đóng nó và thực hiện một GET đầy đủ |
+| Hậu tố trùng lặp sau mất điện | Các byte được ghi trước checkpoint | Checkpoint trước, rồi ghi |
+| Mô hình học dự đoán giá trị không | Bộ đọc đọc padding bằng không | Cắt tại `token_count` |
+| "file is locked" | Không có `libver="latest"` hoặc SWMR muộn | Tạo các tập dữ liệu, rồi đặt `swmr_mode` |
+| Thông lượng giảm một nửa | Chunk không khớp cửa sổ | Chia chunk theo bội của `window_size` |
+| Các lần chạy phân kỳ không có lý do | Không có seed xáo trộn | Truyền `base_seed` mỗi epoch |
+| `ValueError` từ `LSHIndex` | `bands` không phải ước của `num_hashes` | Chọn các band là ước của 128 |
 
 ## Q&A
 type: qa
 from: phases/10-llms-from-scratch/03-data-pipelines/docs/en.md, phases/19-capstone-projects/31-tokenized-dataset-sliding-window/docs/en.md, phases/19-capstone-projects/42-large-corpus-downloader/docs/en.md, phases/19-capstone-projects/43-hdf5-tokenized-corpus/docs/en.md
 
-- **Why pack instead of pad?** Padding wastes compute on tokens that teach nothing.
-- **Why a block-diagonal mask?** Doc A tokens must not attend to Doc B tokens.
-- **What does the slicer do with a short tail?** It drops the last window.
-- **Why dedup before tokenization?** Tokenization is expensive. Do not pay it twice.
-- **Why tombstone duplicates?** The manifest keeps the link to the keeper.
-- **Why one HDF5 per source shard?** A crash loses at most one shard.
+- **Tại sao đóng gói thay vì pad?** Padding lãng phí tính toán trên các token không dạy gì.
+- **Tại sao một mask chéo khối?** Các token Tài liệu A không được attend đến các token Tài liệu B.
+- **Bộ cắt lát làm gì với một đuôi ngắn?** Nó loại bỏ cửa sổ cuối.
+- **Tại sao khử trùng lặp trước tokenization?** Tokenization đắt. Đừng trả cho nó hai lần.
+- **Tại sao đánh dấu tombstone các bản trùng lặp?** Manifest giữ liên kết đến bản được giữ.
+- **Tại sao một HDF5 mỗi shard nguồn?** Một sự cố làm mất tối đa một shard.
 
 ## Tips
 type: tips
 from: phases/19-capstone-projects/42-large-corpus-downloader/docs/en.md, phases/19-capstone-projects/43-hdf5-tokenized-corpus/docs/en.md, phases/19-capstone-projects/31-tokenized-dataset-sliding-window/docs/en.md
 
-- Trainers read `shards.json`, not the directory listing.
-- Verify the manifest sha256 in `manifest.lock` before you trust shard rows.
-- Call `dataset.flush()` after each resize in SWMR mode.
-- Buffer tokens to chunk size, then resize. Never write one document at a time.
-- Most runs use a stride equal to the context length.
+- Các trainer đọc `shards.json`, không phải danh sách thư mục.
+- Xác minh sha256 manifest trong `manifest.lock` trước khi bạn tin các hàng shard.
+- Gọi `dataset.flush()` sau mỗi lần đổi kích thước trong chế độ SWMR.
+- Đệm các token đến kích thước chunk, rồi đổi kích thước. Không bao giờ ghi từng tài liệu một.
+- Hầu hết các lần chạy sử dụng một stride bằng độ dài ngữ cảnh.
