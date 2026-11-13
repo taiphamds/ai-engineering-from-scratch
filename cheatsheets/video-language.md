@@ -2,7 +2,7 @@
 id: video-language
 title: Video-Language Models and Long Video
 code: VV
-subtitle: Sample frames, budget tokens, encode time, ground events and index long video with timestamped answers.
+subtitle: Lấy mẫu khung hình, phân bổ token, mã hóa thời gian, định vị sự kiện và lập chỉ mục video dài với câu trả lời có dấu thời gian.
 hue: 320
 sources: phases/12-multimodal-ai/17-video-language-temporal-grounding, phases/12-multimodal-ai/18-long-video-million-token, phases/04-computer-vision/12-video-understanding, phases/19-capstone-projects/12-video-understanding-pipeline
 source_hash: 196574547a8febbc
@@ -38,77 +38,77 @@ type: comparison
 span: 2
 from: phases/12-multimodal-ai/17-video-language-temporal-grounding/docs/en.md, phases/12-multimodal-ai/17-video-language-temporal-grounding/code/main.py
 
-| Factor | Video-LLaMA | Video-LLaVA | Qwen2.5-VL |
+| Yếu tố | Video-LLaMA | Video-LLaVA | Qwen2.5-VL |
 |---|---|---|---|
-| Frames | 16-frame clips at 2 FPS | 8 frames | Dynamic FPS |
-| Compressor | Video Q-former, 32 queries | MLP | time-aligned M-RoPE per token |
-| Time position | 1D temporal RoPE | Learned temporal embeddings | Absolute timestamp (t, h, w) |
-| Note | Audio branch, ImageBind | Shared image+video encoder | Best open 2025 |
-| Answer to "when" | "early in the clip" | 8-16 frame system | "at 4.2 seconds" |
-| Weakness | Fixed clip length | No long video | None stated |
+| Khung hình | Clip 16 khung hình ở 2 FPS | 8 khung hình | FPS động |
+| Bộ nén | Video Q-former, 32 truy vấn | MLP | M-RoPE căn chỉnh theo thời gian cho mỗi token |
+| Vị trí thời gian | RoPE thời gian 1D | Embedding thời gian được học | Dấu thời gian tuyệt đối (t, h, w) |
+| Ghi chú | Nhánh âm thanh, ImageBind | Bộ mã hóa ảnh+video dùng chung | Mở tốt nhất năm 2025 |
+| Trả lời "khi nào" | "ở đầu clip" | Hệ thống 8-16 khung hình | "tại 4.2 giây" |
+| Điểm yếu | Độ dài clip cố định | Không có video dài | Không được nêu |
 
 ## Long video: four paths
 type: comparison
 span: 2
 from: phases/12-multimodal-ai/18-long-video-million-token/docs/en.md, phases/12-multimodal-ai/18-long-video-million-token/code/main.py
 
-| Factor | Brute context | Ring attention | Token compression | Agentic retrieval |
+| Yếu tố | Context vét cạn | Ring attention | Nén token | Truy xuất agentic |
 |---|---|---|---|---|
-| Example | Gemini 1.5, Gemini 2.5 Pro | LWM, LongVILA | Video-XL, LongVA | VideoAgent |
-| Mechanism | All tokens in one pass | Chunks rotate across devices | One summary token per clip | LLM queries a clip tool |
-| Cost | Millions of tokens | Linear in context | Small context | Only relevant clips |
-| Weakness | Closed, not open-source | Spreads over many devices | Misses exact frames | Retrieval quality |
-| Pick for | >1h general QA | 15-60 min | 15-60 min | >1h specific query |
+| Ví dụ | Gemini 1.5, Gemini 2.5 Pro | LWM, LongVILA | Video-XL, LongVA | VideoAgent |
+| Cơ chế | Tất cả token trong một lượt | Các chunk luân chuyển qua thiết bị | Một token tóm tắt mỗi clip | LLM truy vấn công cụ clip |
+| Chi phí | Hàng triệu token | Tuyến tính theo context | Context nhỏ | Chỉ các clip liên quan |
+| Điểm yếu | Đóng, không mã nguồn mở | Trải trên nhiều thiết bị | Bỏ lỡ khung hình chính xác | Chất lượng truy xuất |
+| Chọn cho | >1h QA tổng quát | 15-60 phút | 15-60 phút | >1h truy vấn cụ thể |
 
 ## VideoAgent loop
 type: flow
 from: phases/12-multimodal-ai/18-long-video-million-token/docs/en.md, phases/12-multimodal-ai/18-long-video-million-token/code/main.py
 
-1. **LLM**: reads the question.
-2. **LLM**: calls `find_clips(keyword='<word>')` for relevant clips.
-3. **Tool**: returns matching clip timestamps.
-4. **VLM**: encodes 3 x 30s clips (~7290 tokens total).
-5. **LLM**: composes the answer or asks follow-up queries.
+1. **LLM**: đọc câu hỏi.
+2. **LLM**: gọi `find_clips(keyword='<word>')` để lấy clip liên quan.
+3. **Công cụ**: trả về dấu thời gian của các clip phù hợp.
+4. **VLM**: mã hóa 3 x 30s clip (~7290 token tổng cộng).
+5. **LLM**: soạn câu trả lời hoặc hỏi các truy vấn tiếp theo.
 
 ## Token math
 type: concepts
 from: phases/12-multimodal-ai/17-video-language-temporal-grounding/docs/en.md, phases/12-multimodal-ai/18-long-video-million-token/docs/en.md, phases/12-multimodal-ai/18-long-video-million-token/code/main.py
 
-- **Budget**: `tokens(duration_s, fps, per_frame)` is duration times FPS times tokens per frame.
-- **Raw**: 1 minute at 30 FPS and 196 tokens per frame is 352k tokens.
-- **3x3 pool**: 64 tokens per frame. 5 minutes at 1 FPS is 19,200 tokens.
-- **384 native**: ~729 tokens per frame. 3x3 pooling gives 81.
-- **30 min**: 1 FPS at 81 tokens is 145,800 tokens. 2 FPS is 291,600.
-- **2 hours**: 1 FPS at 81 tokens is 583k tokens.
-- **Retrieval**: `3 * 30 * 81 + 200` tokens for 3 clips. 99% cheaper.
+- **Ngân sách**: `tokens(duration_s, fps, per_frame)` là thời lượng nhân FPS nhân token mỗi khung hình.
+- **Thô**: 1 phút ở 30 FPS và 196 token mỗi khung hình là 352k token.
+- **Pool 3x3**: 64 token mỗi khung hình. 5 phút ở 1 FPS là 19,200 token.
+- **384 gốc**: ~729 token mỗi khung hình. Pooling 3x3 cho 81.
+- **30 phút**: 1 FPS ở 81 token là 145,800 token. 2 FPS là 291,600.
+- **2 giờ**: 1 FPS ở 81 token là 583k token.
+- **Truy xuất**: `3 * 30 * 81 + 200` token cho 3 clip. Rẻ hơn 99%.
 
 ## Video model families (vision)
 type: concepts
 from: phases/04-computer-vision/12-video-understanding/docs/en.md
 
-- **2D + pool**: 2D CNN per frame, average over time. Cannot model motion.
-- **3D conv**: kernels over (T, H, W). C3D, I3D, SlowFast.
-- **I3D inflation**: copy a 2D kernel along time. 3x3 becomes 3x3x3.
-- **(2+1)D**: 2D spatial conv, then 1D temporal conv. Fewer parameters.
-- **Joint attention**: one attention over (t, h, w). Quadratic in `T*H*W`.
-- **Divided attention**: one attention over time, one over space, per block.
-- **Factorised attention**: time and space attention alternate across blocks.
+- **2D + pool**: CNN 2D mỗi khung hình, lấy trung bình theo thời gian. Không thể mô hình hóa chuyển động.
+- **Conv 3D**: kernel trên (T, H, W). C3D, I3D, SlowFast.
+- **Mở rộng I3D**: sao chép kernel 2D dọc theo thời gian. 3x3 trở thành 3x3x3.
+- **(2+1)D**: conv không gian 2D, rồi conv thời gian 1D. Ít tham số hơn.
+- **Attention chung**: một attention trên (t, h, w). Bậc hai theo `T*H*W`.
+- **Attention chia tách**: một attention theo thời gian, một theo không gian, mỗi block.
+- **Attention phân tách**: attention thời gian và không gian luân phiên qua các block.
 
 ## Functions in code
 type: task-table
 span: 2
 from: phases/12-multimodal-ai/17-video-language-temporal-grounding/code/main.py, phases/04-computer-vision/12-video-understanding/code/main.py, phases/19-capstone-projects/12-video-understanding-pipeline/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Uniform timestamps | `uniform_sample(duration, n)` |
-| Motion-aware timestamps | `dynamic_sample(motion, fps_cap=4, total_budget=32)` |
-| Score grounding | `evaluate_grounding(predictions, ground_truth, tol_iou=0.3)` |
-| Interval overlap | `iou(a_start, a_end, b_start, b_end)` |
-| Uniform frame indices | `sample_uniform(num_frames_total, T)` |
-| Random contiguous window | `sample_dense(num_frames_total, T, rng=None)` |
-| Lift 2D conv to 3D | `inflate_2d_to_3d(conv2d, time_kernel=3)` |
-| Search three vectors | `multi_vector_search(query, scenes, k=5)` |
+| Dấu thời gian đồng đều | `uniform_sample(duration, n)` |
+| Dấu thời gian nhận biết chuyển động | `dynamic_sample(motion, fps_cap=4, total_budget=32)` |
+| Chấm điểm định vị | `evaluate_grounding(predictions, ground_truth, tol_iou=0.3)` |
+| Độ chồng lấp khoảng | `iou(a_start, a_end, b_start, b_end)` |
+| Chỉ số khung hình đồng đều | `sample_uniform(num_frames_total, T)` |
+| Cửa sổ liên tiếp ngẫu nhiên | `sample_dense(num_frames_total, T, rng=None)` |
+| Nâng conv 2D lên 3D | `inflate_2d_to_3d(conv2d, time_kernel=3)` |
+| Tìm kiếm ba vector | `multi_vector_search(query, scenes, k=5)` |
 
 ## Sample, ground, inflate
 type: annotated-code
@@ -130,65 +130,65 @@ c21 = Conv2Plus1D(3, 16)                                   # spatial, BN, ReLU, 
 type: command-table
 from: phases/19-capstone-projects/12-video-understanding-pipeline/code/main.py, phases/19-capstone-projects/12-video-understanding-pipeline/code/ts/README.md, phases/19-capstone-projects/12-video-understanding-pipeline/code/ts/src/server.ts, phases/19-capstone-projects/12-video-understanding-pipeline/code/ts/src/types.ts
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python main.py` | Index demo: RRF search, grounded window |
-| `npm run typecheck` | Type checks the UI half |
-| `npm test` | Job state and store tests |
-| `npm start` | Self-terminating demo |
-| `npm run serve` | HTTP server on :8123 |
-| `GET /jobs` | Job summaries as JSON |
-| `GET /job/:id` | Stage timeline, 404 when unknown |
-| Stages | chunk, embed, index, qa |
+| `python main.py` | Demo lập chỉ mục: tìm kiếm RRF, cửa sổ được định vị |
+| `npm run typecheck` | Kiểm tra kiểu phần UI |
+| `npm test` | Kiểm thử trạng thái job và store |
+| `npm start` | Demo tự kết thúc |
+| `npm run serve` | Máy chủ HTTP trên :8123 |
+| `GET /jobs` | Tóm tắt job dưới dạng JSON |
+| `GET /job/:id` | Timeline giai đoạn, 404 khi không xác định |
+| Giai đoạn | chunk, embed, index, qa |
 
 ## Defaults
 type: defaults
 span: 1
 from: phases/12-multimodal-ai/17-video-language-temporal-grounding/code/main.py, phases/12-multimodal-ai/17-video-language-temporal-grounding/docs/en.md, phases/04-computer-vision/12-video-understanding/code/main.py, phases/04-computer-vision/12-video-understanding/docs/en.md, phases/19-capstone-projects/12-video-understanding-pipeline/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `fps_cap` | 4 | Max samples per second |
-| `total_budget` | 32 | Total dynamic samples |
-| `tol_iou` | 0.3 | IoU for a grounding hit |
-| `time_kernel` | 3 | Inflation time depth |
-| RRF constant | 60 | Adds `1.0 / (60 + rank + 1)` |
-| `k` in search | 5 | Top scenes after fusion |
-| Clip length T | 8 | Also 16, 32 or 64 |
+| `fps_cap` | 4 | Số mẫu tối đa mỗi giây |
+| `total_budget` | 32 | Tổng số mẫu động |
+| `tol_iou` | 0.3 | IoU cho một lần định vị đúng |
+| `time_kernel` | 3 | Độ sâu thời gian mở rộng |
+| Hằng số RRF | 60 | Cộng `1.0 / (60 + rank + 1)` |
+| `k` trong tìm kiếm | 5 | Các cảnh hàng đầu sau hợp nhất |
+| Độ dài clip T | 8 | Cũng có 16, 32 hoặc 64 |
 
 ## Troubleshooting
 type: troubleshooting
 span: 2
 from: phases/04-computer-vision/12-video-understanding/docs/en.md, phases/12-multimodal-ai/17-video-language-temporal-grounding/docs/en.md, phases/12-multimodal-ai/18-long-video-million-token/docs/en.md, phases/19-capstone-projects/12-video-understanding-pipeline/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| "open door" equals "close door" | Temporal pooling is order-invariant | Use 3D conv or a transformer |
-| Near-chance on motion classes | Appearance alone is insufficient | Train R(2+1)D, not FramePool |
-| Inflated model breaks batch norm | Activation scale grows | Divide by `time_kernel` |
-| Joint attention runtime balloons | Quadratic in `T*H*W` | Use divided attention |
-| Uniform sampling misses the action | Loses motion peaks | Use dynamic FPS with a max-frame cap |
-| Answer says "early in the clip" | No absolute time position | Use time-aligned M-RoPE and JSON output |
-| Context overflow on 2h video | 583k tokens at 1 FPS | Pool more or use VideoAgent |
-| Miscounts "how many X" | Counting hallucination | Report counting accuracy separately |
+| "mở cửa" bằng "đóng cửa" | Pooling thời gian bất biến theo thứ tự | Dùng conv 3D hoặc transformer |
+| Gần mức ngẫu nhiên trên các lớp chuyển động | Chỉ ngoại hình là không đủ | Huấn luyện R(2+1)D, không phải FramePool |
+| Mô hình mở rộng làm hỏng batch norm | Tỷ lệ activation tăng | Chia cho `time_kernel` |
+| Thời gian chạy attention chung phình to | Bậc hai theo `T*H*W` | Dùng attention chia tách |
+| Lấy mẫu đồng đều bỏ lỡ hành động | Mất các đỉnh chuyển động | Dùng FPS động với giới hạn khung hình tối đa |
+| Câu trả lời nói "ở đầu clip" | Không có vị trí thời gian tuyệt đối | Dùng M-RoPE căn chỉnh theo thời gian và đầu ra JSON |
+| Tràn context trên video 2h | 583k token ở 1 FPS | Pool nhiều hơn hoặc dùng VideoAgent |
+| Đếm sai "bao nhiêu X" | Ảo giác đếm | Báo cáo độ chính xác đếm riêng |
 
 ## Questions
 type: qa
 from: phases/12-multimodal-ai/17-video-language-temporal-grounding/docs/en.md, phases/12-multimodal-ai/18-long-video-million-token/docs/en.md, phases/04-computer-vision/12-video-understanding/docs/en.md, phases/19-capstone-projects/12-video-understanding-pipeline/docs/en.md
 
-- **What does time-aligned M-RoPE add?** Absolute time per token. It handles uneven dynamic FPS spacing.
-- **Which output format?** Structured JSON with time and event fields.
-- **Which pooling?** 3x3 bilinear for most tasks. 6x6 for agent workflows.
-- **Which path for a 15-minute clip?** Open 72B with native context.
-- **Which path for 2+ hours?** VideoAgent or hierarchical summaries.
-- **78% clip, 82% video?** The model relies on test-time averaging.
-- **Why three vectors per scene?** One pooled vector gives a retrieval regression.
+- **M-RoPE căn chỉnh theo thời gian thêm gì?** Thời gian tuyệt đối cho mỗi token. Nó xử lý khoảng cách FPS động không đều.
+- **Định dạng đầu ra nào?** JSON có cấu trúc với các trường thời gian và sự kiện.
+- **Pooling nào?** Song tuyến tính 3x3 cho hầu hết tác vụ. 6x6 cho workflow agent.
+- **Hướng nào cho clip 15 phút?** Mô hình mở 72B với context gốc.
+- **Hướng nào cho 2+ giờ?** VideoAgent hoặc tóm tắt phân cấp.
+- **78% clip, 82% video?** Mô hình dựa vào lấy trung bình lúc kiểm thử.
+- **Tại sao ba vector mỗi cảnh?** Một vector đã pool gây suy giảm truy xuất.
 
 ## Benchmarks
 type: concepts
 from: phases/12-multimodal-ai/17-video-language-temporal-grounding/docs/en.md, phases/12-multimodal-ai/18-long-video-million-token/docs/en.md
 
-- **VideoMME**: short, medium and long video. 2500+ samples.
-- **TempCompass**: "before" / "after" ordering questions.
-- **EgoSchema**: long-horizon first-person video.
-- **Needle-in-a-haystack**: hide a marker at a random point. Score Recall@k.
+- **VideoMME**: video ngắn, trung bình và dài. 2500+ mẫu.
+- **TempCompass**: câu hỏi thứ tự "trước" / "sau".
+- **EgoSchema**: video góc nhìn người thứ nhất với thời hạn dài.
+- **Needle-in-a-haystack**: giấu một dấu đánh dấu tại điểm ngẫu nhiên. Chấm điểm Recall@k.

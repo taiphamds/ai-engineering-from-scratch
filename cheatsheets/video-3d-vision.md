@@ -2,7 +2,7 @@
 id: video-3d-vision
 title: Video, Depth and 3D Vision
 code: VD
-subtitle: Sample frames, model time, render NeRFs and Gaussian splats, predict depth and track objects across frames.
+subtitle: Lấy mẫu khung hình, mô hình hóa thời gian, render NeRF và Gaussian splat, dự đoán độ sâu và theo dõi đối tượng qua các khung hình.
 hue: 190
 sources: phases/04-computer-vision/12-video-understanding, phases/04-computer-vision/13-3d-vision-nerf, phases/04-computer-vision/22-3d-gaussian-splatting, phases/04-computer-vision/26-monocular-depth, phases/04-computer-vision/27-multi-object-tracking, phases/04-computer-vision/28-world-models-video-diffusion
 source_hash: c86ac84265db2ca6
@@ -12,27 +12,27 @@ source_hash: c86ac84265db2ca6
 type: concepts
 from: phases/04-computer-vision/12-video-understanding/docs/en.md
 
-- **2D + pool**: CNN per frame, mean over time.
-- **3D conv**: (T, H, W) kernels. Models motion.
-- **I3D**: inflate 2D kernels along time.
-- **(2+1)D**: 2D spatial, then 1D temporal conv.
-- **Divided**: attention over time, then space.
-- **Uniform**: T frames evenly. 2D+pool default.
-- **Dense**: random contiguous window. 3D convs.
-- **Clip / video acc**: one clip or mean of clips.
+- **2D + pool**: CNN cho từng khung hình, lấy trung bình theo thời gian.
+- **Conv 3D**: kernel (T, H, W). Mô hình hóa chuyển động.
+- **I3D**: mở rộng kernel 2D dọc theo thời gian.
+- **(2+1)D**: conv không gian 2D, rồi conv thời gian 1D.
+- **Chia tách**: attention theo thời gian, rồi không gian.
+- **Đồng đều**: T khung hình cách đều. Mặc định 2D+pool.
+- **Dày đặc**: cửa sổ liên tiếp ngẫu nhiên. Conv 3D.
+- **Độ chính xác clip / video**: một clip hoặc trung bình các clip.
 
 ## Pick a 3D, depth or tracking model
 type: concepts
 from: phases/04-computer-vision/13-3d-vision-nerf/docs/en.md, phases/04-computer-vision/22-3d-gaussian-splatting/docs/en.md, phases/04-computer-vision/26-monocular-depth/docs/en.md, phases/04-computer-vision/27-multi-object-tracking/docs/en.md
 
-- **NeRF**: an MLP is the scene. Hours to train.
-- **3DGS**: explicit Gaussians. Minutes to train.
-- **Depth Anything V3**: relative, frozen DINOv2.
-- **ZoeDepth**: metric. Sensitive to intrinsics.
-- **Marigold**: diffusion depth. 10-50 steps.
-- **ByteTrack**: cars and people at 30+ fps.
-- **DeepSORT**: heavy occlusion, ReID features.
-- **SAM 3.1 Multiplex**: crowds of one class.
+- **NeRF**: một MLP là cảnh. Mất hàng giờ để huấn luyện.
+- **3DGS**: Gaussian tường minh. Mất vài phút để huấn luyện.
+- **Depth Anything V3**: tương đối, DINOv2 đóng băng.
+- **ZoeDepth**: theo đơn vị đo. Nhạy với tham số nội tại.
+- **Marigold**: độ sâu diffusion. 10-50 bước.
+- **ByteTrack**: xe và người ở 30+ fps.
+- **DeepSORT**: che khuất nặng, đặc trưng ReID.
+- **SAM 3.1 Multiplex**: đám đông thuộc một lớp.
 
 ## Tracking by detection
 type: architecture
@@ -60,13 +60,13 @@ edge | assoc | age | unmatched tracks
 type: concepts
 from: phases/04-computer-vision/13-3d-vision-nerf/docs/en.md, phases/04-computer-vision/22-3d-gaussian-splatting/docs/en.md, phases/04-computer-vision/26-monocular-depth/docs/en.md, phases/04-computer-vision/27-multi-object-tracking/docs/en.md
 
-- **PointNet**: $f(P) = \max_{p \in P} \mathrm{MLP}(p)$. Point order does not change it.
-- **Positional encoding**: $\sin(2^l \pi p), \cos(2^l \pi p)$ up to $L = 10$ levels.
-- **Volume render**: $C = \sum_i T_i (1 - e^{-\sigma_i \delta_i}) c_i$, $T_i = e^{-\sum_{j<i} \sigma_j \delta_j}$
-- **3DGS shape**: $\Sigma = R S S^T R^T$. On screen $\Sigma' = J W \Sigma W^T J^T$.
-- **3DGS pixel**: $C = \sum_i \alpha_i T_i c_i$, $T_i = \prod_{j<i} (1 - \alpha_j)$
-- **Pinhole lift**: $X = (u - c_x) d / f_x$, $Y = (v - c_y) d / f_y$, $Z = d$
-- **AbsRel**: mean of $|d_{pred} - d_{gt}| / d_{gt}$. Lower is better.
+- **PointNet**: $f(P) = \max_{p \in P} \mathrm{MLP}(p)$. Thứ tự điểm không làm nó thay đổi.
+- **Mã hóa vị trí**: $\sin(2^l \pi p), \cos(2^l \pi p)$ lên đến $L = 10$ mức.
+- **Render thể tích**: $C = \sum_i T_i (1 - e^{-\sigma_i \delta_i}) c_i$, $T_i = e^{-\sum_{j<i} \sigma_j \delta_j}$
+- **Hình dạng 3DGS**: $\Sigma = R S S^T R^T$. Trên màn hình $\Sigma' = J W \Sigma W^T J^T$.
+- **Pixel 3DGS**: $C = \sum_i \alpha_i T_i c_i$, $T_i = \prod_{j<i} (1 - \alpha_j)$
+- **Nâng pinhole**: $X = (u - c_x) d / f_x$, $Y = (v - c_y) d / f_y$, $Z = d$
+- **AbsRel**: trung bình của $|d_{pred} - d_{gt}| / d_{gt}$. Thấp hơn thì tốt hơn.
 - **MOTA**: $1 - (FN + FP + \mathrm{IDSW}) / GT$
 
 ## Frames, inflation and (2+1)D
@@ -139,54 +139,54 @@ tracks = tracker.step(dets, f)                     # list of (id, bbox)
 type: command-table
 from: phases/04-computer-vision/22-3d-gaussian-splatting/docs/en.md, phases/04-computer-vision/27-multi-object-tracking/docs/en.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `pip install nerfstudio gsplat` | Installs the 3DGS tools |
-| `ns-download-data example` | Gets an example dataset |
-| `ns-train splatfacto --data path/to/data` | Trains 3DGS, 10-30 minutes on an RTX 4090 |
-| `.ply` | Raw Gaussian cloud. Portable, largest file |
-| `.splat` | Quantised format |
-| `KHR_gaussian_splatting` | glTF standard across viewers |
-| `UsdVolParticleField3DGaussianSplat` | OpenUSD schema |
-| `model.track(source, tracker="bytetrack.yaml")` | YOLOv8 with ByteTrack |
+| `pip install nerfstudio gsplat` | Cài đặt các công cụ 3DGS |
+| `ns-download-data example` | Lấy một bộ dữ liệu ví dụ |
+| `ns-train splatfacto --data path/to/data` | Huấn luyện 3DGS, 10-30 phút trên một RTX 4090 |
+| `.ply` | Đám mây Gaussian thô. Di động, file lớn nhất |
+| `.splat` | Định dạng lượng tử hóa |
+| `KHR_gaussian_splatting` | Chuẩn glTF giữa các trình xem |
+| `UsdVolParticleField3DGaussianSplat` | Schema OpenUSD |
+| `model.track(source, tracker="bytetrack.yaml")` | YOLOv8 với ByteTrack |
 
 ## Defaults and numbers
 type: defaults
 from: phases/04-computer-vision/12-video-understanding/docs/en.md, phases/04-computer-vision/13-3d-vision-nerf/docs/en.md, phases/04-computer-vision/22-3d-gaussian-splatting/docs/en.md, phases/04-computer-vision/26-monocular-depth/docs/en.md, phases/04-computer-vision/27-multi-object-tracking/docs/en.md
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| Frames per clip T | 8, 16, 32, or 64 | More T, more signal and compute |
-| `time_kernel` | 3 | Inflated weights divided by it |
-| NeRF `L` | 10 | Direction uses `L_dir=4` |
-| Samples per ray | 64 | t from 2.0 to 6.0 |
-| SH degree | 3 | 16 coefficients per channel, 48 floats |
-| 3DGS iterations | ~30,000 | Grows ~100k Gaussians to 1-5M |
-| Tracker `iou_threshold` | 0.3 | With `max_age=5` |
-| Delta threshold | 1.25 | Fraction of pixels within 25% |
+| Khung hình mỗi clip T | 8, 16, 32, hoặc 64 | T lớn hơn, nhiều tín hiệu và tính toán hơn |
+| `time_kernel` | 3 | Trọng số mở rộng được chia cho nó |
+| NeRF `L` | 10 | Hướng dùng `L_dir=4` |
+| Mẫu mỗi tia | 64 | t từ 2.0 đến 6.0 |
+| Bậc SH | 3 | 16 hệ số mỗi kênh, 48 float |
+| Vòng lặp 3DGS | ~30,000 | Tăng ~100k Gaussian lên 1-5M |
+| `iou_threshold` của tracker | 0.3 | Với `max_age=5` |
+| Ngưỡng delta | 1.25 | Tỷ lệ pixel trong phạm vi 25% |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/04-computer-vision/12-video-understanding/docs/en.md, phases/04-computer-vision/13-3d-vision-nerf/docs/en.md, phases/04-computer-vision/26-monocular-depth/docs/en.md, phases/04-computer-vision/27-multi-object-tracking/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| "Open door" equals "close door" | Temporal pooling is order-invariant | Use 3D conv or (2+1)D |
-| BN breaks after inflation | Weights not scaled | Divide by `time_kernel` |
-| NeRF looks blurry | No positional encoding | Add Fourier features |
-| Right order, wrong metres | Relative depth model | Metric model plus intrinsics |
-| Wrong depth on glass, mirrors | Reflective surfaces | Do not trust those pixels |
-| High AbsRel on MiDaS output | Scale and shift not aligned | `align_scale_shift` first |
-| ID switches near crowds | IoU-only association | ByteTrack second pass or ReID |
-| Track lost in a short occlusion | No motion model | Add a Kalman predict step |
+| "Mở cửa" bằng "đóng cửa" | Pooling thời gian bất biến theo thứ tự | Dùng conv 3D hoặc (2+1)D |
+| BN hỏng sau khi mở rộng | Trọng số chưa được điều chỉnh tỷ lệ | Chia cho `time_kernel` |
+| NeRF trông mờ | Không có mã hóa vị trí | Thêm đặc trưng Fourier |
+| Đúng thứ tự, sai mét | Mô hình độ sâu tương đối | Mô hình theo đơn vị đo cộng tham số nội tại |
+| Độ sâu sai trên kính, gương | Bề mặt phản chiếu | Đừng tin những pixel đó |
+| AbsRel cao trên đầu ra MiDaS | Tỷ lệ và độ dịch chưa căn chỉnh | `align_scale_shift` trước |
+| Đổi ID gần đám đông | Liên kết chỉ dựa trên IoU | Lượt thứ hai ByteTrack hoặc ReID |
+| Mất track trong che khuất ngắn | Không có mô hình chuyển động | Thêm bước dự đoán Kalman |
 
 ## Questions
 type: qa
 span: 2
 from: phases/04-computer-vision/12-video-understanding/docs/en.md, phases/04-computer-vision/22-3d-gaussian-splatting/docs/en.md, phases/04-computer-vision/26-monocular-depth/docs/en.md, phases/04-computer-vision/27-multi-object-tracking/docs/en.md
 
-- **Why does 3DGS match NeRF quality?** Both use the same compositing equation.
-- **Why start with 2D + pool?** It reuses ImageNet weights. It is often within 5-10 points.
-- **Which tracking metric?** IDF1 for who is who. HOTA for sports and comparisons.
-- **What can one image not give?** Absolute scale without intrinsics, and occluded geometry.
-- **Why keep low-confidence boxes?** ByteTrack matches them second. This recovers short occlusions.
+- **Tại sao 3DGS đạt chất lượng NeRF?** Cả hai dùng cùng phương trình tổng hợp.
+- **Tại sao bắt đầu với 2D + pool?** Nó tái sử dụng trọng số ImageNet. Nó thường nằm trong khoảng 5-10 điểm.
+- **Metric theo dõi nào?** IDF1 cho ai là ai. HOTA cho thể thao và so sánh.
+- **Một ảnh không thể cho điều gì?** Tỷ lệ tuyệt đối khi không có tham số nội tại, và hình học bị che khuất.
+- **Tại sao giữ các box có độ tin cậy thấp?** ByteTrack ghép chúng ở lượt thứ hai. Điều này khôi phục các che khuất ngắn.
