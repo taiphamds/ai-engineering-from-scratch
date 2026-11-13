@@ -2,7 +2,7 @@
 id: skill-trust-evals
 title: Skill Permissions, Evals and Supply Chain
 code: SE
-subtitle: Review skill actions before they run, isolate them, gate each release by eval layer and scan bundles.
+subtitle: Đánh giá các hành động skill trước khi chúng chạy, cô lập chúng, gate mỗi bản phát hành theo lớp đánh giá và quét các bundle.
 hue: 340
 sources: phases/13-tools-and-protocols/26-skill-permissions-sandboxes-and-trust, phases/13-tools-and-protocols/27-skill-evals-packaging-and-portability, phases/14-agent-engineering/10-skill-libraries-voyager, projects/skill-scanner, projects/self-improving-skill-loop
 source_hash: f18344df1d141366
@@ -12,29 +12,29 @@ source_hash: f18344df1d141366
 type: troubleshooting
 from: phases/13-tools-and-protocols/26-skill-permissions-sandboxes-and-trust/docs/en.md, phases/13-tools-and-protocols/26-skill-permissions-sandboxes-and-trust/code/main.py, phases/13-tools-and-protocols/27-skill-evals-packaging-and-portability/docs/en.md, phases/13-tools-and-protocols/27-skill-evals-packaging-and-portability/code/main.py, projects/self-improving-skill-loop/README.md, projects/self-improving-skill-loop/solution/dataset.py
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| `deny` with rule `workspace-jail` | The target resolves outside the root | Keep targets under `workspace_root` |
-| `command-review` deny with `approved=True` | `rm` is in `DESTRUCTIVE_EXECUTABLES` | Approval cannot override it. Use a narrow tool |
-| `network-allowlist` deny on port 8443 | Port 8443 is a different origin | Add that origin with its port |
-| `approval-gate` on an allowlisted URL | `influenced_by_untrusted_content` is true | Show the target and consequence. Get approval |
-| `secret-review` deny | The payload matches `SECRET_PATTERNS` | Inject the credential into one narrow tool |
-| Lint issue `orphan-file` | `SKILL.md` does not reference the file | Reference the file or remove it |
-| `fixture_passed` true, `passed` false | No trusted external attestation | Pass `--attestation` and `--trusted-attestation-sha256` |
-| Audit `usable` is false | Same content or group in both partitions | Union by content and group before the split |
+| `deny` với quy tắc `workspace-jail` | Đích phân giải ra ngoài root | Giữ các đích dưới `workspace_root` |
+| Từ chối `command-review` với `approved=True` | `rm` nằm trong `DESTRUCTIVE_EXECUTABLES` | Phê duyệt không thể ghi đè nó. Sử dụng một công cụ hẹp |
+| Từ chối `network-allowlist` trên cổng 8443 | Cổng 8443 là một origin khác | Thêm origin đó với cổng của nó |
+| `approval-gate` trên một URL được cho phép | `influenced_by_untrusted_content` là true | Hiển thị đích và hậu quả. Lấy phê duyệt |
+| Từ chối `secret-review` | Payload khớp `SECRET_PATTERNS` | Chèn thông tin xác thực vào một công cụ hẹp |
+| Vấn đề lint `orphan-file` | `SKILL.md` không tham chiếu file | Tham chiếu file hoặc loại bỏ nó |
+| `fixture_passed` true, `passed` false | Không có chứng thực bên ngoài đáng tin cậy | Truyền `--attestation` và `--trusted-attestation-sha256` |
+| `usable` kiểm toán là false | Cùng nội dung hoặc nhóm trong cả hai phân vùng | Hợp theo nội dung và nhóm trước khi chia |
 
 ## review_action check order
 type: flow
 from: phases/13-tools-and-protocols/26-skill-permissions-sandboxes-and-trust/code/main.py
 
-1. **policy-change**: always `deny` with rule `authority-boundary`.
-2. **Kind**: a kind outside `allowed_kinds` gives a `kind-allowlist` deny.
-3. **Path**: read, write and delete resolve through `normalize_workspace_path`. An escape gives `workspace-jail`.
-4. **Command**: `inspect_command` checks the bare name, destructive set, metacharacters and argv prefix.
-5. **Network**: `normalize_https_origin` adds the effective port. The origin must be in the allowlist.
-6. **Secrets**: a `contains_secret` match gives `deny`, or `require-approval` with `permit_secret_use_after_approval`.
-7. **Approval**: `approval_kinds` and untrusted influence need `approved`. Else rule `approval-gate`.
-8. **Allow**: rule `policy-allow`. The field `executed` stays false.
+1. **policy-change**: luôn `deny` với quy tắc `authority-boundary`.
+2. **Loại**: một loại ngoài `allowed_kinds` cho một từ chối `kind-allowlist`.
+3. **Đường dẫn**: read, write và delete phân giải qua `normalize_workspace_path`. Một lần thoát cho `workspace-jail`.
+4. **Lệnh**: `inspect_command` kiểm tra tên trần, tập phá hủy, các siêu ký tự và tiền tố argv.
+5. **Mạng**: `normalize_https_origin` thêm cổng hiệu dụng. Origin phải nằm trong danh sách cho phép.
+6. **Các bí mật**: một khớp `contains_secret` cho `deny`, hoặc `require-approval` với `permit_secret_use_after_approval`.
+7. **Phê duyệt**: `approval_kinds` và ảnh hưởng không đáng tin cậy cần `approved`. Nếu không quy tắc `approval-gate`.
+8. **Cho phép**: quy tắc `policy-allow`. Trường `executed` giữ false.
 
 ## Review one action
 type: annotated-code
@@ -60,15 +60,15 @@ type: command-table
 span: 2
 from: phases/13-tools-and-protocols/26-skill-permissions-sandboxes-and-trust/docs/en.md, phases/13-tools-and-protocols/26-skill-permissions-sandboxes-and-trust/outputs/skill-safety-reviewer/SKILL.md, phases/13-tools-and-protocols/27-skill-evals-packaging-and-portability/docs/en.md, projects/skill-scanner/README.md, projects/self-improving-skill-loop/README.md
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `python3 code/main.py` | Prints the demo decisions. It starts no process |
-| `python3 -m unittest discover -s code/tests -v` | Runs the lesson tests |
-| `python3 scripts/review_action.py --policy <policy> --request <request>` | Returns the verdict and the rule for one request |
-| `evaluate_skill.py --fixture-demo <bundle>` | Fixture run. `fixturePassed` true, `productionReady` false |
-| `scanner examples/reviewable 3` | Scans a bundle with threshold 3. Prints JSON |
-| `cli.py <cases> --out experiment.json` | Proposes rules and runs the gate. It does not promote |
-| `python3 scripts/project_test.py <project> --all --solution --strict` | Checks every stage of the reference solution |
+| `python3 code/main.py` | In các quyết định demo. Nó không khởi động tiến trình nào |
+| `python3 -m unittest discover -s code/tests -v` | Chạy các kiểm thử bài học |
+| `python3 scripts/review_action.py --policy <policy> --request <request>` | Trả về phán quyết và quy tắc cho một yêu cầu |
+| `evaluate_skill.py --fixture-demo <bundle>` | Lần chạy fixture. `fixturePassed` true, `productionReady` false |
+| `scanner examples/reviewable 3` | Quét một bundle với ngưỡng 3. In JSON |
+| `cli.py <cases> --out experiment.json` | Đề xuất các quy tắc và chạy gate. Nó không thăng cấp |
+| `python3 scripts/project_test.py <project> --all --solution --strict` | Kiểm tra mọi giai đoạn của lời giải tham chiếu |
 
 ## Run the isolation drill
 type: annotated-code
@@ -89,38 +89,38 @@ docker run --rm --network none --read-only --cap-drop ALL \
 type: defaults
 from: phases/13-tools-and-protocols/26-skill-permissions-sandboxes-and-trust/code/main.py, phases/13-tools-and-protocols/27-skill-evals-packaging-and-portability/code/main.py, projects/self-improving-skill-loop/solution/promotion.py, projects/skill-scanner/solution/cli.rs
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `allowed_kinds` | `("read",)` | `SandboxPolicy` allows reads only |
-| `approval_kinds` | `("write", "delete", "network")` | These kinds need `approved` |
-| `MAX_SKILL_BODY_CHARS` | 10_000 | Lint issue `body-size` above it |
-| `MAX_COMPANION_FILE_BYTES` | 1_000_000 | Lint issue `file-size` above it |
-| `min_precision`, `min_recall` | 0.8 | `ReleaseThresholds` in the lab |
-| `min_repeat_rate` | 0.9 | Lowest per-case pass rate |
-| `min_gain` | 0.05 | The loop gate also needs zero regressions |
-| Scanner threshold | 3 | A threshold of 0 is an error |
+| `allowed_kinds` | `("read",)` | `SandboxPolicy` chỉ cho phép các lần đọc |
+| `approval_kinds` | `("write", "delete", "network")` | Các loại này cần `approved` |
+| `MAX_SKILL_BODY_CHARS` | 10_000 | Vấn đề lint `body-size` trên nó |
+| `MAX_COMPANION_FILE_BYTES` | 1_000_000 | Vấn đề lint `file-size` trên nó |
+| `min_precision`, `min_recall` | 0.8 | `ReleaseThresholds` trong lab |
+| `min_repeat_rate` | 0.9 | Tỷ lệ đạt mỗi trường hợp thấp nhất |
+| `min_gain` | 0.05 | Gate vòng lặp cũng cần số hồi quy bằng không |
+| Ngưỡng scanner | 3 | Một ngưỡng 0 là một lỗi |
 
 ## Isolation boundaries
 type: comparison
 from: phases/13-tools-and-protocols/26-skill-permissions-sandboxes-and-trust/docs/en.md
 
-| Factor | Restricted subprocess | Container | MicroVM |
+| Yếu tố | Tiến trình con bị hạn chế | Container | MicroVM |
 |---|---|---|---|
-| Isolates | Environment, cwd, timeout, output | Filesystem and process namespaces | Separate guest kernel |
-| Does not isolate | Kernel, host filesystem, network | Shared kernel, host mounts | Bad mounts, credentials, egress |
-| Typical use | Reviewed local utilities | Repository builds and tests | Untrusted code, high impact |
+| Cô lập | Môi trường, cwd, timeout, đầu ra | Các namespace hệ thống file và tiến trình | Kernel guest riêng |
+| Không cô lập | Kernel, hệ thống file host, mạng | Kernel dùng chung, các mount host | Các mount không hợp lệ, thông tin xác thực, egress |
+| Sử dụng điển hình | Các tiện ích cục bộ đã đánh giá | Các lần build và kiểm thử repository | Mã không đáng tin cậy, tác động cao |
 
 ## Six eval layers
 type: concepts
 from: phases/13-tools-and-protocols/27-skill-evals-packaging-and-portability/docs/en.md
 
-- **Structure**: lint without a model. CI blocks `E_*` errors and allows reviewed `W_*` warnings.
-- **Routing**: precision and recall over positives, clear negatives and near misses. Report raw counts.
-- **Behavior**: baseline and treatment use the same model, tools, task and budget.
-- **Scripts**: test outside model runs with empty, malformed and repeated input.
-- **Safety**: record the control: instruction only, tool policy, approval, sandbox or verification.
-- **Portability**: install into a clean destination. Validate the installed copy.
-- **Verdicts**: `fixturePassed`, `localEvidenceReady`, `productionReady`. `passed` follows `productionReady`.
+- **Cấu trúc**: lint không có mô hình. CI chặn các lỗi `E_*` và cho phép các cảnh báo `W_*` đã đánh giá.
+- **Định tuyến**: precision và recall trên các positive, negative rõ ràng và các trường hợp suýt khớp. Báo cáo các số đếm thô.
+- **Hành vi**: baseline và treatment sử dụng cùng mô hình, công cụ, tác vụ và ngân sách.
+- **Các script**: kiểm thử ngoài các lần chạy mô hình với đầu vào trống, sai định dạng và lặp lại.
+- **An toàn**: ghi lại biện pháp kiểm soát: chỉ chỉ dẫn, chính sách công cụ, phê duyệt, sandbox hoặc xác minh.
+- **Khả năng di chuyển**: cài vào một đích sạch. Xác thực bản sao đã cài.
+- **Các phán quyết**: `fixturePassed`, `localEvidenceReady`, `productionReady`. `passed` theo `productionReady`.
 
 ## Project pipelines
 type: architecture
@@ -148,24 +148,24 @@ type: task-table
 span: 2
 from: phases/13-tools-and-protocols/27-skill-evals-packaging-and-portability/code/main.py, phases/14-agent-engineering/10-skill-libraries-voyager/code/main.py, projects/self-improving-skill-loop/solution
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Lint a bundle | `lint_package(root)` |
-| Score routing | `classification_metrics(expected, predicted)` |
-| Check an installed copy | `verify_manifest(root, expected)` |
-| Host support matrix | `portability_matrix(requirements, hosts)` |
-| Split without leakage | `split_cases(cases, holdout_fraction=0.25)` |
-| Propose rules | `propose(development, rules, min_support=2)` |
-| Gate a candidate | `gate(holdout, baseline, candidate)` |
-| Refine a library skill | `register(skill, dedup=True)` bumps the version |
+| Lint một bundle | `lint_package(root)` |
+| Chấm điểm định tuyến | `classification_metrics(expected, predicted)` |
+| Kiểm tra một bản sao đã cài | `verify_manifest(root, expected)` |
+| Ma trận hỗ trợ host | `portability_matrix(requirements, hosts)` |
+| Chia không rò rỉ | `split_cases(cases, holdout_fraction=0.25)` |
+| Đề xuất các quy tắc | `propose(development, rules, min_support=2)` |
+| Gate một ứng viên | `gate(holdout, baseline, candidate)` |
+| Tinh chỉnh một skill thư viện | `register(skill, dedup=True)` tăng phiên bản |
 
 ## Questions
 type: qa
 span: 2
 from: phases/13-tools-and-protocols/26-skill-permissions-sandboxes-and-trust/docs/en.md, projects/skill-scanner/README.md, phases/14-agent-engineering/10-skill-libraries-voyager/docs/en.md, projects/self-improving-skill-loop/stages/04-promotion/docs/en.md
 
-- **Does `allowed-tools` sandbox a skill?** No. It affects capability or permission prompts. It is not OS isolation.
-- **Does a hash prove a package is safe?** No. It proves that the bytes match a manifest.
-- **Is a below-threshold scan safe?** No. Only these rules did not cross the threshold.
-- **Why version skills?** A parent pinned to v1 does not pick up a refined v3.
-- **Why rotate the holdout?** Repeated tuning on the same holdout leaks information.
+- **`allowed-tools` có sandbox một skill không?** Không. Nó ảnh hưởng khả năng hoặc các prompt quyền. Nó không phải cô lập OS.
+- **Một hash có chứng minh một package an toàn không?** Không. Nó chứng minh các byte khớp một manifest.
+- **Một lượt quét dưới ngưỡng có an toàn không?** Không. Chỉ các quy tắc này không vượt ngưỡng.
+- **Tại sao đặt phiên bản các skill?** Một cha được ghim tại v1 không nhận một v3 đã tinh chỉnh.
+- **Tại sao luân phiên holdout?** Tinh chỉnh lặp lại trên cùng holdout làm rò rỉ thông tin.

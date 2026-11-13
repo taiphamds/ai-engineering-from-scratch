@@ -2,7 +2,7 @@
 id: speculative-decoding
 title: Speculative Decoding: Draft, EAGLE, MTP
 code: SD
-subtitle: Draft and verify with no quality loss. Vanilla, Medusa, EAGLE-3 and MTP drafts, speedup math, vLLM config, gates.
+subtitle: Soạn nháp và xác minh không mất chất lượng. Các bản nháp Vanilla, Medusa, EAGLE-3 và MTP, toán tăng tốc, cấu hình vLLM, các gate.
 hue: 252
 sources: phases/07-transformers-deep-dive/16-speculative-decoding, phases/10-llms-from-scratch/15-speculative-decoding-eagle3, phases/10-llms-from-scratch/18-multi-token-prediction, phases/10-llms-from-scratch/25-speculative-decoding, phases/17-infrastructure-and-production/05-eagle3-speculative-decoding, phases/19-capstone-projects/14-speculative-decoding-server
 source_hash: defbe2502f92af6a
@@ -12,27 +12,27 @@ source_hash: defbe2502f92af6a
 type: comparison
 from: phases/10-llms-from-scratch/15-speculative-decoding-eagle3/docs/en.md, phases/10-llms-from-scratch/18-multi-token-prediction/docs/en.md, phases/07-transformers-deep-dive/16-speculative-decoding/docs/en.md
 
-| Factor | Vanilla draft | Medusa | EAGLE-3 | MTP (DeepSeek-V3) |
+| Yếu tố | Bản nháp vanilla | Medusa | EAGLE-3 | MTP (DeepSeek-V3) |
 |---|---|---|---|---|
-| Draft | Separate small LLM | Extra LM heads on verifier | Multi-layer feature fusion + TTT | 1 transformer block + projection |
-| Trained when | Reuse an existing model | SFT stage on the verifier | Post-pre-training | During pre-training |
-| Training cost | None | ~1B SFT tokens | ~60-200B tokens | About 10% slower pre-training |
-| `α` | 0.55-0.70 | 0.65-0.75 | 0.88-0.92 | 0.80+ at depth 1 |
-| Speedup | 1.8-2.3× | 2-3× | 3.5-6.5× | 1.8× |
-| Second model | Yes | No | Tiny draft head | No, part of the model |
-| Existing weights | Yes | Needs fine-tune | Yes | No, re-train |
+| Bản nháp | LLM nhỏ riêng | Các LM head bổ sung trên bộ xác minh | Hợp nhất đặc trưng nhiều lớp + TTT | 1 khối transformer + phép chiếu |
+| Huấn luyện khi nào | Dùng lại một mô hình hiện có | Giai đoạn SFT trên bộ xác minh | Sau pre-training | Trong pre-training |
+| Chi phí huấn luyện | Không có | ~1B token SFT | ~60-200B token | Pre-training chậm hơn khoảng 10% |
+| `α` | 0.55-0.70 | 0.65-0.75 | 0.88-0.92 | 0.80+ tại độ sâu 1 |
+| Tăng tốc | 1.8-2.3× | 2-3× | 3.5-6.5× | 1.8× |
+| Mô hình thứ hai | Có | Không | Head nháp tí hon | Không, phần của mô hình |
+| Các trọng số hiện có | Có | Cần fine-tune | Có | Không, huấn luyện lại |
 
 ## One speculative step
 type: flow
 from: phases/07-transformers-deep-dive/16-speculative-decoding/docs/en.md, phases/10-llms-from-scratch/15-speculative-decoding-eagle3/docs/en.md
 
-1. **Draft**: the cheap model $M_p$ proposes $N$ tokens with probabilities $p_1 \ldots p_N$.
-2. **Verify**: the verifier $M_q$ runs once on prefix plus drafts. It returns $q_1 \ldots q_{N+1}$.
-3. **Accept**: walk left to right. Accept with probability $\min(1, q_i(d_i) / p_i(d_i))$.
-4. **Reject**: at the first rejection, sample from $(q_j - p_j)_+$ normalized. Discard later drafts.
-5. **Bonus**: when all $N$ accept, sample one more token from $q_{N+1}$.
-6. **Roll back**: set the KV cache to the accepted prefix length.
-7. **Result**: output is identically distributed to the verifier alone.
+1. **Soạn nháp**: mô hình rẻ $M_p$ đề xuất $N$ token với các xác suất $p_1 \ldots p_N$.
+2. **Xác minh**: bộ xác minh $M_q$ chạy một lần trên tiền tố cộng các bản nháp. Nó trả về $q_1 \ldots q_{N+1}$.
+3. **Chấp nhận**: đi từ trái sang phải. Chấp nhận với xác suất $\min(1, q_i(d_i) / p_i(d_i))$.
+4. **Từ chối**: tại lần từ chối đầu tiên, lấy mẫu từ $(q_j - p_j)_+$ được chuẩn hóa. Loại bỏ các bản nháp sau đó.
+5. **Thưởng**: khi tất cả $N$ được chấp nhận, lấy mẫu thêm một token từ $q_{N+1}$.
+6. **Quay lui**: đặt KV cache về độ dài tiền tố được chấp nhận.
+7. **Kết quả**: đầu ra có phân phối giống hệt bộ xác minh đơn lẻ.
 
 ## The loop in code
 type: annotated-code
@@ -82,97 +82,97 @@ type: command-table
 span: 2
 from: phases/07-transformers-deep-dive/16-speculative-decoding/docs/en.md, phases/10-llms-from-scratch/15-speculative-decoding-eagle3/docs/en.md, phases/10-llms-from-scratch/25-speculative-decoding/code/main.py
 
-| Command | What it does |
+| Lệnh | Chức năng |
 |---|---|
-| `vllm serve <model> --speculative-config '{"method": "eagle", "model": "<draft>", "num_speculative_tokens": 5}'` | EAGLE draft head |
-| `--speculative-config '{"method": "draft_model", "model": "meta-llama/Llama-3.2-1B-Instruct", "num_speculative_tokens": 5}'` | Vanilla draft model |
-| `--speculative-config '{"model": "<draft>", "num_speculative_tokens": 5, "method": "eagle3"}'` | EAGLE-3 draft |
-| `python main.py --vocab 64 --alpha 0.75 --k 4 --samples 50000` | Rejection rule, alpha sweep, tree mask demo |
+| `vllm serve <model> --speculative-config '{"method": "eagle", "model": "<draft>", "num_speculative_tokens": 5}'` | Head nháp EAGLE |
+| `--speculative-config '{"method": "draft_model", "model": "meta-llama/Llama-3.2-1B-Instruct", "num_speculative_tokens": 5}'` | Mô hình nháp vanilla |
+| `--speculative-config '{"model": "<draft>", "num_speculative_tokens": 5, "method": "eagle3"}'` | Bản nháp EAGLE-3 |
+| `python main.py --vocab 64 --alpha 0.75 --k 4 --samples 50000` | Quy tắc từ chối, quét alpha, demo mask cây |
 
 ## Functions in the lessons
 type: task-table
 from: phases/07-transformers-deep-dive/16-speculative-decoding/code/main.py, phases/10-llms-from-scratch/15-speculative-decoding-eagle3/code/main.py, phases/10-llms-from-scratch/18-multi-token-prediction/code/main.py, phases/10-llms-from-scratch/25-speculative-decoding/code/main.py, phases/17-infrastructure-and-production/05-eagle3-speculative-decoding/code/main.py, phases/19-capstone-projects/14-speculative-decoding-server/code/main.py
 
-| Task | Code |
+| Tác vụ | Mã |
 |---|---|
-| Residual on rejection | `residual(q, p)` |
-| One step with KV rollback | `spec_step(q, p, N, kv, rng)` |
-| Tokens per verify | `expected_tokens_per_verify(alpha, N)` |
-| Wall time per token | `wall_time_per_token(alpha, N, c)` |
-| Speedup for a config | `expected_speedup(p)` |
-| Tree verify mask | `tree_attention_mask(tree)` |
-| Distribution check | `chi_square(observed, expected)` |
-| Measured acceptance | `m.acceptance_rate(k)` |
+| Phần dư khi từ chối | `residual(q, p)` |
+| Một bước với rollback KV | `spec_step(q, p, N, kv, rng)` |
+| Token mỗi lần xác minh | `expected_tokens_per_verify(alpha, N)` |
+| Thời gian thực mỗi token | `wall_time_per_token(alpha, N, c)` |
+| Tăng tốc cho một cấu hình | `expected_speedup(p)` |
+| Mask xác minh cây | `tree_attention_mask(tree)` |
+| Kiểm tra phân phối | `chi_square(observed, expected)` |
+| Mức chấp nhận được đo | `m.acceptance_rate(k)` |
 
 ## Speedup math
 type: concepts
 from: phases/10-llms-from-scratch/15-speculative-decoding-eagle3/docs/en.md, phases/10-llms-from-scratch/25-speculative-decoding/docs/en.md, phases/17-infrastructure-and-production/05-eagle3-speculative-decoding/docs/en.md, phases/10-llms-from-scratch/18-multi-token-prediction/docs/en.md
 
-- **Tokens per verify**: $\mathbb{E}[\text{accepted}] = \frac{1 - \alpha^{N+1}}{1 - \alpha}$
-- **Example**: `α = 0.8, K = 4` gives 3.36 tokens per forward.
-- **Wall time per token**: `(N * c + 1) / E[accepted]`, with `c = cost(draft) / cost(verifier)`.
-- **Biggest lever**: acceptance rate `α` moves the speedup more than draft length `N`.
-- **Production form**: `S(alpha, K) = (1 + K*alpha) / (1 + verify_overhead)`
-- **Break-even**: `alpha_breakeven = verify_overhead / K`. It rises with concurrency.
-- **MTP loss**: $L_{\text{MTP}} = \frac{\lambda}{D} \sum_{k=1}^{D} L_k$, `lambda` 0.3 then 0.1.
+- **Token mỗi lần xác minh**: $\mathbb{E}[\text{accepted}] = \frac{1 - \alpha^{N+1}}{1 - \alpha}$
+- **Ví dụ**: `α = 0.8, K = 4` cho 3.36 token mỗi lượt truyền xuôi.
+- **Thời gian thực mỗi token**: `(N * c + 1) / E[accepted]`, với `c = cost(draft) / cost(verifier)`.
+- **Đòn bẩy lớn nhất**: tỷ lệ chấp nhận `α` dịch chuyển tăng tốc nhiều hơn độ dài nháp `N`.
+- **Dạng production**: `S(alpha, K) = (1 + K*alpha) / (1 + verify_overhead)`
+- **Hòa vốn**: `alpha_breakeven = verify_overhead / K`. Nó tăng theo mức đồng thời.
+- **MTP loss**: $L_{\text{MTP}} = \frac{\lambda}{D} \sum_{k=1}^{D} L_k$, `lambda` 0.3 rồi 0.1.
 
 ## Script defaults
 type: defaults
 from: phases/10-llms-from-scratch/25-speculative-decoding/code/main.py, phases/17-infrastructure-and-production/05-eagle3-speculative-decoding/code/main.py
 
-| Setting | Default | Note |
+| Thiết lập | Mặc định | Ghi chú |
 |---|---|---|
-| `--vocab` | 32 | Vocab size, at least 2 |
-| `--alpha` | 0.75 | Target acceptance rate in (0, 1] |
-| `--k` | 4 | Draft length, at least 1 |
-| `--samples` | 20000 | Sample count |
-| `--seed` | 0 | Random seed |
-| `n_tokens` | 1000 | `simulate_tail` tokens per run |
+| `--vocab` | 32 | Kích thước từ vựng, ít nhất 2 |
+| `--alpha` | 0.75 | Tỷ lệ chấp nhận mục tiêu trong (0, 1] |
+| `--k` | 4 | Độ dài nháp, ít nhất 1 |
+| `--samples` | 20000 | Số mẫu |
+| `--seed` | 0 | Seed ngẫu nhiên |
+| `n_tokens` | 1000 | Các token `simulate_tail` mỗi lần chạy |
 
 ## Troubleshooting
 type: troubleshooting
 from: phases/17-infrastructure-and-production/05-eagle3-speculative-decoding/docs/en.md, phases/07-transformers-deep-dive/16-speculative-decoding/docs/en.md, phases/10-llms-from-scratch/15-speculative-decoding-eagle3/docs/en.md, phases/10-llms-from-scratch/25-speculative-decoding/docs/en.md
 
-| Symptom | Cause | Fix |
+| Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
-| No speedup after deploy | Spec decode is opt-in | Set `speculative_config` explicitly |
-| Mean ITL drops, P99 ITL rises | Rejected drafts take two passes | Watch P99 ITL, tune before ship |
-| `α` below 0.55 on traffic | Draft trained on general data | Train a domain draft or disable |
-| `α` collapses | High-temperature creative sampling | Fall back to plain decode |
-| No gain at high concurrency | Batching already fills the FLOPs | Measure break-even at that concurrency |
-| Cache wrong after a reject | Entries past `j-1` stay written | Truncate to the accepted prefix |
-| Gain is small on a tiny model | Draft not much cheaper | Skip spec decode under 3B |
+| Không tăng tốc sau triển khai | Spec decode là chủ động chọn | Đặt `speculative_config` rõ ràng |
+| ITL trung bình giảm, ITL P99 tăng | Các bản nháp bị từ chối mất hai lượt | Theo dõi ITL P99, tinh chỉnh trước đưa vào sử dụng |
+| `α` dưới 0.55 trên lưu lượng | Bản nháp được huấn luyện trên dữ liệu chung | Huấn luyện một bản nháp miền hoặc tắt |
+| `α` sụp đổ | Lấy mẫu sáng tạo temperature cao | Quay về decode thông thường |
+| Không có mức tăng tại mức đồng thời cao | Batching đã lấp đầy FLOP | Đo hòa vốn tại mức đồng thời đó |
+| Cache sai sau một lần từ chối | Các mục sau `j-1` vẫn được ghi | Cắt về tiền tố được chấp nhận |
+| Mức tăng nhỏ trên một mô hình tí hon | Bản nháp không rẻ hơn nhiều | Bỏ qua spec decode dưới 3B |
 
 ## Use each draft when
 type: tips
 from: phases/07-transformers-deep-dive/16-speculative-decoding/docs/en.md, phases/10-llms-from-scratch/18-multi-token-prediction/docs/en.md, phases/17-infrastructure-and-production/05-eagle3-speculative-decoding/docs/en.md, phases/10-llms-from-scratch/15-speculative-decoding-eagle3/docs/en.md
 
-- Use a vanilla draft for a fast prototype with no training.
-- Use Medusa heads when you can fine-tune the verifier.
-- Use EAGLE-2 or EAGLE-3 in production for maximum speed.
-- Use lookahead when you want no draft, no training and no extra params. Expect 1.3 to 1.6×.
-- Use MTP when you control pre-training and hidden size is at least 4096.
-- Use spec decode for chat latency, code and JSON output, and long generations.
-- Skip it for outputs under 50 tokens and batch-1 offline jobs.
+- Sử dụng một bản nháp vanilla cho một prototype nhanh không huấn luyện.
+- Sử dụng các head Medusa khi bạn có thể fine-tune bộ xác minh.
+- Sử dụng EAGLE-2 hoặc EAGLE-3 trong production để có tốc độ tối đa.
+- Sử dụng lookahead khi bạn muốn không bản nháp, không huấn luyện và không tham số bổ sung. Dự kiến 1.3 đến 1.6×.
+- Sử dụng MTP khi bạn kiểm soát pre-training và hidden size ít nhất 4096.
+- Sử dụng spec decode cho độ trễ chat, đầu ra mã và JSON, và các lần sinh dài.
+- Bỏ qua nó cho các đầu ra dưới 50 token và các công việc offline batch-1.
 
 ## Abbreviations
 type: glossary
 from: phases/10-llms-from-scratch/15-speculative-decoding-eagle3/docs/en.md, phases/17-infrastructure-and-production/05-eagle3-speculative-decoding/docs/en.md, phases/10-llms-from-scratch/18-multi-token-prediction/docs/en.md, phases/19-capstone-projects/14-speculative-decoding-server/docs/en.md
 
-- **α**: acceptance rate. Per-token chance that the verifier accepts a draft.
-- **K or N**: draft length. Typical 4-8 tokens per target forward.
-- **EAGLE**: tiny draft conditioned on the verifier's hidden states.
-- **TTT**: training-time test. The draft sees its own outputs during training.
-- **MTP**: multi-token prediction. A module predicts a token `k` positions ahead.
-- **P99 ITL**: the tail metric to watch after you enable spec decode. Not P50.
-- **HPA**: autoscales the server on queue wait, not CPU.
+- **α**: tỷ lệ chấp nhận. Khả năng mỗi token bộ xác minh chấp nhận một bản nháp.
+- **K hoặc N**: độ dài nháp. Điển hình 4-8 token mỗi lượt truyền xuôi mục tiêu.
+- **EAGLE**: bản nháp tí hon có điều kiện theo các trạng thái ẩn của bộ xác minh.
+- **TTT**: training-time test. Bản nháp thấy các đầu ra của chính nó trong huấn luyện.
+- **MTP**: dự đoán nhiều token. Một mô-đun dự đoán một token trước `k` vị trí.
+- **P99 ITL**: chỉ số đuôi cần theo dõi sau khi bạn bật spec decode. Không phải P50.
+- **HPA**: tự động scale máy chủ theo thời gian chờ hàng đợi, không phải CPU.
 
 ## Questions
 type: qa
 from: phases/07-transformers-deep-dive/16-speculative-decoding/docs/en.md, phases/10-llms-from-scratch/15-speculative-decoding-eagle3/docs/en.md, phases/10-llms-from-scratch/18-multi-token-prediction/docs/en.md, phases/17-infrastructure-and-production/05-eagle3-speculative-decoding/docs/en.md
 
-- **Does spec decode change output quality?** No. The output matches the verifier distribution exactly.
-- **Why does decode leave room for this?** Decode is memory-bound. Compute sits idle.
-- **How do I read alpha in vLLM V1?** Divide `spec_decode_metrics.accepted_tokens_per_request` by draft length.
-- **What did EAGLE-3 change?** It drops the feature loss and trains with training-time test.
-- **Why is MTP a good draft?** Sequential modules keep the causal chain, like a decoder.
+- **Spec decode có thay đổi chất lượng đầu ra không?** Không. Đầu ra khớp phân phối bộ xác minh chính xác.
+- **Tại sao decode để chỗ cho điều này?** Decode phụ thuộc bộ nhớ. Tính toán nhàn rỗi.
+- **Tôi đọc alpha trong vLLM V1 thế nào?** Chia `spec_decode_metrics.accepted_tokens_per_request` cho độ dài nháp.
+- **EAGLE-3 thay đổi gì?** Nó loại bỏ feature loss và huấn luyện với training-time test.
+- **Tại sao MTP là một bản nháp tốt?** Các mô-đun tuần tự giữ chuỗi nhân quả, như một decoder.
