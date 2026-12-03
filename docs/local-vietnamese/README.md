@@ -4,14 +4,29 @@ Repo cá nhân: https://github.com/taiphamds/ai-engineering-from-scratch
 
 Repo chính chủ: https://github.com/rohitg00/ai-engineering-from-scratch
 
-Hai máy cùng làm việc trên nhánh `vi/local-translations-2026-11-06`. `origin` trỏ đến repo cá nhân; `upstream` trỏ đến repo chính chủ. Nhánh `main` của repo cá nhân giữ tiếng Anh. Bản tiếng Việt nằm trực tiếp trong các file `docs/en.md` của các bài đã dịch.
+Hai máy cùng làm việc trên nhánh `handmade_hero`. `origin` trỏ đến repo cá nhân; `upstream` trỏ đến repo chính chủ. Nhánh `main` của repo cá nhân giữ tiếng Anh. Bản tiếng Việt nằm trực tiếp trong các file `docs/en.md` của các bài đã dịch.
+
+## Đổi tên nhánh trên máy B đã clone
+
+Nhánh làm việc đã đổi tên từ `vi/local-translations-2026-11-06` thành `handmade_hero`, giữ nguyên toàn bộ lịch sử commit. Nếu máy B vẫn dùng tên cũ, chạy các lệnh sau trong repo:
+
+```powershell
+git status
+git switch vi/local-translations-2026-11-06
+git branch -m handmade_hero
+git fetch origin --prune
+git branch --set-upstream-to=origin/handmade_hero handmade_hero
+git pull --ff-only
+```
+
+Nếu có thay đổi chưa commit hoặc lệnh báo lỗi, dừng lại và xử lý trước khi chạy các lệnh tiếp theo. Sau khi chuyển xong, tiếp tục quy trình làm việc bên dưới với tên nhánh mới.
 
 ## Thiết lập máy B lần đầu
 
 Chạy các lệnh sau trong thư mục bạn muốn đặt repo:
 
 ```powershell
-git clone --branch vi/local-translations-2026-11-06 https://github.com/taiphamds/ai-engineering-from-scratch.git
+git clone --branch handmade_hero https://github.com/taiphamds/ai-engineering-from-scratch.git
 cd ai-engineering-from-scratch
 git remote add upstream https://github.com/rohitg00/ai-engineering-from-scratch.git
 git config --local pull.ff only
@@ -24,8 +39,8 @@ Cấu hình remote là riêng trên mỗi máy, không tự đồng bộ khi clo
 
 ```powershell
 git status
-git switch vi/local-translations-2026-11-06
-git pull --ff-only origin vi/local-translations-2026-11-06
+git switch handmade_hero
+git pull --ff-only origin handmade_hero
 ```
 
 Nếu còn thay đổi chưa commit hoặc pull báo hai lịch sử đã rẽ nhánh, dừng lại và xử lý phần công việc đó trước. Không dùng force push để bỏ qua vấn đề.

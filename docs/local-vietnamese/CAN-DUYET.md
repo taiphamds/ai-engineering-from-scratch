@@ -1,6 +1,6 @@
 # Báo cáo cập nhật repo — 2026-11-06
 
-Nhánh bản dịch: `vi/local-translations-2026-11-06`.
+Nhánh tại thời điểm lập báo cáo: `vi/local-translations-2026-11-06` (hiện đổi tên thành `handmade_hero`).
 Mốc tiếng Anh trước cập nhật: `7a181b46332db6d2e1274c798e851bf978a008a9`.
 Mốc tiếng Anh mới: `d7b5633f91591ee3bf55c8d80831b515498cc0e6`.
 Mốc lưu toàn bộ bản dịch và giao diện: `8c4ab80ddd1e1cf2609a144fc2e6b479b67eca49`.

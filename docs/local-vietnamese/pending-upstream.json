@@ -3,7 +3,7 @@
     "baseEnglish":  "7a181b46332db6d2e1274c798e851bf978a008a9",
     "upstreamEnglish":  "d7b5633f91591ee3bf55c8d80831b515498cc0e6",
     "localTranslationTip":  "8c4ab80ddd1e1cf2609a144fc2e6b479b67eca49",
-    "branch":  "vi/local-translations-2026-11-06",
+    "branch":  "handmade_hero",
     "incomingChangedFiles":  5732,
     "preservedTranslatedFiles":  [
                                      "docs/i18n.md",
